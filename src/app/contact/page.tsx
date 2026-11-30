@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Info, Mail, MapPin, Phone, Send } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
 export default function ContactPage() {
@@ -27,11 +28,11 @@ export default function ContactPage() {
       <section className="page-hero fade-up">
         <div className="container">
           <div className="page-hero-inner">
-            <div className="eyebrow">Contact Us</div>
-            <h1 className="page-hero-title">Get in Touch</h1>
+            <div className="eyebrow">Get In Touch</div>
+            <h1 className="page-hero-title">Contact the YuTara Panabo Team</h1>
             <p className="page-hero-lead">
-              Have questions about YuTara or need assistance with a property
-              listing? Our Panabo City desk is ready to help.
+              Reach out for Panabo City property inquiries, landowner listing
+              assistance, or local site visit coordination.
             </p>
           </div>
         </div>
@@ -40,31 +41,26 @@ export default function ContactPage() {
       <section className="section fade-up">
         <div className="container">
           <div className="contact-grid">
-            <div className="contact-info-panel">
-              <h3>Contact Information</h3>
+            <div className="contact-card-panel">
+              <span className="badge badge-green">Panabo City Operations</span>
+              <h2>Official Contact Channels</h2>
               <p className="contact-info-lead">
-                Reach out to our team directly through any of the channels
-                below.
+                Our student startup team (Team Cri-Ters) and affiliated Panabo
+                City property coordinators assist buyers and landowners across
+                Panabo City.
               </p>
 
               <div className="contact-detail-list">
                 <div className="contact-detail-item">
                   <span className="feature-icon" aria-hidden="true">
-                    <MapPin size={20} />
-                  </span>
-                  <div>
-                    <strong>Office Address</strong>
-                    <p>Panabo City, Davao del Norte, Philippines</p>
-                  </div>
-                </div>
-                <div className="contact-detail-item">
-                  <span className="feature-icon" aria-hidden="true">
                     <Mail size={20} />
                   </span>
                   <div>
-                    <strong>Email</strong>
+                    <strong>Official Email</strong>
                     <p>
-                      <a href="mailto:support@yutara.com">support@yutara.com</a>
+                      <a href="mailto:YutaraPanabo@gmail.com">
+                        YutaraPanabo@gmail.com
+                      </a>
                     </p>
                   </div>
                 </div>
@@ -73,9 +69,21 @@ export default function ContactPage() {
                     <Phone size={20} />
                   </span>
                   <div>
-                    <strong>Mobile</strong>
+                    <strong>Panabo Coordination Desk</strong>
                     <p>
-                      <a href="tel:+639171234567">+63 917 123 4567 (Panabo Desk)</a>
+                      <a href="tel:+639171234567">+63 917 123 4567</a>
+                    </p>
+                  </div>
+                </div>
+                <div className="contact-detail-item">
+                  <span className="feature-icon" aria-hidden="true">
+                    <MapPin size={20} />
+                  </span>
+                  <div>
+                    <strong>Primary Focus Area</strong>
+                    <p>
+                      Panabo City, Davao del Norte — focused on verified land
+                      listings across Panabo City barangays.
                     </p>
                   </div>
                 </div>
@@ -91,88 +99,98 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="card contact-form-card">
-              <div className="card-body">
-                <h3>Send us a message</h3>
-                <p className="contact-form-lead">
-                  Fill out the form below and we will get back to you as soon
-                  as possible.
-                </p>
-                <form onSubmit={handleContactSubmit}>
-                  {contactSubmitted ? (
-                    <div className="contact-success-box" role="status">
-                      <CheckCircle2 size={22} />
-                      <div>
-                        <strong>Message sent.</strong>
-                        <p>
-                          Thank you for contacting YuTara. We will get back to
-                          you as soon as possible.
-                        </p>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => setContactSubmitted(false)}
-                        >
-                          Send another message
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="form-field">
-                        <label className="label" htmlFor="contact-name">
-                          Full name
-                        </label>
-                        <input
-                          id="contact-name"
-                          className="input"
-                          type="text"
-                          placeholder="Your full name"
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="label" htmlFor="contact-email">
-                          Email address
-                        </label>
-                        <input
-                          id="contact-email"
-                          className="input"
-                          type="email"
-                          placeholder="Enter your email"
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="label" htmlFor="contact-subject">
-                          Subject
-                        </label>
-                        <input
-                          id="contact-subject"
-                          className="input"
-                          type="text"
-                          placeholder="What is this about?"
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="label" htmlFor="contact-message">
-                          Message
-                        </label>
-                        <textarea
-                          id="contact-message"
-                          className="input textarea"
-                          placeholder="How can we help you?"
-                          required
-                        />
-                      </div>
-                      <button className="button button-primary" type="submit">
-                        <Send size={15} /> Send Message
+            <div className="contact-card-panel">
+              <span className="badge badge-brown-soft">Direct Message</span>
+              <h2>Send an Inquiry</h2>
+              <p className="contact-form-lead">
+                Submit your question below and our Panabo City team will review
+                and respond right away.
+              </p>
+              <form onSubmit={handleContactSubmit}>
+                {contactSubmitted ? (
+                  <div className="contact-success-box" role="status">
+                    <CheckCircle2 size={22} />
+                    <div>
+                      <strong>Message sent.</strong>
+                      <p>
+                        Thank you for contacting YuTara. Our Panabo City desk
+                        will get back to you as soon as possible.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => setContactSubmitted(false)}
+                      >
+                        Send another message
                       </button>
-                    </>
-                  )}
-                </form>
-              </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="form-field">
+                      <label className="label" htmlFor="contact-name">
+                        Your Full Name
+                      </label>
+                      <input
+                        id="contact-name"
+                        className="input"
+                        type="text"
+                        placeholder="e.g., Maria Clara"
+                        required
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label className="label" htmlFor="contact-email">
+                        Email Address
+                      </label>
+                      <input
+                        id="contact-email"
+                        className="input"
+                        type="email"
+                        placeholder="you@example.com"
+                        required
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label className="label" htmlFor="contact-subject">
+                        Inquiry Topic
+                      </label>
+                      <select id="contact-subject" className="input" defaultValue="Buyer Property Inquiry (Panabo City)">
+                        <option value="Buyer Property Inquiry (Panabo City)">
+                          Buyer Property Inquiry (Panabo City)
+                        </option>
+                        <option value="Landowner Listing Assistance">
+                          Landowner Listing Assistance
+                        </option>
+                        <option value="Site Visit Coordination">
+                          Site Visit Coordination
+                        </option>
+                        <option value="Agency Transfer Question">
+                          Agency Transfer Question
+                        </option>
+                      </select>
+                    </div>
+                    <div className="form-field">
+                      <label className="label" htmlFor="contact-message">
+                        Message
+                      </label>
+                      <textarea
+                        id="contact-message"
+                        className="input textarea"
+                        placeholder="Tell us which Panabo City property or barangay you are interested in..."
+                        required
+                      />
+                    </div>
+                    <button
+                      className="button button-primary"
+                      type="submit"
+                      style={{ width: "100%" }}
+                    >
+                      <Send size={15} /> Send Inquiry
+                    </button>
+                  </>
+                )}
+              </form>
             </div>
           </div>
 
@@ -193,11 +211,14 @@ export default function ContactPage() {
       <footer className="public-footer">
         <div className="footer-grid">
           <div className="footer-brand">
-            <div className="footer-brand-text">YuTara</div>
+            <div className="footer-brand-row">
+              <YuTaraLogo variant="light" />
+              <span className="footer-brand-text">YuTara</span>
+            </div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              A trusted Philippine land marketplace helping people discover
-              land, connect with sellers, and transact with confidence.
+              Verified Panabo City land marketplace helping buyers and
+              landowners connect and transact with confidence.
             </p>
           </div>
           <div>
@@ -205,8 +226,8 @@ export default function ContactPage() {
             <ul className="footer-links">
               <li><Link href="/">Home</Link></li>
               <li><Link href="/marketplace">Marketplace</Link></li>
+              <li><Link href="/services">Services</Link></li>
               <li><Link href="/about">About Us</Link></li>
-              <li><Link href="/services">Services Offered</Link></li>
               <li><Link href="/contact">Contact Us</Link></li>
             </ul>
           </div>
@@ -222,10 +243,10 @@ export default function ContactPage() {
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Contact</div>
+            <div className="footer-heading">Panabo Desk</div>
             <ul className="footer-links">
               <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
-              <li><a href="mailto:support@yutara.com">support@yutara.com</a></li>
+              <li><a href="mailto:YutaraPanabo@gmail.com">YutaraPanabo@gmail.com</a></li>
               <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
             </ul>
             <div className="footer-social">
@@ -236,7 +257,7 @@ export default function ContactPage() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2026 YuTara Marketplace. All rights reserved.</span>
+          <span className="footer-bottom-text">© 2026 YuTara • Panabo City, Davao del Norte. All rights reserved.</span>
           <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
         </div>
       </footer>

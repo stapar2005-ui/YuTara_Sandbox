@@ -7,16 +7,17 @@ export function YuTaraLogo({
   priority?: boolean;
   variant?: "default" | "light";
 }) {
-  const src = variant === "light" ? "/yutara-logo-light.svg" : "/yutara-logo.svg";
   return (
-    <Image
-      className="brand-logo brand-logo-large"
-      src={src}
-      alt="YuTara"
-      width={156}
-      height={44}
-      priority={priority}
-      unoptimized
-    />
+    <span className={variant === "light" ? "brand-logo-pill" : "brand-logo-wrap"}>
+      <Image
+        className="brand-logo brand-logo-large"
+        src="/yutara-logo.png"
+        alt="YuTara"
+        width={136}
+        height={40}
+        priority={priority}
+        unoptimized
+      />
+    </span>
   );
 }

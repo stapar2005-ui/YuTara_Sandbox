@@ -3,11 +3,21 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, Check, Heart, MapPin, MessageCircle, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  Copy,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Users,
+} from "lucide-react";
 import { MarketplaceRouteLayout } from "@/components/MarketplaceRouteLayout";
 import { Modal } from "@/components/Modal";
 import {
   formatMoney,
+  getInitialProperties,
   isActiveListing,
   Property,
   roadAccessLabel,
@@ -31,9 +41,12 @@ function readSaved(): number[] {
 export default function PropertyRoute() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const [property, setProperty] = useState<Property | undefined>(undefined);
+  const [property, setProperty] = useState<Property | undefined>(() =>
+    getInitialProperties().find((item) => item.id === Number(params.id)),
+  );
   const [session, setSession] = useState<DemoUser | null>(null);
   const [saved, setSaved] = useState(false);
+  const [copiedCoords, setCopiedCoords] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [message, setMessage] = useState(
     "Hello, I am interested in this property and would like to know more about its availability.",
@@ -78,6 +91,15 @@ export default function PropertyRoute() {
   const owned = Boolean(
     session?.email && property.sellerEmail === session.email,
   );
+  const coordsText = `${property.latitude.toFixed(4)}, ${property.longitude.toFixed(4)}`;
+
+  function copyCoords() {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(coordsText).catch(() => {});
+    }
+    setCopiedCoords(true);
+    window.setTimeout(() => setCopiedCoords(false), 2000);
+  }
 
   function toggleSave() {
     if (!property) return;
@@ -140,7 +162,7 @@ export default function PropertyRoute() {
       <div className="detail-view">
         <div className="container">
           <button className="back-button" onClick={() => router.push("/marketplace")}>
-            <ArrowLeft size={16} /> Back to marketplace
+            <ArrowLeft size={16} /> Back to Panabo Marketplace
           </button>
           <div className="detail-grid">
             <div>
@@ -152,59 +174,72 @@ export default function PropertyRoute() {
                 }}
               />
               <div className="map-reference">
-                <div className="eyebrow">Location reference</div>
-                <strong>
-                  {property.barangay}, {property.city}
-                </strong>
-                <p>
-                  Coordinates: {property.latitude.toFixed(4)},{" "}
-                  {property.longitude.toFixed(4)}
-                </p>
-                <small>
-                  Coordinates and boundaries are approximate and do not replace
-                  an official survey.
-                </small>
+                <div>
+                  <div className="eyebrow">Panabo City Map Reference</div>
+                  <strong>
+                    Brgy. {property.barangay}, {property.city}
+                  </strong>
+                  <p>Coordinates: {coordsText}</p>
+                  <small>
+                    Approximate reference coordinates — does not replace an
+                    official relocation survey.
+                  </small>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={copyCoords}
+                >
+                  <Copy size={14} /> {copiedCoords ? "Copied!" : "Copy Coordinates"}
+                </button>
               </div>
             </div>
             <div className="detail-copy">
-              <span className="badge badge-verified">
-                <Check size={12} /> YuTara verified
-              </span>
-              <p className="muted" style={{ fontSize: ".76rem", margin: "8px 0 0" }}>
-                Verified means the listing information and submitted documents
-                were reviewed for this MVP. It does not replace an official
-                survey, title search, or independent legal due diligence.
-              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <span className="badge badge-verified">
+                  <Check size={12} /> YuTara verified
+                </span>
+                <span className="badge badge-brown-soft">Panabo City Verified</span>
+              </div>
               <h1 className="display">{property.title}</h1>
               <div className="property-location">
-                <MapPin size={15} /> {property.barangay}, {property.city}
+                <MapPin size={15} /> Brgy. {property.barangay}, {property.city},{" "}
+                {property.province}
               </div>
-              <div className="detail-price-row">
-                <div className="detail-price">{formatMoney(property.price)}</div>
-                {property.area > 0 && (
-                  <span className="detail-price-unit">
-                    ₱{Math.round(property.price / property.area).toLocaleString()} / sqm
-                  </span>
-                )}
+              <div className="detail-price-box">
+                <div className="detail-price-row">
+                  <div className="detail-price">{formatMoney(property.price)}</div>
+                  {property.area > 0 && (
+                    <span className="detail-price-unit">
+                      ₱{Math.round(property.price / property.area).toLocaleString()} / sqm
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="detail-specs">
                 <div className="spec">
-                  <span>Land area</span>
+                  <span>Lot Area</span>
                   <strong>{property.area.toLocaleString()} sqm</strong>
                 </div>
                 <div className="spec">
-                  <span>Property type</span>
+                  <span>Category</span>
                   <strong>{property.propertyType}</strong>
                 </div>
                 <div className="spec">
-                  <span>Road access</span>
-                  <strong>{roadAccessLabel[property.roadAccess]}</strong>
+                  <span>Listed By</span>
+                  <strong>{property.seller}</strong>
                 </div>
               </div>
-              <p>{property.description}</p>
+              <div className="detail-highlights-box">
+                <strong>Property Highlights &amp; Road Access</strong>
+                <p style={{ marginBottom: 6 }}>
+                  <strong>Road Access:</strong> {roadAccessLabel[property.roadAccess]}
+                </p>
+                <p>{property.description}</p>
+              </div>
               <div className="detail-actions">
                 {owned ? (
-                  <p className="status-message">
+                  <p className="status-message" style={{ gridColumn: "1 / -1" }}>
                     This is your listing. Manage it from your seller workspace.
                   </p>
                 ) : (
@@ -217,7 +252,7 @@ export default function PropertyRoute() {
                         Reserve property
                       </Link>
                       <button
-                        className="button button-ghost"
+                        className="button button-secondary"
                         onClick={requestSiteVisit}
                         disabled={bookingPending}
                       >
@@ -234,8 +269,12 @@ export default function PropertyRoute() {
                   )
                 )}
                 <button className="button button-ghost" onClick={toggleSave}>
-                  <Heart size={16} fill={saved ? "#d79c43" : "none"} />{" "}
-                  {saved ? "Saved" : "Save"}
+                  <Heart
+                    size={16}
+                    fill={saved ? "#8B4A20" : "none"}
+                    color={saved ? "#8B4A20" : "currentColor"}
+                  />{" "}
+                  {saved ? "Saved Listing" : "Save Listing"}
                 </button>
               </div>
               {sent && (
@@ -271,8 +310,9 @@ export default function PropertyRoute() {
                   </li>
                 </ul>
                 <p style={{ fontSize: ".74rem", marginBottom: 0 }}>
-                  Buyers should conduct appropriate legal and government due
-                  diligence before completing a purchase.
+                  Verified means listing information and submitted documents were
+                  reviewed for this MVP. Buyers should conduct independent legal
+                  and government due diligence before completing a purchase.
                 </p>
               </div>
             </div>

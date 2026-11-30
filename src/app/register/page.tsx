@@ -3,6 +3,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FileCheck2, ScanFace } from "lucide-react";
 import Link from "next/link";
+import { AppNav } from "@/components/AppNav";
 import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { createPendingUser, isEmailRegisteredOrPending } from "@/lib/demo-auth";
 
@@ -149,429 +150,478 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-visual">
-        <div className="login-visual-copy">
-          <div className="brand">
-            <YuTaraLogo priority variant="light" />
-          </div>
-          <div>
-            <div className="eyebrow">Join YuTara Marketplace</div>
-            <h1 className="display">
-              Register as a
-              <br />
-              <em>land buyer or seller.</em>
-            </h1>
-            <p>
-              Submit your details and valid ID(s) for administrator approval.
-              You will be notified once your account is reviewed.
-            </p>
-          </div>
-        </div>
-      </div>
-      <section className="login-panel">
-        <Link className="login-back" href="/login">
-          ← Back to sign in
-        </Link>
-        <div className="login-form-wrap">
-          {submitted ? (
-            <div className="verification-box">
-              <h3>Application submitted</h3>
-              <p style={{ margin: 0 }}>
-                Your registration has been sent for administrator review. Your
-                account is pending and cannot sign in until an administrator
-                approves it. We will notify you using the contact details you
-                submitted once a decision is made.
-              </p>
-              <p className="muted" style={{ margin: "12px 0 0", fontSize: ".8rem" }}>
-                Keep your email and mobile number available. After approval,
-                return here and sign in with the password you created.
-              </p>
-              <Link
-                className="button button-primary"
-                style={{ marginTop: 16 }}
-                href="/login"
-              >
-                Go to login <ArrowRight size={15} />
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="registration-form">
-              {error && (
-              <div
-                className="verification-box"
-                style={{
-                  background: "#fdecea",
-                  color: "#b3261e",
-                  border: "1px solid #e57373",
-                }}
-              >
-                  {error}
-                </div>
-              )}
-              <div className="sell-stepper">
-                  {["Account", "Valid ID(s)", "Face scan", "Review"].map(
-                    (label, index) => {
-                      const targetStep = index + 1;
-                      const isCurrent = step === targetStep;
-                      const isCompleted = step > targetStep;
-                      const canAccess = isCurrent || isCompleted;
+    <div className="register-page-shell">
+      <AppNav session={null} />
 
-                      const canGoToNext = () => {
-                        if (step === 1) {
-                          return accountStepComplete;
-                        }
-                        if (step === 2) {
-                          return idUploadCount > 0;
-                        }
-                        if (step === 3) {
-                          return faceVerified;
-                        }
-                        return false;
-                      };
+      <main className="register-stage">
+        <div className="container register-layout">
+          <section className="reg-brand-panel fade-up" aria-label="Create Your YuTara Account">
+            <svg
+              className="reg-brand-waves"
+              viewBox="0 0 460 190"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                className="reg-wave-back"
+                d="M0,126 C88,108 164,148 258,130 C338,114 402,78 460,64 L460,190 L0,190 Z"
+              />
+              <path
+                className="reg-wave-mid"
+                d="M0,48 C96,68 168,142 276,144 C354,146 414,126 460,112 L460,190 L0,190 Z"
+              />
+              <path
+                className="reg-wave-front"
+                d="M0,118 C108,126 196,162 308,150 C376,142 426,120 460,104 L460,190 L0,190 Z"
+              />
+            </svg>
 
-                      return (
-                        <button
-                          type="button"
-                          key={label}
-                          disabled={!canAccess}
-                          className={
-                            step === targetStep
-                              ? "active"
-                              : step > targetStep
-                                ? "complete"
-                                : "disabled"
-                          }
-                          onClick={() => {
-                            if (!canAccess) return;
-                            if (targetStep > step) {
-                              // Going forward - validate current step first
-                              if (canGoToNext()) {
-                                setStep(targetStep);
-                              } else {
-                                setError(accountStepError() || "Please complete all required fields before continuing.");
-                              }
-                            } else {
-                              // Going backward - always allow
-                              setStep(targetStep);
-                            }
-                          }}
-                        >
-                          <span>{targetStep}</span>
-                          {label}
-                        </button>
-                      );
-                    },
-                  )}
+            <div className="reg-brand-content">
+              <div className="reg-brand-logo-wrap">
+                <YuTaraLogo priority />
               </div>
-              {step === 1 && (
-                <div className="form-grid">
-                  <label>
-                    Full name
-                    <input
-                      className="form-input"
-                      value={form.fullName}
-                      onChange={(event) => update("fullName", event.target.value)}
-                      placeholder="Your full name"
-                      required
-                    />
-                  </label>
-                  <label>
-                    Mobile number
-                    <input
-                      className="form-input"
-                      value={form.mobile}
-                      onChange={(event) => update("mobile", event.target.value)}
-                      placeholder="09XX XXX XXXX"
-                      inputMode="numeric"
-                      required
-                    />
-                  </label>
-                  <label>
-                    Email
-                    <input
-                      className="form-input"
-                      type="email"
-                      value={form.email}
-                      onChange={(event) => update("email", event.target.value)}
-                      placeholder="Enter your email"
-                      required
-                    />
-                  </label>
-                  <label>
-                    Password
-                    <input
-                      className="form-input"
-                      type="password"
-                      value={form.password}
-                      onChange={(event) => update("password", event.target.value)}
-                      placeholder="Create a password"
-                      required
-                    />
-                  </label>
-                  <label>
-                    Confirm password
-                    <input
-                      className="form-input"
-                      type="password"
-                      value={form.confirmPassword}
-                      onChange={(event) =>
-                        update("confirmPassword", event.target.value)
-                      }
-                      placeholder="Confirm your password"
-                      required
-                    />
-                  </label>
-                </div>
-              )}
-              {step === 2 && (
-                <div className="document-list">
-                  <div className="verification-box">
-                    <strong>
-                      Valid ID upload ({idUploadCount} of 2 uploaded)
-                    </strong>
-                    <p style={{ margin: "6px 0 0", fontSize: ".8rem" }}>
-                      Upload a clear photo or scan of your valid government ID
-                      (driver&apos;s license, passport, national ID, etc.). At
-                      least one ID is required for registration. A second ID is
-                      optional but helps speed up approval.
-                    </p>
-                    <p className="muted" style={{ margin: "8px 0 0", fontSize: ".75rem" }}>
-                      YuTara reviews the submitted documents for this MVP
-                      marketplace. This does not replace an official
-                      government or legal ownership check.
-                    </p>
-                    <p style={{ fontSize: ".72rem", color: "#666", marginTop: 4 }}>
-                      Max file size: 5MB. Accepted formats: PDF, JPG, JPEG, PNG.
-                    </p>
+              <h1 className="reg-brand-title">
+                Create Your
+                <br />
+                YuTara Account
+              </h1>
+              <p className="reg-brand-subtitle">
+                Join YuTara&apos;s <strong>Panabo City marketplace</strong> and
+                start buying and selling land with confidence.
+              </p>
+            </div>
+          </section>
+
+          <section className="reg-card fade-up" aria-label="Account Registration Form">
+            <span className="reg-eyebrow">Account Registration</span>
+            <h2 className="reg-title">4-Step Verification Setup</h2>
+            <p className="reg-subtitle">
+              Complete the steps below to submit your account for review.
+            </p>
+
+            {submitted ? (
+              <div className="verification-box">
+                <h3>Application submitted</h3>
+                <p style={{ margin: 0 }}>
+                  Your registration has been sent for administrator review. Your
+                  account is pending and cannot sign in until an administrator
+                  approves it. We will notify you using the contact details you
+                  submitted once a decision is made.
+                </p>
+                <p className="muted" style={{ margin: "12px 0 0", fontSize: ".8rem" }}>
+                  Keep your email and mobile number available. After approval,
+                  return here and sign in with the password you created.
+                </p>
+                <Link
+                  className="button button-primary"
+                  style={{ marginTop: 16 }}
+                  href="/login"
+                >
+                  Go to login <ArrowRight size={15} />
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={submit} className="registration-form">
+                {error && (
+                  <div
+                    className="verification-box"
+                    style={{
+                      background: "#fdecea",
+                      color: "#b3261e",
+                      border: "1px solid #e57373",
+                      marginBottom: 18,
+                    }}
+                  >
+                    {error}
                   </div>
-                  {[
-                    { label: "Valid ID #1", uploadKey: "id1" as const, ref: fileInputRef1 },
-                    { label: "Valid ID #2", uploadKey: "id2" as const, ref: fileInputRef2 },
-                  ].map(({ label, uploadKey, ref }) => {
-                    const handleUploadClick = () => {
-                      ref.current?.click();
+                )}
+
+                <div className="reg-stepper" role="list" aria-label="Registration progress">
+                  {["Info", "Gov ID", "Face Check", "Review"].map((label, index) => {
+                    const targetStep = index + 1;
+                    const isCurrent = step === targetStep;
+                    const isCompleted = step > targetStep;
+                    const canAccess = isCurrent || isCompleted;
+
+                    const canGoToNext = () => {
+                      if (step === 1) return accountStepComplete;
+                      if (step === 2) return idUploadCount > 0;
+                      if (step === 3) return faceVerified;
+                      return false;
                     };
+
                     return (
-                      <div className="document-card" key={label}>
-                        <div>
-                          <strong>{label}</strong>
-                          <p>
-                            {label === "Valid ID #1"
-                              ? "Required for registration"
-                              : "Optional — speeds up approval"}
-                          </p>
+                      <button
+                        type="button"
+                        key={label}
+                        disabled={!canAccess}
+                        className={`reg-step ${isCurrent ? "active" : isCompleted ? "complete" : ""}`}
+                        onClick={() => {
+                          if (!canAccess) return;
+                          if (targetStep > step) {
+                            if (canGoToNext()) {
+                              setStep(targetStep);
+                            } else {
+                              setError(
+                                accountStepError() ||
+                                  "Please complete all required fields before continuing.",
+                              );
+                            }
+                          } else {
+                            setStep(targetStep);
+                          }
+                        }}
+                      >
+                        <div className="reg-step-circle">
+                          {isCompleted ? <Check size={15} /> : targetStep}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <input
-                            ref={ref}
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png"
-                            className="form-input"
-                            onChange={(event) => handleFileChange(label, event)}
-                            style={{ display: "none" }}
-                          />
-                          {uploads[uploadKey] ? (
-                            <>
-                              <FileCheck2 size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-                              <strong style={{ color: "#d79c43" }}>{uploads[uploadKey]}</strong>
-                            </>
-                          ) : (
-                            <button
-                              className="button button-primary"
-                              type="button"
-                              onClick={handleUploadClick}
-                            >
-                              Upload {label === "Valid ID #1" ? "ID #1" : "ID #2"}
-                            </button>
-                          )}
-                          {uploads[uploadKey] && (
-                            <button
-                              className="upload-button upload-button-ghost"
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setUploads((current) => {
-                                  const next = { ...current };
-                                  delete next[uploadKey];
-                                  return next;
-                                });
-                              }}
-                            >
-                              Remove
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                        <span className="reg-step-label">{label}</span>
+                      </button>
                     );
                   })}
-                  {idUploadCount === 0 && (
-                    <p className="muted" style={{ marginTop: 10 }}>
-                      Please upload at least one valid ID to continue.
-                    </p>
-                  )}
                 </div>
-              )}
-              {step === 3 && (
-                <div className="face-scan-box">
-                  <div className="face-frame">
-                    <ScanFace size={62} />
+
+                {step === 1 && (
+                  <div className="form-grid">
+                    <label>
+                      Full Name
+                      <input
+                        className="form-input"
+                        value={form.fullName}
+                        onChange={(event) => update("fullName", event.target.value)}
+                        placeholder="Your full name"
+                        required
+                      />
+                    </label>
+                    <div className="reg-grid-2">
+                      <label>
+                        Email Address
+                        <input
+                          className="form-input"
+                          type="email"
+                          value={form.email}
+                          onChange={(event) => update("email", event.target.value)}
+                          placeholder="Enter your email"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Mobile Number
+                        <input
+                          className="form-input"
+                          value={form.mobile}
+                          onChange={(event) => update("mobile", event.target.value)}
+                          placeholder="09XX XXX XXXX"
+                          inputMode="numeric"
+                          required
+                        />
+                      </label>
+                    </div>
+                    <div className="reg-grid-2">
+                      <label>
+                        Create Password
+                        <input
+                          className="form-input"
+                          type="password"
+                          value={form.password}
+                          onChange={(event) => update("password", event.target.value)}
+                          placeholder="At least 6 characters"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Confirm Password
+                        <input
+                          className="form-input"
+                          type="password"
+                          value={form.confirmPassword}
+                          onChange={(event) =>
+                            update("confirmPassword", event.target.value)
+                          }
+                          placeholder="Confirm your password"
+                          required
+                        />
+                      </label>
+                    </div>
                   </div>
-                  <h3>
-                    {faceVerified
-                      ? "Verification complete"
-                      : scanning
-                        ? "Scanning..."
-                        : "Face Verification"}
-                  </h3>
-                  <p>Position your face inside the frame.</p>
-                  <p className="muted" style={{ fontSize: ".75rem" }}>
-                    Face verification confirms a live person and helps reduce
-                    fraudulent accounts. <strong>This is simulated in the MVP
-                    and does not perform biometric identity verification.</strong>
-                  </p>
-                  {!faceVerified && (
+                )}
+
+                {step === 2 && (
+                  <div className="document-list">
+                    <div className="verification-box">
+                      <strong>
+                        Valid ID upload ({idUploadCount} of 2 uploaded)
+                      </strong>
+                      <p style={{ margin: "6px 0 0", fontSize: ".8rem" }}>
+                        Upload a clear photo or scan of your valid government ID
+                        (PhilSys, Driver&apos;s License, Passport, etc.). At least
+                        one ID is required for registration.
+                      </p>
+                      <p style={{ fontSize: ".72rem", marginTop: 6 }}>
+                        Max file size: 5MB. Accepted formats: PDF, JPG, JPEG, PNG.
+                      </p>
+                    </div>
+                    {[
+                      { label: "Valid ID #1", uploadKey: "id1" as const, ref: fileInputRef1 },
+                      { label: "Valid ID #2", uploadKey: "id2" as const, ref: fileInputRef2 },
+                    ].map(({ label, uploadKey, ref }) => {
+                      const handleUploadClick = () => {
+                        ref.current?.click();
+                      };
+                      return (
+                        <div className="document-card" key={label}>
+                          <div>
+                            <strong>{label}</strong>
+                            <p>
+                              {label === "Valid ID #1"
+                                ? "Required for registration"
+                                : "Optional — speeds up approval"}
+                            </p>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <input
+                              ref={ref}
+                              type="file"
+                              accept=".pdf,.jpg,.jpeg,.png"
+                              className="form-input"
+                              onChange={(event) => handleFileChange(label, event)}
+                              style={{ display: "none" }}
+                            />
+                            {uploads[uploadKey] ? (
+                              <>
+                                <FileCheck2 size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                                <strong style={{ color: "#8B4A20" }}>{uploads[uploadKey]}</strong>
+                              </>
+                            ) : (
+                              <button
+                                className="button button-primary"
+                                type="button"
+                                onClick={handleUploadClick}
+                              >
+                                Upload {label === "Valid ID #1" ? "ID #1" : "ID #2"}
+                              </button>
+                            )}
+                            {uploads[uploadKey] && (
+                              <button
+                                className="upload-button upload-button-ghost"
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setUploads((current) => {
+                                    const next = { ...current };
+                                    delete next[uploadKey];
+                                    return next;
+                                  });
+                                }}
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div className="face-scan-box">
+                    <div className="face-frame">
+                      <ScanFace size={62} />
+                    </div>
+                    <h3>
+                      {faceVerified
+                        ? "Verification complete"
+                        : scanning
+                          ? "Scanning..."
+                          : "Face Verification"}
+                    </h3>
+                    <p>Position your face inside the frame.</p>
+                    <p className="muted" style={{ fontSize: ".75rem" }}>
+                      Face verification confirms a live person and helps reduce
+                      fraudulent accounts. <strong>This is simulated in the MVP
+                      and does not perform biometric identity verification.</strong>
+                    </p>
+                    {!faceVerified && (
+                      <button
+                        type="button"
+                        className="button button-primary"
+                        onClick={startScan}
+                      >
+                        {scanning ? "Scanning..." : "Start Face Scan"}
+                      </button>
+                    )}
+                    {faceVerified && (
+                      <span className="badge badge-verified">
+                        <Check size={12} /> Verified
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div className="review-panel">
+                    <div className="review-row">
+                      <span>Account type</span>
+                      <strong>User (Buyer &amp; Landowner)</strong>
+                    </div>
+                    <div className="review-row">
+                      <span>Full name</span>
+                      <strong>{form.fullName}</strong>
+                    </div>
+                    <div className="review-row">
+                      <span>Mobile number</span>
+                      <strong>{form.mobile}</strong>
+                    </div>
+                    <div className="review-row">
+                      <span>Email address</span>
+                      <strong>{form.email}</strong>
+                    </div>
+                    <div className="review-row">
+                      <span>ID(s) uploaded</span>
+                      <strong>{idUploadCount} valid ID(s)</strong>
+                    </div>
+                    <div className="review-row">
+                      <span>Face verification</span>
+                      <strong>Completed</strong>
+                    </div>
+                    <label
+                      className="check-label"
+                      style={{ padding: 14, background: "var(--background-green)", borderRadius: 10 }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={consent}
+                        onChange={(event) => setConsent(event.target.checked)}
+                      />{" "}
+                      I agree to the YuTara terms and privacy notice.
+                    </label>
+                  </div>
+                )}
+
+                <div className="registration-actions">
+                  {step > 1 && (
+                    <button
+                      type="button"
+                      className="button button-ghost"
+                      onClick={() => setStep(step - 1)}
+                    >
+                      <ArrowLeft size={15} /> Back
+                    </button>
+                  )}
+                  {step < 4 ? (
                     <button
                       type="button"
                       className="button button-primary"
-                      onClick={startScan}
+                      style={{ flex: 1 }}
+                      onClick={() => {
+                        if (step === 1) {
+                          if (accountStepComplete) {
+                            setStep(step + 1);
+                          } else {
+                            setError(
+                              accountStepError() ||
+                                "Please complete all required fields before continuing.",
+                            );
+                          }
+                        } else if (step === 2) {
+                          if (idUploadCount > 0) {
+                            setStep(step + 1);
+                          } else {
+                            setError("Please upload at least one valid ID before continuing.");
+                          }
+                        } else if (step === 3) {
+                          if (faceVerified) {
+                            setStep(step + 1);
+                          } else {
+                            setError("Please complete the face scan before continuing.");
+                          }
+                        }
+                      }}
                     >
-                      {scanning ? "Scanning..." : "Start Face Scan"}
+                      Next Step <ArrowRight size={15} />
+                    </button>
+                  ) : (
+                    <button
+                      className="button button-primary"
+                      style={{ flex: 1 }}
+                      type="submit"
+                      disabled={
+                        submitting ||
+                        idUploadCount === 0 ||
+                        !consent ||
+                        !faceVerified ||
+                        !form.fullName.trim() ||
+                        !form.mobile.trim() ||
+                        !form.email.trim() ||
+                        !form.password ||
+                        form.password.length < 6 ||
+                        form.password !== form.confirmPassword
+                      }
+                    >
+                      {submitting ? "Submitting..." : "Complete Registration"}
+                      <ArrowRight size={15} />
                     </button>
                   )}
-                  {faceVerified && (
-                    <span className="badge badge-verified">
-                      <Check size={12} /> Verified
-                    </span>
-                  )}
                 </div>
-              )}
-              {step === 4 && (
-                <div className="review-panel">
-                  <div className="review-row">
-                    <span>Account type</span>
-                    <strong>YuTara USER</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>Marketplace access</span>
-                    <strong>Buy and sell land</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>Full name</span>
-                    <strong>{form.fullName}</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>Mobile number</span>
-                    <strong>{form.mobile}</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>Email address</span>
-                    <strong>{form.email}</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>ID(s) uploaded</span>
-                    <strong>{idUploadCount} valid ID(s)</strong>
-                  </div>
-                  {uploads["id1"] && (
-                    <div className="review-row">
-                      <span>ID document #1</span>
-                      <strong>{uploads["id1"]}</strong>
-                    </div>
-                  )}
-                  {uploads["id2"] && (
-                    <div className="review-row">
-                      <span>ID document #2</span>
-                      <strong>{uploads["id2"]}</strong>
-                    </div>
-                  )}
-                  <div className="review-row">
-                    <span>Face verification</span>
-                    <strong>Completed</strong>
-                  </div>
-                  <label
-                    className="check-label"
-                    style={{ padding: 15, background: "var(--background)" }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={consent}
-                      onChange={(event) => setConsent(event.target.checked)}
-                    />{" "}
-                    I agree to the YuTara terms and privacy notice.
-                  </label>
-                  {!consent && (
-                    <p className="muted" style={{ margin: "8px 0 0", fontSize: ".75rem" }}>
-                      Please check this box to submit your application.
-                    </p>
-                  )}
-                </div>
-              )}
-              <div className="registration-actions">
-                {step > 1 && (
-                  <button
-                    type="button"
-                    className="button button-ghost"
-                    onClick={() => setStep(step - 1)}
-                  >
-                    <ArrowLeft size={15} /> Back
-                  </button>
-                )}
-                {step < 4 ? (
-                  <button
-                    type="button"
-                    className="button button-primary"
-                    onClick={() => {
-                      if (step === 1) {
-                        if (
-                          accountStepComplete
-                        ) {
-                          setStep(step + 1);
-                        } else {
-                          setError(accountStepError() || "Please complete all required fields before continuing.");
-                        }
-                      } else if (step === 2) {
-                        if (idUploadCount > 0) {
-                          setStep(step + 1);
-                        } else {
-                          setError("Please upload at least one valid ID before continuing.");
-                        }
-                      } else if (step === 3) {
-                        if (faceVerified) {
-                          setStep(step + 1);
-                        } else {
-                          setError("Please complete the face scan before continuing.");
-                        }
-                      }
-                    }}
-                  >
-                    Continue <ArrowRight size={15} />
-                  </button>
-                ) : (
-                  <button
-                    className="button button-primary"
-                    type="submit"
-                    disabled={
-                      submitting ||
-                      idUploadCount === 0 ||
-                      !consent ||
-                      !faceVerified ||
-                      !form.fullName.trim() ||
-                      !form.mobile.trim() ||
-                      !form.email.trim() ||
-                      !form.password ||
-                      form.password.length < 6 ||
-                      form.password !== form.confirmPassword
-                    }
-                  >
-                    {submitting ? "Submitting..." : "Submit application "}
-                    <ArrowRight size={15} />
-                  </button>
-                )}
-              </div>
-            </form>
-          )}
+              </form>
+            )}
+
+            <p className="reg-login-prompt">
+              Already have an account? <Link href="/login">Log In Here</Link>
+            </p>
+          </section>
         </div>
-      </section>
-    </main>
+      </main>
+
+      <footer className="public-footer">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <div className="footer-brand-row">
+              <YuTaraLogo variant="light" />
+              <span className="footer-brand-text">YuTara</span>
+            </div>
+            <div className="footer-slogan">Yuta ba? YuTara!</div>
+            <p className="footer-description">
+              Verified Panabo City land marketplace helping buyers and
+              landowners connect and transact with confidence.
+            </p>
+          </div>
+          <div>
+            <div className="footer-heading">Quick Links</div>
+            <ul className="footer-links">
+              <li><Link href="/">Home</Link></li>
+              <li><Link href="/marketplace">Marketplace</Link></li>
+              <li><Link href="/services">Services</Link></li>
+              <li><Link href="/about">About Us</Link></li>
+              <li><Link href="/contact">Contact Us</Link></li>
+            </ul>
+          </div>
+          <div>
+            <div className="footer-heading">Services</div>
+            <ul className="footer-links">
+              <li><Link href="/marketplace">Digital Land Marketplace</Link></li>
+              <li><Link href="/marketplace">Property Discovery</Link></li>
+              <li><Link href="/services">Buyer-Seller Connection</Link></li>
+              <li><Link href="/services">Digital Reservation</Link></li>
+              <li><Link href="/services">Transaction Tracking</Link></li>
+              <li><Link href="/services">Agency-Assisted Transfer</Link></li>
+            </ul>
+          </div>
+          <div>
+            <div className="footer-heading">Panabo Desk</div>
+            <ul className="footer-links">
+              <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
+              <li><a href="mailto:YutaraPanabo@gmail.com">YutaraPanabo@gmail.com</a></li>
+              <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span className="footer-bottom-text">© 2026 YuTara • Panabo City, Davao del Norte. All rights reserved.</span>
+          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
+        </div>
+      </footer>
+    </div>
   );
 }

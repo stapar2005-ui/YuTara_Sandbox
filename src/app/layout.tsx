@@ -3,8 +3,11 @@ import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "YuTara | Discover land with confidence",
-  description: "A trusted Philippine land marketplace for verified discovery and direct connection.",
+  title: "YuTara — Verified Land Marketplace in Panabo City",
+  description: "Discover verified residential, commercial, and agricultural land listings across Panabo City, Davao del Norte.",
+  icons: {
+    icon: "/yutara-logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

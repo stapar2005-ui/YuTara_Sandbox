@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Lock, Mail, MapPin, ShieldCheck, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,6 +17,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -90,7 +91,6 @@ export default function LoginPage() {
       return;
     }
 
-    // Check if email exists in demo accounts or pending users
     const pending = readPendingUsers().find(
       (u) => u.email === forgotEmail.trim().toLowerCase(),
     );
@@ -107,7 +107,6 @@ export default function LoginPage() {
       );
       setForgotMessageType("success");
     } else {
-      // Do not reveal whether the email exists or not (security best practice)
       setForgotMessage(
         "If an account exists for this email, a password reset link has been sent.",
       );
@@ -116,64 +115,88 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-visual">
-        <div className="login-visual-copy">
-          <div className="brand">
-            <YuTaraLogo priority variant="light" />
+    <main className="login-stage-page">
+      <div className="login-stage-grid">
+        <section className="login-brand-col">
+          <Link href="/" className="login-logo-chip" aria-label="YuTara Home">
+            <YuTaraLogo priority />
+          </Link>
+          <span className="login-badge-pill">
+            <ShieldCheck size={15} /> Start Local. Build Trust.
+          </span>
+          <h1 className="login-headline">
+            Yuta ba?
+            <span>YuTara.</span>
+          </h1>
+          <p className="login-lead">
+            Verified land and trusted connections, starting in Panabo City.
+          </p>
+          <div className="login-indicators">
+            <span className="login-indicator-pill">
+              <ShieldCheck size={15} /> Trusted Listings
+            </span>
+            <span className="login-indicator-pill">
+              <UserCheck size={15} /> Verified Sellers
+            </span>
+            <span className="login-indicator-pill">
+              <MapPin size={15} /> Panabo City
+            </span>
           </div>
-          <div>
-            <div className="eyebrow">Start local. Build trust.</div>
-            <h1 className="display">
-              Yuta ba?
-              <br />
-              <em>YuTara.</em>
-            </h1>
-            <p>
-              Verified land and trusted connections, starting in Panabo City.
-            </p>
+        </section>
+
+        <section className="login-card-glass" aria-label="Log in to YuTara">
+          <div className="login-card-top">
+            <YuTaraLogo priority />
+            <Link className="login-back" href="/">
+              ← Back to Home
+            </Link>
           </div>
-        </div>
-      </div>
-      <section className="login-panel">
-        <Link className="login-back" href="/">
-          ← Back to YuTara
-        </Link>
-        <div className="login-form-wrap">
-          <div className="seal">
-            <ShieldCheck size={18} />
-          </div>
-          <div className="eyebrow">Your property search, with context</div>
-          <h2 className="display">Log in</h2>
-          <p className="muted">Welcome back to YuTara.</p>
+          <h2>Log In</h2>
+          <p className="muted" style={{ marginBottom: 18 }}>
+            Sign in to your account to continue.
+          </p>
           <form onSubmit={submit} className="form-grid">
             <label>
               Email
-              <input
-                className="form-input"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setError("");
-                }}
-              />
+              <div className="login-input-wrap">
+                <Mail size={16} aria-hidden="true" />
+                <input
+                  className="form-input"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setError("");
+                  }}
+                />
+              </div>
             </label>
             <label>
               Password
-              <input
-                className="form-input"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setError("");
-                }}
-              />
+              <div className="login-input-wrap">
+                <Lock size={16} aria-hidden="true" />
+                <input
+                  className="form-input"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setError("");
+                  }}
+                />
+                <button
+                  type="button"
+                  className="pw-toggle-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </label>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, fontSize: "0.875rem" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 8, fontSize: "0.875rem" }}>
               <button
                 type="button"
                 className="forgot-password-link"
@@ -190,18 +213,23 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
-            <button className="button button-primary" type="submit" disabled={submitting}>
-              {submitting ? "Signing you in…" : "Log in"} <ArrowRight size={15} />
+            <button
+              className="button button-primary"
+              type="submit"
+              disabled={submitting}
+              style={{ width: "100%", minHeight: 46 }}
+            >
+              {submitting ? "Signing you in…" : "Log In"} <ArrowRight size={15} />
             </button>
           </form>
           <p className="login-register">
             Don&apos;t have an account?{" "}
             <Link href="/register" className="button-link">
-              Register here
+              Register
             </Link>
           </p>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {forgotOpen && (
         <Modal title="Forgot Password" onClose={() => setForgotOpen(false)}>
@@ -227,14 +255,14 @@ export default function LoginPage() {
                 style={{
                   marginTop: 10,
                   padding: 10,
-                  borderRadius: "6px",
+                  borderRadius: "8px",
                   background:
                     forgotMessageType === "success"
-                      ? "var(--background-green)"
+                      ? "var(--soft-green)"
                       : "#fef2f2",
                   color:
                     forgotMessageType === "success"
-                      ? "var(--deep-green)"
+                      ? "var(--action-green)"
                       : "var(--danger)",
                   fontSize: "0.875rem",
                 }}

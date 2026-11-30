@@ -76,8 +76,8 @@ export function AppNav({ session }: { session: DemoUser | null }) {
               Marketplace
             </Link>
           )}
+          <Link href="/services" className={pathname === "/services" ? "active" : undefined}>Services</Link>
           <Link href="/about" className={pathname === "/about" ? "active" : undefined}>About Us</Link>
-          <Link href="/services" className={pathname === "/services" ? "active" : undefined}>Services Offered</Link>
           <Link href="/contact" className={pathname === "/contact" ? "active" : undefined}>Contact Us</Link>
         </nav>
         <div className="nav-actions">
@@ -190,10 +190,10 @@ export function AppNav({ session }: { session: DemoUser | null }) {
             </>
           ) : (
             <span className="nav-auth">
-              <Link className="button button-ghost" href="/login">
-                Log in
+              <Link className="button button-primary" href="/login">
+                Log In
               </Link>
-              <Link className="button button-primary" href="/register">
+              <Link className="button button-register-outline" href="/register">
                 Register
               </Link>
             </span>

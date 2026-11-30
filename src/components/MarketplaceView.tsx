@@ -1,12 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Filter, MapPin, Search } from "lucide-react";
+import { ArrowRight, Filter, MapPin, Plus, Search } from "lucide-react";
 import { getListingStatus, Property } from "@/lib/marketplace";
 import { PANABO_BARANGAYS } from "@/lib/yutara-config";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PromotedCarousel } from "@/components/PromotedCarousel";
 import { DemoUser } from "@/lib/demo-auth";
+
+const QUICK_BARANGAYS = [
+  { label: "All Panabo", value: "All barangays" },
+  { label: "Brgy. Gredu", value: "Gredu" },
+  { label: "Brgy. New Pandan", value: "New Pandan" },
+  { label: "Brgy. San Vicente", value: "San Vicente" },
+  { label: "Brgy. Cagangohan", value: "Cagangohan" },
+  { label: "Poblacion", value: "Poblacion" },
+  { label: "A.O. Floirendo", value: "A.O. Floirendo" },
+];
 
 export function MarketplaceView({
   query,
@@ -49,19 +59,42 @@ export function MarketplaceView({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+
+  const visibleList = savedOnly
+    ? filtered.filter((property) => saved.includes(property.id))
+    : filtered;
+
   const hasActiveFilters = Boolean(
     query.trim() ||
-    type !== "All types" ||
-    barangay !== "All barangays" ||
-    minPrice.trim() ||
-    maxPrice.trim(),
+      type !== "All types" ||
+      barangay !== "All barangays" ||
+      minPrice.trim() ||
+      maxPrice.trim() ||
+      savedOnly,
   );
   const showSearchResults = hasSearched || hasActiveFilters;
 
-  const promoted = filtered.filter((property) => property.promoted);
-  const nonPromoted = filtered.filter((property) => !property.promoted);
+  const promoted = visibleList.filter((property) => property.promoted);
+  const nonPromoted = visibleList.filter((property) => !property.promoted);
 
-  const renderCards = (items: Property[], heading: string, eyebrow: string, showWhenEmpty: boolean = true) => {
+  const clearAllFilters = () => {
+    setQuery("");
+    setType("All types");
+    setBarangay("All barangays");
+    setMinPrice("");
+    setMaxPrice("");
+    setSavedOnly(false);
+    setHasSearched(false);
+    setFiltersOpen(false);
+  };
+
+  const renderCards = (
+    items: Property[],
+    heading: string,
+    eyebrow: string,
+    showWhenEmpty: boolean = true,
+  ) => {
     if (items.length === 0 && !showWhenEmpty) return null;
     return (
       <section className="market-section">
@@ -87,15 +120,8 @@ export function MarketplaceView({
           <div className="empty-state">
             <MapPin size={32} />
             <h3>No properties match your filters.</h3>
-            <p>Try adjusting your search criteria.</p>
-            <button className="btn btn-ghost" onClick={() => {
-              setQuery("");
-              setType("All types");
-              setBarangay("All barangays");
-              setMinPrice("");
-              setMaxPrice("");
-              setHasSearched(false);
-            }}>
+            <p>Try adjusting your Panabo City search criteria.</p>
+            <button className="btn btn-outline btn-sm" onClick={clearAllFilters}>
               Clear all filters
             </button>
           </div>
@@ -112,136 +138,186 @@ export function MarketplaceView({
   return (
     <div className="marketplace-page page">
       <div className="container">
-        <div className="market-search-trigger-row">
-          <div className="market-toolbar-summary">
-            <span className="market-count-pill">
-              {filtered.length} {filtered.length === 1 ? "active listing" : "active listings"}
-            </span>
-            {session && (
-              <span className="market-saved-count">
-                {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
-              </span>
-            )}
-          </div>
-          <div className="market-toolbar-controls">
-            <label className="market-sort-wrap">
-              <span className="sr-only">Sort properties</span>
-              <select
-                className="input market-sort-select"
-                aria-label="Sort properties"
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-              >
-                <option value="Recommended">Recommended</option>
-                <option value="Price: Low to High">Price: Low to High</option>
-                <option value="Price: High to Low">Price: High to Low</option>
-                <option value="Newest">Newest</option>
-              </select>
-            </label>
-            <button
-              className="btn btn-primary"
-              type="button"
-              onClick={() => setFiltersOpen((open) => !open)}
-              aria-expanded={filtersOpen}
-              aria-controls="marketplace-search-panel"
-            >
-              <Filter size={16} /> Search Land
-            </button>
-          </div>
-        </div>
-
-        <form
-          id="marketplace-search-panel"
-          className={`market-search-panel market-search-toolbar ${filtersOpen ? "open" : ""}`}
-          onSubmit={(event) => {
-            event.preventDefault();
-            handleSearch();
-          }}
-        >
-          <label className="market-search-field">
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Search land by name, location, or type"
-              placeholder="Search land by name, location, or type"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <button className="btn btn-primary" type="submit">
-            Search
-          </button>
-          <div className="filter-group">
-            <label htmlFor="marketplace-property-type">Property type</label>
-            <select
-              id="marketplace-property-type"
-              value={type}
-              onChange={(event) => setType(event.target.value)}
-              className="input"
-            >
-              <option>All types</option>
-              <option>Residential</option>
-              <option>Agricultural</option>
-              <option>Commercial</option>
-              <option>Industrial</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div className="filter-group">
-            <label htmlFor="marketplace-barangay">Barangay</label>
-            <select
-              id="marketplace-barangay"
-              value={barangay}
-              onChange={(event) => setBarangay(event.target.value)}
-              className="input"
-            >
-              <option>All barangays</option>
-              {PANABO_BARANGAYS.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </div>
-          <div className="filter-group">
-            <label>Price range</label>
-            <div className="range-row">
-              <input
-                placeholder="Min ₱"
-                value={minPrice}
-                onChange={(event) => setMinPrice(event.target.value)}
-                inputMode="numeric"
-                className="input"
-                aria-label="Minimum price"
-              />
-              <input
-                placeholder="Max ₱"
-                value={maxPrice}
-                onChange={(event) => setMaxPrice(event.target.value)}
-                inputMode="numeric"
-                className="input"
-                aria-label="Maximum price"
-              />
-            </div>
+        <div className="market-dir-header">
+          <div>
+            <div className="eyebrow">Panabo City Land Directory</div>
+            <h1>Land Marketplace</h1>
+            <p>
+              Browse verified residential, commercial, agricultural, and
+              industrial parcels across Panabo City, Davao del Norte.
+            </p>
           </div>
           <button
-            className="btn btn-ghost"
+            className="btn btn-secondary"
             type="button"
-            onClick={() => {
-              setQuery("");
-              setType("All types");
-              setBarangay("All barangays");
-              setMinPrice("");
-              setMaxPrice("");
-              setHasSearched(false);
-              setFiltersOpen(false);
+            onClick={onSell}
+          >
+            <Plus size={16} /> Add Land for Sale
+          </button>
+        </div>
+
+        <div className="quick-barangay-row" role="group" aria-label="Quick barangay filter">
+          <span className="quick-barangay-label">Quick Barangay Filter:</span>
+          {QUICK_BARANGAYS.map((chip) => {
+            const active = barangay === chip.value;
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                className={`quick-barangay-chip ${active ? "active" : ""}`}
+                onClick={() => setBarangay(chip.value)}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="market-directory-grid">
+          <form
+            id="marketplace-search-panel"
+            className={`market-sidebar-card ${filtersOpen ? "open" : ""}`}
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSearch();
             }}
           >
-            Clear
-          </button>
-        </form>
+            <div className="market-sidebar-head">
+              <h3>Filter Properties</h3>
+              <button
+                type="button"
+                className="market-sidebar-reset"
+                onClick={clearAllFilters}
+              >
+                Reset
+              </button>
+            </div>
 
-        <div className="market-layout">
+            <div className="filter-group">
+              <label htmlFor="marketplace-keyword">Keyword</label>
+              <div className="market-search-field">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  id="marketplace-keyword"
+                  type="search"
+                  aria-label="Search land by name, location, or type"
+                  placeholder="Title or barangay..."
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="marketplace-barangay">Barangay</label>
+              <select
+                id="marketplace-barangay"
+                value={barangay}
+                onChange={(event) => setBarangay(event.target.value)}
+                className="input"
+              >
+                <option value="All barangays">All Panabo Barangays</option>
+                {PANABO_BARANGAYS.map((item) => (
+                  <option key={item} value={item}>
+                    Brgy. {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label htmlFor="marketplace-property-type">Property Type</label>
+              <select
+                id="marketplace-property-type"
+                value={type}
+                onChange={(event) => setType(event.target.value)}
+                className="input"
+              >
+                <option value="All types">All Property Types</option>
+                <option value="Residential">Residential</option>
+                <option value="Agricultural">Agricultural</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Industrial">Industrial</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label>Price Range (₱)</label>
+              <div className="range-row">
+                <input
+                  placeholder="Min ₱"
+                  value={minPrice}
+                  onChange={(event) => setMinPrice(event.target.value)}
+                  inputMode="numeric"
+                  className="input"
+                  aria-label="Minimum price"
+                />
+                <input
+                  placeholder="Max ₱"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(event.target.value)}
+                  inputMode="numeric"
+                  className="input"
+                  aria-label="Maximum price"
+                />
+              </div>
+            </div>
+
+            <label className="market-saved-toggle">
+              <input
+                type="checkbox"
+                checked={savedOnly}
+                onChange={(event) => setSavedOnly(event.target.checked)}
+              />
+              <span>Saved Properties Only ({saved.length})</span>
+            </label>
+
+            <button className="btn btn-primary" type="submit">
+              Apply Filters
+            </button>
+          </form>
 
           <section className="market-results">
+            <div className="market-search-trigger-row">
+              <div className="market-toolbar-summary">
+                <span className="market-count-pill">
+                  Showing {visibleList.length}{" "}
+                  {visibleList.length === 1 ? "matching property" : "matching properties"} in Panabo City
+                </span>
+                {session && (
+                  <span className="market-saved-count">
+                    {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
+                  </span>
+                )}
+              </div>
+              <div className="market-toolbar-controls">
+                <label className="market-sort-wrap">
+                  <span className="sr-only">Sort properties</span>
+                  <select
+                    className="input market-sort-select"
+                    aria-label="Sort properties"
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value)}
+                  >
+                    <option value="Recommended">Sort: Featured First</option>
+                    <option value="Price: Low to High">Price: Low to High</option>
+                    <option value="Price: High to Low">Price: High to Low</option>
+                    <option value="Newest">Newest Listed</option>
+                  </select>
+                </label>
+                <button
+                  className="btn btn-primary market-mobile-filter-btn"
+                  type="button"
+                  onClick={() => setFiltersOpen((open) => !open)}
+                  aria-expanded={filtersOpen}
+                  aria-controls="marketplace-search-panel"
+                >
+                  <Filter size={16} /> Search Land
+                </button>
+              </div>
+            </div>
+
             {!showSearchResults && (
               <>
                 <section className="market-promoted-section">
@@ -251,7 +327,7 @@ export function MarketplaceView({
                       <h2>Featured Promoted Lands</h2>
                     </div>
                     <p>
-                      Seller-promoted properties that remain open for offers.
+                      Seller-promoted Panabo City parcels currently open for offers.
                     </p>
                   </div>
                   <PromotedCarousel
@@ -273,17 +349,17 @@ export function MarketplaceView({
 
             {showSearchResults && (
               <div className="market-sections">
-                {renderCards(filtered, "Matching properties", "Search Results")}
+                {savedOnly
+                  ? renderCards(visibleList, "Saved matching properties", "Search Results")
+                  : renderCards(filtered, "Matching properties", "Search Results")}
               </div>
             )}
 
-            {!showSearchResults && filtered.length === 0 && (
+            {!showSearchResults && visibleList.length === 0 && (
               <div className="empty-state">
                 <MapPin size={32} />
                 <h3>No properties available.</h3>
-                <p>
-                  There are no active listings at the moment.
-                </p>
+                <p>There are no active listings at the moment.</p>
               </div>
             )}
 

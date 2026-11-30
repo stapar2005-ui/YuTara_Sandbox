@@ -2,55 +2,75 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
-  Activity,
   ArrowRight,
   CalendarCheck,
+  FileCheck2,
   Landmark,
+  MessageSquare,
   Search,
-  SlidersHorizontal,
   Sparkles,
-  Users,
+  UserCheck,
 } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
 const SERVICES = [
   {
     icon: Search,
-    title: "Digital Land Marketplace",
+    title: "Find Properties",
     description:
-      "Browse available land listings across Panabo City with detailed property information, parcel coordinates, and transparent pricing.",
+      "Browse screened residential, commercial, and farm lots across Panabo City barangays.",
+    ctaLabel: "Browse Marketplace",
+    href: "/marketplace",
+    image: "/images/services/service-find-properties.jpg",
   },
   {
-    icon: SlidersHorizontal,
-    title: "Property Discovery",
+    icon: FileCheck2,
+    title: "Document Checking",
     description:
-      "Search and filter properties by barangay, property type, budget range, and land area to pinpoint the right opportunity.",
-  },
-  {
-    icon: Users,
-    title: "Buyer-Seller Connection",
-    description:
-      "Connect directly with property owners through structured inquiries, site-visit bookings, and clear status updates.",
+      "Pre-listing review of Transfer Certificate of Title (TCT), tax declarations, and lot boundaries.",
+    ctaLabel: "See How It Works",
+    href: "/about",
+    image: "/images/services/service-document-checking.jpg",
   },
   {
     icon: CalendarCheck,
-    title: "Digital Reservation",
+    title: "Site Visits",
     description:
-      "Request property bookings online and track every reservation milestone through an organized digital workflow.",
+      "Schedule guided on-site inspections directly with landowners and local Panabo coordinators.",
+    ctaLabel: "Schedule a Visit",
+    href: "/marketplace",
+    image: "/images/services/service-site-visits.jpg",
   },
   {
-    icon: Activity,
-    title: "Transaction Tracking",
+    icon: UserCheck,
+    title: "Account Verification",
     description:
-      "Monitor transaction progress from initial agreement and escrow to document signing and transfer completion.",
+      "4-step ID screening for buyers and landowners to keep the marketplace accountable.",
+    ctaLabel: "Verify Account",
+    href: "/register",
+    image: "/images/services/service-account-verification.jpg",
   },
   {
     icon: Landmark,
-    title: "Agency-Assisted Transfer",
+    title: "Transaction Assistance",
     description:
-      "The affiliated agency coordinates document collection, verification checks, and land transfer processing for a smooth closing.",
+      "Affiliated agency coordination for escrow recording, signing, and title transfer milestones.",
+    ctaLabel: "Start Reservation",
+    href: "/marketplace",
+    image: "/images/services/service-transaction-assistance.jpg",
+  },
+  {
+    icon: MessageSquare,
+    title: "Property Advice",
+    description:
+      "Ask our Panabo City desk about barangay road access, listing preparation, or transfer steps.",
+    ctaLabel: "Contact Our Team",
+    href: "/contact",
+    image: "/images/services/service-property-advice.jpg",
   },
 ];
 
@@ -63,17 +83,18 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell services-page-canvas">
       <AppNav session={session} />
 
       <section className="page-hero fade-up">
         <div className="container">
           <div className="page-hero-inner">
-            <div className="eyebrow">Services Offered</div>
-            <h1 className="page-hero-title">How We Help You</h1>
+            <div className="eyebrow">What We Do</div>
+            <h1 className="page-hero-title">Services Offered</h1>
             <p className="page-hero-lead">
-              A complete suite of property technology services designed to make
-              land discovery, reservation, and transfer simple and secure.
+              A complete suite of Panabo City property services built to make
+              land discovery, verification, site visits, and title transfer
+              clear and reliable.
             </p>
           </div>
         </div>
@@ -81,17 +102,29 @@ export default function ServicesPage() {
 
       <section className="section fade-up">
         <div className="container">
-          <div className="services-grid">
+          <div className="svc-grid">
             {SERVICES.map((service) => (
-              <div key={service.title} className="card service-card fade-up">
-                <div className="card-body">
-                  <div className="feature-icon">
-                    <service.icon size={22} />
-                  </div>
+              <article key={service.title} className="svc-card fade-up">
+                <div className="svc-card-copy">
+                  <span className="svc-icon-circle" aria-hidden="true">
+                    <service.icon size={20} />
+                  </span>
                   <h3>{service.title}</h3>
                   <p>{service.description}</p>
+                  <Link href={service.href} className="svc-pill-cta">
+                    {service.ctaLabel} <ArrowRight size={13} />
+                  </Link>
                 </div>
-              </div>
+                <div className="svc-art" aria-hidden="true">
+                  <Image
+                    src={service.image}
+                    alt=""
+                    width={240}
+                    height={240}
+                    unoptimized
+                  />
+                </div>
+              </article>
             ))}
           </div>
 
@@ -110,7 +143,7 @@ export default function ServicesPage() {
               <Link href="/marketplace" className="btn btn-primary">
                 Browse Available Land <ArrowRight size={16} />
               </Link>
-              <Link href="/register" className="btn btn-ghost">
+              <Link href="/register" className="btn btn-outline">
                 Register to List Land
               </Link>
             </div>
@@ -121,11 +154,14 @@ export default function ServicesPage() {
       <footer className="public-footer">
         <div className="footer-grid">
           <div className="footer-brand">
-            <div className="footer-brand-text">YuTara</div>
+            <div className="footer-brand-row">
+              <YuTaraLogo variant="light" />
+              <span className="footer-brand-text">YuTara</span>
+            </div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              A trusted Philippine land marketplace helping people discover
-              land, connect with sellers, and transact with confidence.
+              Verified Panabo City land marketplace helping buyers and
+              landowners connect and transact with confidence.
             </p>
           </div>
           <div>
@@ -133,8 +169,8 @@ export default function ServicesPage() {
             <ul className="footer-links">
               <li><Link href="/">Home</Link></li>
               <li><Link href="/marketplace">Marketplace</Link></li>
+              <li><Link href="/services">Services</Link></li>
               <li><Link href="/about">About Us</Link></li>
-              <li><Link href="/services">Services Offered</Link></li>
               <li><Link href="/contact">Contact Us</Link></li>
             </ul>
           </div>
@@ -150,10 +186,10 @@ export default function ServicesPage() {
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Contact</div>
+            <div className="footer-heading">Panabo Desk</div>
             <ul className="footer-links">
               <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
-              <li><a href="mailto:support@yutara.com">support@yutara.com</a></li>
+              <li><a href="mailto:YutaraPanabo@gmail.com">YutaraPanabo@gmail.com</a></li>
               <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
             </ul>
             <div className="footer-social">
@@ -164,7 +200,7 @@ export default function ServicesPage() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2026 YuTara Marketplace. All rights reserved.</span>
+          <span className="footer-bottom-text">© 2026 YuTara • Panabo City, Davao del Norte. All rights reserved.</span>
           <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
         </div>
       </footer>
