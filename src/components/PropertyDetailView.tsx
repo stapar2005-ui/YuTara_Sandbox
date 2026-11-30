@@ -130,11 +130,7 @@ export function PropertyDetailView({
                 </p>
               )}
               <button className="btn btn-ghost" onClick={onSave}>
-                <Heart
-                  size={16}
-                  fill={saved ? "#8A4F32" : "none"}
-                  color={saved ? "#8A4F32" : "currentColor"}
-                />{" "}
+                <Heart size={16} fill={saved ? "#d79c43" : "none"} />{" "}
                 {saved ? "Saved" : "Save"}
               </button>
             </div>

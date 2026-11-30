@@ -2,17 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  Globe,
-  Info,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-} from "lucide-react";
 import { AppNav } from "@/components/AppNav";
-import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
 export default function ContactPage() {
@@ -28,216 +18,111 @@ export default function ContactPage() {
     event.preventDefault();
     setContactSubmitted(true);
   }
-
   return (
     <div className="app-shell">
       <AppNav session={session} />
 
-      <section className="page-hero fade-up">
-        <div className="topo-pattern" aria-hidden="true" />
-        <div className="container">
-          <div className="page-hero-inner">
-            <div className="eyebrow">Contact Us</div>
-            <h1 className="page-hero-title">Reach the YuTara Team</h1>
-            <p className="page-hero-lead">
-              Have questions about Panabo City sample listings, our student
-              PropTech prototype, or real estate partner collaboration? Connect
-              with us using the official project channels below.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section className="section fade-up">
         <div className="container">
-          <div className="contact-grid">
-            <div className="contact-card-panel">
-              <span className="badge badge-green">Official Project Details</span>
-              <h2>Contact Information</h2>
-              <p className="contact-info-lead">
-                YuTara is developed by student founders at Davao del Norte State
-                College in Panabo City. Reach us directly via email or mobile.
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">Contact Us</div>
+              <h2>Get in Touch</h2>
+              <p>
+                Have questions about YuTara or need assistance with a property
+                listing? We&apos;re here to help.
               </p>
+            </div>
+          </div>
 
-              <div className="contact-detail-list">
-                <div className="contact-detail-item">
-                  <span className="feature-icon" aria-hidden="true">
-                    <Mail size={18} />
-                  </span>
-                  <div>
-                    <strong>Email</strong>
-                    <p>
-                      <a href="mailto:YutaraPanabo@gmail.com">
-                        YutaraPanabo@gmail.com
-                      </a>
-                    </p>
-                  </div>
+          <div className="contact-grid">
+            <div>
+              <h3>Contact Information</h3>
+              <p style={{ margin: "0.5rem 0 1.5rem" }}>
+                Reach out to us using the contact details below.
+              </p>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.5rem" }}>
+                <span style={{ color: "var(--action-green)", fontSize: "20px" }}>📍</span>
+                <div>
+                  <strong>Office Address</strong>
+                  <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
+                    Panabo City, Davao del Norte, Philippines
+                  </p>
                 </div>
-                <div className="contact-detail-item">
-                  <span className="feature-icon" aria-hidden="true">
-                    <Phone size={18} />
-                  </span>
-                  <div>
-                    <strong>Contact Number</strong>
-                    <p>
-                      <a href="tel:+639510891896">0951 089 1896</a>
-                    </p>
-                  </div>
+              </div>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.5rem" }}>
+                <span style={{ color: "var(--action-green)", fontSize: "20px" }}>✉️</span>
+                <div>
+                  <strong>Email</strong>
+                  <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
+                    support@yutara.com
+                  </p>
                 </div>
-                <div className="contact-detail-item">
-                  <span className="feature-icon" aria-hidden="true">
-                    <MapPin size={18} />
-                  </span>
-                  <div>
-                    <strong>School-Based Address</strong>
-                    <p>
-                      Davao del Norte State College, Panabo City, Davao del
-                      Norte, Philippines
-                    </p>
-                  </div>
+              </div>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.5rem" }}>
+                <span style={{ color: "var(--action-green)", fontSize: "20px" }}>📞</span>
+                <div>
+                  <strong>Mobile</strong>
+                  <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
+                    +63 917 123 4567 (Panabo Desk)
+                  </p>
                 </div>
-                <div className="contact-detail-item">
-                  <span className="feature-icon" aria-hidden="true">
-                    <Globe size={18} />
-                  </span>
-                  <div>
-                    <strong>Website</strong>
-                    <p>
-                      <a
-                        href="https://yutarasandbox.vercel.app/"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        https://yutarasandbox.vercel.app/
-                      </a>
-                    </p>
-                  </div>
-                </div>
+              </div>
+              <div style={{ display: "flex", gap: "1rem" }}>
+                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none" }}>facebook</Link>
+                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none" }}>twitter</Link>
+                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none" }}>instagram</Link>
               </div>
             </div>
 
-            <div className="contact-card-panel">
-              <span className="badge badge-brown-soft">Inquiry Form</span>
-              <h2>Send a Message</h2>
-              <p className="contact-form-lead">
-                Use this prototype inquiry form to compose a question, or email
-                us directly at{" "}
-                <a
-                  href="mailto:YutaraPanabo@gmail.com"
-                  style={{ color: "var(--action-green)", fontWeight: 600 }}
-                >
-                  YutaraPanabo@gmail.com
-                </a>
-                .
-              </p>
-              <form onSubmit={handleContactSubmit}>
-                {contactSubmitted ? (
-                  <div className="contact-success-box" role="status">
-                    <CheckCircle2 size={22} />
-                    <div>
-                      <strong>Inquiry recorded in prototype mode.</strong>
-                      <p>
-                        Thank you for reaching out to YuTara. Because this
-                        website is a student prototype without a live mail
-                        relay, please also email{" "}
-                        <strong>YutaraPanabo@gmail.com</strong> or contact{" "}
-                        <strong>0951 089 1896</strong> for immediate replies.
-                      </p>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={() => setContactSubmitted(false)}
-                      >
-                        Send another message
-                      </button>
+            <div className="card">
+              <div className="card-body">
+                <h3>Send us a message</h3>
+                <p style={{ color: "var(--muted-color)", marginBottom: "1.5rem" }}>
+                  Fill out the form below and we will get back to you as soon
+                  as possible.
+                </p>
+                <form onSubmit={handleContactSubmit}>
+                  {contactSubmitted && (
+                    <div style={{ padding: "1.5rem", background: "var(--background-green)", border: "1px solid var(--green-border)", borderRadius: "var(--radius)", color: "var(--deep-green)" }}>
+                      <strong>Message sent.</strong>
+                      <p style={{ margin: "0.5rem 0 0" }}>Thank you for contacting YuTara. We will get back to you as soon as possible.</p>
                     </div>
+                  )}
+                  {!contactSubmitted && (
+                    <>
+                    <div className="form-field">
+                    <label>Full name</label>
+                    <input className="input" type="text" placeholder="Your full name" required />
                   </div>
-                ) : (
-                  <>
-                    <div className="form-field">
-                      <label className="label" htmlFor="contact-name">
-                        Your Full Name
-                      </label>
-                      <input
-                        id="contact-name"
-                        className="input"
-                        type="text"
-                        placeholder="e.g., Maria Clara"
-                        required
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label className="label" htmlFor="contact-email">
-                        Email Address
-                      </label>
-                      <input
-                        id="contact-email"
-                        className="input"
-                        type="email"
-                        placeholder="you@example.com"
-                        required
-                      />
-                    </div>
-                    <div className="form-field">
-                      <label className="label" htmlFor="contact-subject">
-                        Inquiry Topic
-                      </label>
-                      <select
-                        id="contact-subject"
-                        className="input"
-                        defaultValue="Property Listing Inquiry"
-                      >
-                        <option value="Property Listing Inquiry">
-                          Property Listing Inquiry
-                        </option>
-                        <option value="Landowner Listing Question">
-                          Landowner Listing Question
-                        </option>
-                        <option value="Site Visit Coordination">
-                          Site Visit Coordination
-                        </option>
-                        <option value="Real Estate Partner Collaboration">
-                          Real Estate Partner Collaboration
-                        </option>
-                        <option value="General Prototype Feedback">
-                          General Prototype Feedback
-                        </option>
-                      </select>
-                    </div>
-                    <div className="form-field">
-                      <label className="label" htmlFor="contact-message">
-                        Message
-                      </label>
-                      <textarea
-                        id="contact-message"
-                        className="input textarea"
-                        placeholder="Tell us about the Panabo City property, barangay, or question you have in mind..."
-                        required
-                      />
-                    </div>
-                    <button
-                      className="button button-primary"
-                      type="submit"
-                      style={{ width: "100%" }}
-                    >
-                      <Send size={15} /> Send Inquiry
-                    </button>
-                  </>
-                )}
-              </form>
+                  <div className="form-field">
+                    <label>Email address</label>
+                    <input className="input" type="email" placeholder="Enter your email" required />
+                  </div>
+                  <div className="form-field">
+                    <label>Subject</label>
+                    <input className="input" type="text" placeholder="What is this about?" required />
+                  </div>
+                  <div className="form-field" style={{ gridColumn: "1 / -1" }}>
+                    <label>Message</label>
+                    <textarea className="input textarea" placeholder="How can we help you?" required />
+                  </div>
+                  <button className="button button-primary" type="submit">
+                    Send Message
+                  </button>
+                    </>
+                  )}
+                </form>
+              </div>
             </div>
           </div>
 
-          <div className="notice-banner notice-banner-cream">
-            <div className="notice-banner-head">
-              <Info size={20} />
-              <h3>Prototype Notice</h3>
-            </div>
-            <p>
-              YuTara is a student-developed prototype from Davao del Norte State
-              College. It does not perform official government land verification
-              or provide legal counsel. Always consult licensed real estate and
-              legal professionals for actual land transactions.
+          <div style={{ marginTop: "3rem", background: "var(--background-green)", padding: "2.5rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--green-border)" }}>
+            <h3 style={{ marginTop: 0 }}>Important Notice</h3>
+            <p style={{ margin: "0.5rem 0 0" }}>
+              YuTara does not guarantee legal ownership or perform official
+              government verification. Buyers should conduct appropriate legal
+              and government due diligence before completing a purchase.
             </p>
           </div>
         </div>
@@ -246,74 +131,51 @@ export default function ContactPage() {
       <footer className="public-footer">
         <div className="footer-grid">
           <div className="footer-brand">
-            <div className="footer-brand-row">
-              <YuTaraLogo variant="light" />
-              <span className="footer-brand-text">YuTara</span>
-            </div>
+            <div className="footer-brand-text">YuTara</div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              A student-developed digital land marketplace prototype from Davao
-              del Norte State College, focused on clearer property discovery in
-              Panabo City.
+              A trusted Philippine land marketplace helping people discover
+              land, connect with sellers, and transact with confidence.
             </p>
           </div>
           <div>
-            <div className="footer-heading">Navigation</div>
+            <div className="footer-heading">Quick Links</div>
             <ul className="footer-links">
               <li><Link href="/">Home</Link></li>
               <li><Link href="/marketplace">Marketplace</Link></li>
-              <li><Link href="/services">Services</Link></li>
               <li><Link href="/about">About Us</Link></li>
+              <li><Link href="/services">Services Offered</Link></li>
               <li><Link href="/contact">Contact Us</Link></li>
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Platform Scope</div>
+            <div className="footer-heading">Services</div>
             <ul className="footer-links">
-              <li><Link href="/marketplace">Find Properties</Link></li>
-              <li><Link href="/services">Document Review</Link></li>
-              <li><Link href="/services">Property Site Visits</Link></li>
-              <li><Link href="/services">Transaction Assistance</Link></li>
-              <li><Link href="/register">Account Management</Link></li>
+              <li><Link href="/">Digital Land Marketplace</Link></li>
+              <li><Link href="/">Property Discovery</Link></li>
+              <li><Link href="/">Buyer-Seller Connection</Link></li>
+              <li><Link href="/">Digital Reservation</Link></li>
+              <li><Link href="/">Transaction Tracking</Link></li>
+              <li><Link href="/">Agency-Assisted Transfer</Link></li>
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Contact Us</div>
+            <div className="footer-heading">Contact</div>
             <ul className="footer-links">
-              <li>
-                Davao del Norte State College, Panabo City, Davao del Norte,
-                Philippines
-              </li>
-              <li>
-                <a href="mailto:YutaraPanabo@gmail.com">
-                  YutaraPanabo@gmail.com
-                </a>
-              </li>
-              <li>
-                <a href="tel:+639510891896">0951 089 1896</a>
-              </li>
+              <li><Link href="/">Panabo City, Davao del Norte</Link></li>
+              <li><Link href="/">support@yutara.com</Link></li>
+              <li><Link href="/">+63 917 123 4567</Link></li>
             </ul>
             <div className="footer-social">
-              <a
-                href="https://yutarasandbox.vercel.app/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Website
-              </a>
-              <Link href="/contact">Send Inquiry</Link>
+              <Link href="/">facebook</Link>
+              <Link href="/">twitter</Link>
+              <Link href="/">instagram</Link>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">
-            © 2026 YuTara • Davao del Norte State College, Panabo City, Davao
-            del Norte.
-          </span>
-          <span className="footer-bottom-text">
-            Student PropTech prototype — not an official government title
-            verification registry.
-          </span>
+          <span className="footer-bottom-text">© 2024 YuTara Marketplace. All rights reserved.</span>
+          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
         </div>
       </footer>
     </div>

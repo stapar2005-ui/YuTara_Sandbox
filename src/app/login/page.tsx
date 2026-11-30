@@ -1,17 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  Layers,
-  Lock,
-  Mail,
-  MapPin,
-} from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -27,16 +17,13 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotMessage, setForgotMessage] = useState("");
-  const [forgotMessageType, setForgotMessageType] = useState<
-    "info" | "error" | "success"
-  >("info");
+  const [forgotMessageType, setForgotMessageType] = useState<"info" | "error" | "success">("info");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,12 +31,12 @@ export default function LoginPage() {
     setError("");
     if (!email.trim()) {
       setSubmitting(false);
-      setError("Email address is required.");
+      setError("Email is required.");
       return;
     }
     if (!email.includes("@")) {
       setSubmitting(false);
-      setError("Please enter a valid email address.");
+      setError("Enter a valid email address.");
       return;
     }
     if (!password) {
@@ -65,10 +52,10 @@ export default function LoginPage() {
       );
       setError(
         pending?.status === "PENDING"
-          ? "Your application is still pending administrator review. You can sign in once it is approved."
+          ? "Your application is still pending administrator approval. You can sign in after it is approved."
           : pending?.status === "DENIED"
-            ? "Your application was not approved. Please contact the YuTara team for assistance."
-            : "We could not match that email and password. Please check your credentials and try again.",
+            ? "Your application was not approved. Please contact YuTara support for next steps."
+            : "Invalid email or password.",
       );
       return;
     }
@@ -103,6 +90,7 @@ export default function LoginPage() {
       return;
     }
 
+    // Check if email exists in demo accounts or pending users
     const pending = readPendingUsers().find(
       (u) => u.email === forgotEmail.trim().toLowerCase(),
     );
@@ -110,157 +98,82 @@ export default function LoginPage() {
       Object.prototype.hasOwnProperty.call(
         (await import("@/lib/demo-auth")).DEMO_ACCOUNTS,
         forgotEmail.trim().toLowerCase(),
-      ) ||
-      (pending && pending.status === "APPROVED");
+      ) || (pending && pending.status === "APPROVED");
 
     setForgotSubmitting(false);
     if (accountExists) {
       setForgotMessage(
-        "If an account exists for this email, a password reset link has been simulated for this prototype.",
+        "If an account exists for this email, a password reset link has been sent.",
       );
       setForgotMessageType("success");
     } else {
+      // Do not reveal whether the email exists or not (security best practice)
       setForgotMessage(
-        "If an account exists for this email, a password reset link has been simulated for this prototype.",
+        "If an account exists for this email, a password reset link has been sent.",
       );
       setForgotMessageType("success");
     }
   }
 
-  const passwordValidLength = password.length >= 6;
-
   return (
-    <main className="auth-split-page">
-      <aside className="auth-brand-aside" aria-label="YuTara Brand Overview">
-        <div className="topo-pattern" aria-hidden="true" />
-        <div style={{ position: "relative", zIndex: 2 }}>
-          <Link href="/" aria-label="Return to YuTara Home">
-            <YuTaraLogo variant="light" priority />
-          </Link>
-        </div>
-
-        <div className="auth-brand-body">
-          <div className="hero-eyebrow" style={{ marginBottom: 14 }}>
-            <MapPin size={13} aria-hidden="true" />
-            Panabo City Land Marketplace
-          </div>
-          <h1>
-            Yuta ba?
-            <span>YuTara!</span>
-          </h1>
-          <p>
-            Sign in to explore Panabo City land listings, save properties to
-            compare later, submit listing inquiries, or manage your parcel
-            drafts.
-          </p>
-          <ul className="auth-brand-list">
-            <li>
-              <Layers size={16} aria-hidden="true" />
-              Centralized residential, agricultural, and commercial parcels
-            </li>
-            <li>
-              <MapPin size={16} aria-hidden="true" />
-              Focused on Panabo City, Davao del Norte
-            </li>
-            <li>
-              <Building2 size={16} aria-hidden="true" />
-              Developed by student founders at Davao del Norte State College
-            </li>
-          </ul>
-        </div>
-
-        <div className="auth-brand-foot">
-          Student PropTech prototype &bull; Davao del Norte State College,
-          Panabo City
-        </div>
-      </aside>
-
-      <section className="auth-form-main" aria-label="Log in to YuTara">
-        <div className="auth-form-card">
-          <div className="auth-card-top">
+    <main className="login-page">
+      <div className="login-visual">
+        <div className="login-visual-copy">
+          <div className="brand">
             <YuTaraLogo priority />
-            <Link
-              href="/"
-              style={{
-                fontSize: "0.84rem",
-                fontWeight: 600,
-                color: "var(--action-green)",
-              }}
-            >
-              &larr; Back to Home
-            </Link>
           </div>
-
-          <h2>Log In</h2>
-          <p className="muted" style={{ marginBottom: 22, fontSize: "0.91rem" }}>
-            Enter your email address and password to access your account.
-          </p>
-
-          <form onSubmit={submit} className="form-grid" noValidate>
+          <div>
+            <div className="eyebrow">Start local. Build trust.</div>
+            <h1 className="display">
+              Yuta ba?
+              <br />
+              <em>YuTara.</em>
+            </h1>
+            <p>
+              Verified land and trusted connections, starting in Panabo City.
+            </p>
+          </div>
+        </div>
+      </div>
+      <section className="login-panel">
+        <Link className="login-back" href="/">
+          ← Back to YuTara
+        </Link>
+        <div className="login-form-wrap">
+          <div className="seal">
+            <ShieldCheck size={18} />
+          </div>
+          <div className="eyebrow">Your property search, with context</div>
+          <h2 className="display">Log in</h2>
+          <p className="muted">Welcome back to YuTara.</p>
+          <form onSubmit={submit} className="form-grid">
             <label>
-              Email Address
-              <div className="login-input-wrap">
-                <Mail size={16} aria-hidden="true" />
-                <input
-                  className="form-input"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setError("");
-                  }}
-                />
-              </div>
+              Email
+              <input
+                className="form-input"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError("");
+                }}
+              />
             </label>
-
             <label>
               Password
-              <div className="login-input-wrap">
-                <Lock size={16} aria-hidden="true" />
-                <input
-                  className="form-input"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setError("");
-                  }}
-                />
-                <button
-                  type="button"
-                  className="pw-toggle-btn"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                  <span>{showPassword ? "Hide" : "Show"}</span>
-                </button>
-              </div>
-              {password.length > 0 && (
-                <div className="pw-validation-list" aria-live="polite">
-                  <span
-                    className={`pw-rule ${passwordValidLength ? "valid" : ""}`}
-                  >
-                    <CheckCircle2 size={13} aria-hidden="true" />
-                    At least 6 characters
-                  </span>
-                </div>
-              )}
+              <input
+                className="form-input"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
+              />
             </label>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                alignItems: "center",
-                marginTop: -4,
-                fontSize: "0.86rem",
-              }}
-            >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, fontSize: "0.875rem" }}>
               <button
                 type="button"
                 className="forgot-password-link"
@@ -272,27 +185,20 @@ export default function LoginPage() {
                 Forgot password?
               </button>
             </div>
-
             {error && (
               <p className="form-error" role="alert">
                 {error}
               </p>
             )}
-
-            <button
-              className="button button-primary"
-              type="submit"
-              disabled={submitting}
-              style={{ width: "100%", minHeight: 46 }}
-            >
-              {submitting ? "Signing you in…" : "Log In"}{" "}
-              <ArrowRight size={15} />
+            <button className="button button-primary" type="submit" disabled={submitting}>
+              {submitting ? "Signing you in…" : "Log in"} <ArrowRight size={15} />
             </button>
           </form>
-
-          <p className="reg-login-prompt">
+          <p className="login-register">
             Don&apos;t have an account?{" "}
-            <Link href="/register">Create an Account</Link>
+            <Link href="/register" className="button-link">
+              Register here
+            </Link>
           </p>
         </div>
       </section>
@@ -301,8 +207,8 @@ export default function LoginPage() {
         <Modal title="Forgot Password" onClose={() => setForgotOpen(false)}>
           <form onSubmit={handleForgotPassword} className="form-grid">
             <p className="muted">
-              Enter your email address below to request password recovery
-              instructions (simulated in prototype mode).
+              Enter your email address and we will send instructions to reset
+              your password.
             </p>
             <label>
               Email address
@@ -321,14 +227,14 @@ export default function LoginPage() {
                 style={{
                   marginTop: 10,
                   padding: 10,
-                  borderRadius: "8px",
+                  borderRadius: "6px",
                   background:
                     forgotMessageType === "success"
-                      ? "var(--soft-green)"
+                      ? "var(--background-green)"
                       : "#fef2f2",
                   color:
                     forgotMessageType === "success"
-                      ? "var(--action-green)"
+                      ? "var(--deep-green)"
                       : "var(--danger)",
                   fontSize: "0.875rem",
                 }}
@@ -337,12 +243,8 @@ export default function LoginPage() {
               </p>
             )}
             {forgotMessageType !== "success" && (
-              <div
-                className="modal-foot"
-                style={{ justifyContent: "space-between" }}
-              >
+              <div className="modal-foot" style={{ justifyContent: "space-between" }}>
                 <button
-                  type="button"
                   className="button button-ghost"
                   onClick={() => setForgotOpen(false)}
                 >
@@ -360,7 +262,6 @@ export default function LoginPage() {
             {forgotMessageType === "success" && (
               <div className="modal-foot" style={{ justifyContent: "center" }}>
                 <button
-                  type="button"
                   className="button button-primary"
                   onClick={() => setForgotOpen(false)}
                 >

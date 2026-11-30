@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, Menu, X, ChevronRight } from "lucide-react";
 import { YuTaraLogo } from "./YuTaraLogo";
@@ -18,7 +18,6 @@ import { useAutoHideHeader } from "@/lib/use-auto-hide-header";
 
 export function AppNav({ session }: { session: DemoUser | null }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [count, setCount] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -67,18 +66,11 @@ export function AppNav({ session }: { session: DemoUser | null }) {
           <YuTaraLogo priority />
         </Link>
         <nav className="public-site-links" aria-label="Public pages">
-          <Link href="/" className={pathname === "/" ? "active" : undefined}>Home</Link>
-          {!isAdmin && (
-            <Link
-              href="/marketplace"
-              className={pathname.startsWith("/marketplace") ? "active" : undefined}
-            >
-              Marketplace
-            </Link>
-          )}
-          <Link href="/services" className={pathname === "/services" ? "active" : undefined}>Services</Link>
-          <Link href="/about" className={pathname === "/about" ? "active" : undefined}>About Us</Link>
-          <Link href="/contact" className={pathname === "/contact" ? "active" : undefined}>Contact Us</Link>
+          <Link href="/">Home</Link>
+          {!isAdmin && <Link href="/marketplace">Marketplace</Link>}
+          <Link href="/about">About Us</Link>
+          <Link href="/services">Services Offered</Link>
+          <Link href="/contact">Contact Us</Link>
         </nav>
         <div className="nav-actions">
           {session ? (
@@ -190,8 +182,8 @@ export function AppNav({ session }: { session: DemoUser | null }) {
             </>
           ) : (
             <span className="nav-auth">
-              <Link className="button button-register-outline" href="/login">
-                Log In
+              <Link className="button button-ghost" href="/login">
+                Log in
               </Link>
               <Link className="button button-primary" href="/register">
                 Register

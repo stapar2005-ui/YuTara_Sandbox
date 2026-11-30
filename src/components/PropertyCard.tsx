@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Heart, Home, MapPin, Maximize2 } from "lucide-react";
+import { ArrowRight, Heart, MapPin } from "lucide-react";
 import { getListingStatus, money, Property, roadAccessLabel } from "@/lib/marketplace";
 
 const STATUS_CONFIG: Record<string, { label: string; variant: "green" | "amber" | "red" | "gray" }> = {
@@ -29,8 +29,6 @@ export function PropertyCard({
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.OPEN_FOR_OFFERS;
   const isBookable = status === "OPEN_FOR_OFFERS";
   const pricePerSqm = property.area > 0 ? Math.round(property.price / property.area) : 0;
-  const category = property.type || property.propertyType;
-  const isCommercial = category.toLowerCase() === "commercial" || category.toLowerCase() === "industrial";
 
   return (
     <article className="property-card group fade-up">
@@ -41,14 +39,12 @@ export function PropertyCard({
           backgroundPosition: property.imagePosition || "center",
         }}
       >
-        <div className="property-badges">
-          {property.promoted && (
-            <span className="badge badge-amber">Promoted</span>
-          )}
-          <span className={`badge badge-${config.variant}`}>
-            {config.label}
-          </span>
-        </div>
+        <span className={`badge badge-${config.variant}`}>
+          {config.label}
+        </span>
+        {property.promoted && (
+          <span className="badge badge-gray">Promoted</span>
+        )}
         <button
           className="save-float"
           aria-label={saved ? "Remove saved property" : "Save property"}
@@ -56,8 +52,8 @@ export function PropertyCard({
         >
           <Heart
             size={16}
-            fill={saved ? "#8A4F32" : "none"}
-            color={saved ? "#8A4F32" : "currentColor"}
+            fill={saved ? "#d79c43" : "none"}
+            color={saved ? "#d79c43" : "currentColor"}
           />
         </button>
         {isBookable && onRequestBooking && (
@@ -71,30 +67,25 @@ export function PropertyCard({
         )}
       </div>
       <div className="property-body">
-        <div className="prop-icon-pills">
-          <span className={`prop-icon-pill ${isCommercial ? "prop-icon-pill-brown" : ""}`}>
-            <Home size={12} /> {category}
-          </span>
-          <span className="prop-icon-pill">
-            <Maximize2 size={12} /> {property.area.toLocaleString()} sqm
-          </span>
+        <div className="property-type">
+          {property.type || property.propertyType} lot
         </div>
         <h3 className="property-title">{property.title}</h3>
         <div className="property-location">
-          <MapPin size={14} /> Brgy. {property.barangay}, {property.city}
+          <MapPin size={14} /> {property.barangay}, {property.city}
+        </div>
+        <div className="property-meta" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "8px" }}>
+          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+            <span className="price">{money(property.price)}</span>
+            <span className="price-per-sqm" style={{ fontSize: "0.74rem", color: "#666" }}>
+              ₱{pricePerSqm.toLocaleString()}/sqm
+            </span>
+          </div>
+          <span className="area" style={{ whiteSpace: "nowrap", marginLeft: "auto" }}>{property.area.toLocaleString()} sqm</span>
         </div>
         <div className="property-road-access">
           <MapPin size={12} />
           <span>{roadAccessLabel[property.roadAccess]}</span>
-        </div>
-        <div className="property-meta">
-          <div className="property-price-stack">
-            <span className="price">{money(property.price)}</span>
-            <span className="price-per-sqm">
-              ₱{pricePerSqm.toLocaleString()} / sqm
-            </span>
-          </div>
-          <span className="area">{property.area.toLocaleString()} sqm</span>
         </div>
         {!isBookable && (
           <p className="status-note muted" style={{ marginTop: 8, fontSize: ".75rem" }}>
@@ -109,8 +100,8 @@ export function PropertyCard({
                     : "This listing is no longer available."}
           </p>
         )}
-        <button className="btn card-action" onClick={onOpen}>
-          View Details <ArrowRight size={15} />
+        <button className="btn btn-ghost card-action" onClick={onOpen}>
+          View property <ArrowRight size={15} />
         </button>
       </div>
     </article>
