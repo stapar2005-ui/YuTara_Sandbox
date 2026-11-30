@@ -49,7 +49,14 @@ export function MarketplaceView({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const showSearchResults = hasSearched;
+  const hasActiveFilters = Boolean(
+    query.trim() ||
+    type !== "All types" ||
+    barangay !== "All barangays" ||
+    minPrice.trim() ||
+    maxPrice.trim(),
+  );
+  const showSearchResults = hasSearched || hasActiveFilters;
 
   const promoted = filtered.filter((property) => property.promoted);
   const nonPromoted = filtered.filter((property) => !property.promoted);
@@ -106,20 +113,41 @@ export function MarketplaceView({
     <div className="marketplace-page page">
       <div className="container">
         <div className="market-search-trigger-row">
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={() => setFiltersOpen((open) => !open)}
-            aria-expanded={filtersOpen}
-            aria-controls="marketplace-search-panel"
-          >
-            <Filter size={16} /> Search Land
-          </button>
-          {session && (
-            <span className="market-saved-count">
-              {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
+          <div className="market-toolbar-summary">
+            <span className="market-count-pill">
+              {filtered.length} {filtered.length === 1 ? "active listing" : "active listings"}
             </span>
-          )}
+            {session && (
+              <span className="market-saved-count">
+                {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
+              </span>
+            )}
+          </div>
+          <div className="market-toolbar-controls">
+            <label className="market-sort-wrap">
+              <span className="sr-only">Sort properties</span>
+              <select
+                className="input market-sort-select"
+                aria-label="Sort properties"
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+              >
+                <option value="Recommended">Recommended</option>
+                <option value="Price: Low to High">Price: Low to High</option>
+                <option value="Price: High to Low">Price: High to Low</option>
+                <option value="Newest">Newest</option>
+              </select>
+            </label>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              aria-controls="marketplace-search-panel"
+            >
+              <Filter size={16} /> Search Land
+            </button>
+          </div>
         </div>
 
         <form

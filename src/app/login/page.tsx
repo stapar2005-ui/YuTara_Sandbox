@@ -120,7 +120,7 @@ export default function LoginPage() {
       <div className="login-visual">
         <div className="login-visual-copy">
           <div className="brand">
-            <YuTaraLogo priority />
+            <YuTaraLogo priority variant="light" />
           </div>
           <div>
             <div className="eyebrow">Start local. Build trust.</div>

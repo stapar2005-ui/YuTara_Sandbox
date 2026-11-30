@@ -2,8 +2,41 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  Award,
+  Compass,
+  Globe,
+  Info,
+  ShieldCheck,
+  Sparkles,
+  Target,
+} from "lucide-react";
 import { AppNav } from "@/components/AppNav";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
+
+const VALUES = [
+  {
+    icon: ShieldCheck,
+    title: "Trust",
+    text: "Transparent listing standards, clear pricing, and direct communication.",
+  },
+  {
+    icon: Globe,
+    title: "Accessibility",
+    text: "Land discovery and reservation made straightforward for local and remote buyers.",
+  },
+  {
+    icon: Award,
+    title: "Professionalism",
+    text: "Agency-assisted, step-by-step documentation and organized transfer workflows.",
+  },
+  {
+    icon: Sparkles,
+    title: "Convenience",
+    text: "Search parcels, schedule site visits, and track milestones from anywhere.",
+  },
+];
 
 export default function AboutPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
@@ -17,68 +50,97 @@ export default function AboutPage() {
     <div className="app-shell">
       <AppNav session={session} />
 
+      <section className="page-hero fade-up">
+        <div className="container">
+          <div className="page-hero-inner">
+            <div className="eyebrow">About YuTara</div>
+            <h1 className="page-hero-title">Our Story</h1>
+            <p className="page-hero-lead">
+              YuTara is a property technology platform built to make land
+              discovery and transactions simple, transparent, and accessible.
+              Starting in Panabo City, Davao del Norte, we connect buyers
+              directly with property owners through a modern digital
+              marketplace.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="section fade-up">
         <div className="container">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">About YuTara</div>
-              <h2>Our Story</h2>
-              <p>
-                YuTara is a property technology platform built to make land
-                discovery and transactions simple, transparent, and accessible.
-                Starting in Panabo City, Davao del Norte, we connect buyers
-                directly with property owners through a modern digital
-                marketplace.
-              </p>
-            </div>
-          </div>
-
           <div className="about-content-grid">
-            <div>
-              <h3>Our Mission</h3>
-              <p>
-                To create a trusted digital land marketplace where property
-                buyers and sellers can connect with confidence, supported by
-                professional agency-assisted transfer processing.
-              </p>
-              <h3 style={{ marginTop: "1.5rem" }}>Our Vision</h3>
-              <p>
-                To become the leading property technology platform in the
-                Philippines, making land transactions accessible to everyone.
-              </p>
+            <div className="info-stack">
+              <div className="card info-card">
+                <div className="card-body">
+                  <div className="feature-icon">
+                    <Target size={20} />
+                  </div>
+                  <h3>Our Mission</h3>
+                  <p>
+                    To create a trusted digital land marketplace where property
+                    buyers and sellers can connect with confidence, supported by
+                    professional agency-assisted transfer processing.
+                  </p>
+                </div>
+              </div>
+              <div className="card info-card">
+                <div className="card-body">
+                  <div className="feature-icon">
+                    <Compass size={20} />
+                  </div>
+                  <h3>Our Vision</h3>
+                  <p>
+                    To become the leading property technology platform in the
+                    Philippines, making land transactions accessible to
+                    everyone.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div>
-              <h3>Our Values</h3>
-              <ul style={{ listStyle: "none", padding: 0, gap: "1rem" }}>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Trust</strong> — Transparent processes and clear communication
-                </li>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Accessibility</strong> — Land ownership made simpler for everyone
-                </li>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Professionalism</strong> — Agency-assisted, organized transactions
-                </li>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Convenience</strong> — Digital discovery and booking from anywhere
-                </li>
-              </ul>
+
+            <div className="card info-card">
+              <div className="card-body">
+                <div className="eyebrow" style={{ marginBottom: "0.5rem" }}>
+                  Principles
+                </div>
+                <h3>Our Values</h3>
+                <ul className="values-list">
+                  {VALUES.map((item) => (
+                    <li key={item.title} className="value-item">
+                      <span className="value-icon" aria-hidden="true">
+                        <item.icon size={18} />
+                      </span>
+                      <div>
+                        <strong>{item.title}</strong>
+                        <p>{item.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div style={{ marginTop: "3rem", background: "var(--background-green)", padding: "2.5rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--green-border)" }}>
-            <h3 style={{ marginTop: 0 }}>Important Notice</h3>
-            <p style={{ margin: "0.5rem 0 0" }}>
+          <div className="notice-banner">
+            <div className="notice-banner-head">
+              <Info size={20} />
+              <h3>Important Notice</h3>
+            </div>
+            <p>
               YuTara does not guarantee legal ownership or perform official
               government verification. Buyers should conduct appropriate legal
               and government due diligence before completing a purchase. The
               affiliated agency coordinates the land-transfer process, but does
               not replace independent legal advice.
             </p>
+            <div className="notice-banner-actions">
+              <Link href="/marketplace" className="btn btn-primary">
+                Explore Marketplace <ArrowRight size={16} />
+              </Link>
+              <Link href="/contact" className="btn btn-ghost">
+                Contact Our Team
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -106,30 +168,30 @@ export default function AboutPage() {
           <div>
             <div className="footer-heading">Services</div>
             <ul className="footer-links">
-              <li><Link href="/">Digital Land Marketplace</Link></li>
-              <li><Link href="/">Property Discovery</Link></li>
-              <li><Link href="/">Buyer-Seller Connection</Link></li>
-              <li><Link href="/">Digital Reservation</Link></li>
-              <li><Link href="/">Transaction Tracking</Link></li>
-              <li><Link href="/">Agency-Assisted Transfer</Link></li>
+              <li><Link href="/marketplace">Digital Land Marketplace</Link></li>
+              <li><Link href="/marketplace">Property Discovery</Link></li>
+              <li><Link href="/services">Buyer-Seller Connection</Link></li>
+              <li><Link href="/services">Digital Reservation</Link></li>
+              <li><Link href="/services">Transaction Tracking</Link></li>
+              <li><Link href="/services">Agency-Assisted Transfer</Link></li>
             </ul>
           </div>
           <div>
             <div className="footer-heading">Contact</div>
             <ul className="footer-links">
-              <li><Link href="/">Panabo City, Davao del Norte</Link></li>
-              <li><Link href="/">support@yutara.com</Link></li>
-              <li><Link href="/">+63 917 123 4567</Link></li>
+              <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
+              <li><a href="mailto:support@yutara.com">support@yutara.com</a></li>
+              <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
             </ul>
             <div className="footer-social">
-              <Link href="/">facebook</Link>
-              <Link href="/">twitter</Link>
-              <Link href="/">instagram</Link>
+              <Link href="/contact">Facebook</Link>
+              <Link href="/contact">X</Link>
+              <Link href="/contact">Instagram</Link>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2024 YuTara Marketplace. All rights reserved.</span>
+          <span className="footer-bottom-text">© 2026 YuTara Marketplace. All rights reserved.</span>
           <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
         </div>
       </footer>

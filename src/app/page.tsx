@@ -94,7 +94,8 @@ export default function Home() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -122,7 +123,11 @@ export default function Home() {
         return;
       }
       if (requested === "seller" && !next) return;
-      if (requested && next && ["home", "marketplace", "property", "seller", "admin"].includes(requested)) {
+      if (requested === "home" || requested === "marketplace") {
+        window.setTimeout(() => setView(requested), 0);
+        return;
+      }
+      if (requested && next && ["property", "seller", "admin"].includes(requested)) {
         window.setTimeout(() => setView(requested), 0);
       }
     };
@@ -313,6 +318,12 @@ export default function Home() {
     setView(next);
     setSelected(null);
     setAccountMenuOpen(false);
+    setMobileNavOpen(false);
+    if (next === "marketplace") {
+      router.replace("/?view=marketplace");
+    } else if (next === "home") {
+      router.replace("/");
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -351,29 +362,35 @@ export default function Home() {
   return (
     <div className="app-shell">
       {(view === "home" || !session) && view !== "admin" && (
-        <nav className={`public-nav public-nav-transparent ${scrolled ? "scrolled" : ""}`}>
+        <nav className={`public-nav ${view === "home" ? "public-nav-transparent" : ""} ${scrolled ? "scrolled" : ""}`}>
         <div className="public-nav-inner">
           <div className="public-nav-left">
             <button
               className="public-brand"
               onClick={() => { setView("home"); router.replace("/"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             >
-              <YuTaraLogo priority />
+              <YuTaraLogo priority variant={view === "home" && !scrolled ? "light" : "default"} />
             </button>
           </div>
           <div className="public-nav-center">
             <Link
               href="/"
               className={`public-nav-link ${view === "home" ? "active" : ""}`}
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onClick={(event) => {
+                event.preventDefault();
+                go("home");
+              }}
             >
               Home
             </Link>
             {session?.role !== "ADMIN" && (
               <Link
                 href="/marketplace"
-                className="public-nav-link"
-                onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                className={`public-nav-link ${view === "marketplace" ? "active" : ""}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  go("marketplace");
+                }}
               >
                 Marketplace
               </Link>
@@ -381,21 +398,21 @@ export default function Home() {
             <Link
               href="/about"
               className="public-nav-link"
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onClick={() => { setMobileNavOpen(false); }}
             >
               About Us
             </Link>
             <Link
               href="/services"
               className="public-nav-link"
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onClick={() => { setMobileNavOpen(false); }}
             >
               Services Offered
             </Link>
             <Link
               href="/contact"
               className="public-nav-link"
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onClick={() => { setMobileNavOpen(false); }}
             >
               Contact Us
             </Link>
@@ -456,32 +473,37 @@ export default function Home() {
                 )}
               </>
             )}
-            <button className="icon-button nav-toggle" onClick={() => setMobileNavOpen((o) => !o)}>
+            <button
+              type="button"
+              className="icon-button nav-toggle"
+              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((o) => !o)}
+            >
               {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
+        {mobileNavOpen && (
+          <div className="mobile-nav" role="menu">
+            <button onClick={() => { setMobileNavOpen(false); go("home"); }}>Home</button>
+            {session?.role !== "ADMIN" && <button onClick={() => { setMobileNavOpen(false); go("marketplace"); }}>Marketplace</button>}
+            {session?.role === "USER" && <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>My Properties</Link>}
+            {session?.role === "ADMIN" && <Link href="/?view=admin#land-listings" onClick={() => setMobileNavOpen(false)}>Land Listings</Link>}
+            {session?.role === "ADMIN" && <Link href="/?view=admin#user-registrations" onClick={() => setMobileNavOpen(false)}>User Registrations</Link>}
+            <Link href="/about" onClick={() => setMobileNavOpen(false)}>About Us</Link>
+            <Link href="/services" onClick={() => setMobileNavOpen(false)}>Services Offered</Link>
+            <Link href="/contact" onClick={() => setMobileNavOpen(false)}>Contact Us</Link>
+            {!session && (
+              <>
+                <Link href="/login" onClick={() => setMobileNavOpen(false)}>Log in</Link>
+                <Link href="/register" onClick={() => setMobileNavOpen(false)}>Register</Link>
+              </>
+            )}
+            {session && <button onClick={() => { setMobileNavOpen(false); clearStoredSession(); setStoredTheme("light"); setTheme("light"); setSession(null); setView("home"); router.replace("/"); }}>Log out</button>}
+          </div>
+        )}
       </nav>
-      )}
-
-      {mobileNavOpen && (view === "home" || !session) && (
-        <div className="mobile-nav" role="menu">
-          <button onClick={() => { setMobileNavOpen(false); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Home</button>
-          {session?.role !== "ADMIN" && <button onClick={() => { setMobileNavOpen(false); go("marketplace"); }}>Marketplace</button>}
-          {session?.role === "USER" && <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>My Properties</Link>}
-          {session?.role === "ADMIN" && <Link href="/?view=admin#land-listings" onClick={() => setMobileNavOpen(false)}>Land Listings</Link>}
-          {session?.role === "ADMIN" && <Link href="/?view=admin#user-registrations" onClick={() => setMobileNavOpen(false)}>User Registrations</Link>}
-          <Link href="/about" onClick={() => setMobileNavOpen(false)}>About Us</Link>
-          <Link href="/services" onClick={() => setMobileNavOpen(false)}>Services Offered</Link>
-          <Link href="/contact" onClick={() => setMobileNavOpen(false)}>Contact Us</Link>
-          {!session && (
-            <>
-              <Link href="/login" onClick={() => setMobileNavOpen(false)}>Log in</Link>
-              <Link href="/register" onClick={() => setMobileNavOpen(false)}>Get started</Link>
-            </>
-          )}
-          {session && <button onClick={() => { setMobileNavOpen(false); clearStoredSession(); setStoredTheme("light"); setTheme("light"); setSession(null); setView("home"); router.replace("/"); }}>Log out</button>}
-        </div>
       )}
 
       {view === "home" && (
@@ -714,30 +736,30 @@ export default function Home() {
               <div>
                 <div className="footer-heading">Services</div>
                 <ul className="footer-links">
-              <li><Link href="/">Digital Land Marketplace</Link></li>
-              <li><Link href="/">Property Discovery</Link></li>
-              <li><Link href="/">Buyer-Seller Connection</Link></li>
-              <li><Link href="/">Digital Reservation</Link></li>
-              <li><Link href="/">Transaction Tracking</Link></li>
-              <li><Link href="/">Agency-Assisted Transfer</Link></li>
+              <li><Link href="/marketplace">Digital Land Marketplace</Link></li>
+              <li><Link href="/marketplace">Property Discovery</Link></li>
+              <li><Link href="/services">Buyer-Seller Connection</Link></li>
+              <li><Link href="/services">Digital Reservation</Link></li>
+              <li><Link href="/services">Transaction Tracking</Link></li>
+              <li><Link href="/services">Agency-Assisted Transfer</Link></li>
                 </ul>
               </div>
               <div>
                 <div className="footer-heading">Contact</div>
                 <ul className="footer-links">
-              <li><Link href="/">Panabo City, Davao del Norte</Link></li>
-              <li><Link href="/">support@yutara.com</Link></li>
-              <li><Link href="/">+63 917 123 4567</Link></li>
+              <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
+              <li><a href="mailto:support@yutara.com">support@yutara.com</a></li>
+              <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
                 </ul>
                 <div className="footer-social">
-                  <Link href="/">facebook</Link>
-                  <Link href="/">twitter</Link>
-                  <Link href="/">instagram</Link>
+                  <Link href="/contact">Facebook</Link>
+                  <Link href="/contact">X</Link>
+                  <Link href="/contact">Instagram</Link>
                 </div>
               </div>
             </div>
             <div className="footer-bottom">
-              <span className="footer-bottom-text">© 2024 YuTara Marketplace. All rights reserved.</span>
+              <span className="footer-bottom-text">© 2026 YuTara Marketplace. All rights reserved.</span>
               <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
             </div>
           </footer>

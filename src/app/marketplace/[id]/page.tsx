@@ -179,7 +179,14 @@ export default function PropertyRoute() {
               <div className="property-location">
                 <MapPin size={15} /> {property.barangay}, {property.city}
               </div>
-              <div className="detail-price">{formatMoney(property.price)}</div>
+              <div className="detail-price-row">
+                <div className="detail-price">{formatMoney(property.price)}</div>
+                {property.area > 0 && (
+                  <span className="detail-price-unit">
+                    ₱{Math.round(property.price / property.area).toLocaleString()} / sqm
+                  </span>
+                )}
+              </div>
               <div className="detail-specs">
                 <div className="spec">
                   <span>Land area</span>

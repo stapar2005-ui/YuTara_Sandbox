@@ -39,12 +39,14 @@ export function PropertyCard({
           backgroundPosition: property.imagePosition || "center",
         }}
       >
-        <span className={`badge badge-${config.variant}`}>
-          {config.label}
-        </span>
-        {property.promoted && (
-          <span className="badge badge-gray">Promoted</span>
-        )}
+        <div className="property-badges">
+          <span className={`badge badge-${config.variant}`}>
+            {config.label}
+          </span>
+          {property.promoted && (
+            <span className="badge badge-amber">Promoted</span>
+          )}
+        </div>
         <button
           className="save-float"
           aria-label={saved ? "Remove saved property" : "Save property"}
@@ -74,14 +76,14 @@ export function PropertyCard({
         <div className="property-location">
           <MapPin size={14} /> {property.barangay}, {property.city}
         </div>
-        <div className="property-meta" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "8px" }}>
-          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+        <div className="property-meta">
+          <div className="property-price-stack">
             <span className="price">{money(property.price)}</span>
-            <span className="price-per-sqm" style={{ fontSize: "0.74rem", color: "#666" }}>
+            <span className="price-per-sqm">
               ₱{pricePerSqm.toLocaleString()}/sqm
             </span>
           </div>
-          <span className="area" style={{ whiteSpace: "nowrap", marginLeft: "auto" }}>{property.area.toLocaleString()} sqm</span>
+          <span className="area">{property.area.toLocaleString()} sqm</span>
         </div>
         <div className="property-road-access">
           <MapPin size={12} />

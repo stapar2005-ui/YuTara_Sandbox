@@ -153,7 +153,7 @@ export default function RegisterPage() {
       <div className="login-visual">
         <div className="login-visual-copy">
           <div className="brand">
-            <YuTaraLogo priority />
+            <YuTaraLogo priority variant="light" />
           </div>
           <div>
             <div className="eyebrow">Join YuTara Marketplace</div>
