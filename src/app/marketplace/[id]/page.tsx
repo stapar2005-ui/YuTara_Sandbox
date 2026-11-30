@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
-  Check,
   Copy,
+  FileText,
   Heart,
+  Info,
   MapPin,
   MessageCircle,
   Users,
@@ -18,6 +19,7 @@ import { Modal } from "@/components/Modal";
 import {
   formatMoney,
   getInitialProperties,
+  getListingStatus,
   isActiveListing,
   Property,
   roadAccessLabel,
@@ -88,6 +90,19 @@ export default function PropertyRoute() {
   }
 
   const active = isActiveListing(property);
+  const status = getListingStatus(property);
+  const statusLabel =
+    status === "OPEN_FOR_OFFERS"
+      ? "Open for Offers"
+      : status === "BOOKING_REQUESTED"
+        ? "Booking Requested"
+        : status === "RESERVED"
+          ? "Reserved"
+          : status === "SOLD"
+            ? "Sold"
+            : status === "CLOSED"
+              ? "Closed"
+              : "Unavailable";
   const owned = Boolean(
     session?.email && property.sellerEmail === session.email,
   );
@@ -168,21 +183,24 @@ export default function PropertyRoute() {
             <div>
               <div
                 className="detail-image"
+                role="img"
+                aria-label={`${property.title} land parcel in Brgy. ${property.barangay}, ${property.city}`}
                 style={{
                   backgroundImage: `url(${property.image})`,
                   backgroundPosition: property.imagePosition || "center",
                 }}
               />
+
               <div className="map-reference">
                 <div>
-                  <div className="eyebrow">Panabo City Map Reference</div>
+                  <div className="eyebrow">Location &amp; Approximate Coordinates</div>
                   <strong>
-                    Brgy. {property.barangay}, {property.city}
+                    Brgy. {property.barangay}, {property.city}, {property.province}
                   </strong>
                   <p>Coordinates: {coordsText}</p>
                   <small>
-                    Approximate reference coordinates — does not replace an
-                    official relocation survey.
+                    Coordinates and boundaries are approximate reference points
+                    and do not replace an official relocation survey.
                   </small>
                 </div>
                 <button
@@ -193,20 +211,71 @@ export default function PropertyRoute() {
                   <Copy size={14} /> {copiedCoords ? "Copied!" : "Copy Coordinates"}
                 </button>
               </div>
+
+              <section className="detail-section-card">
+                <div className="eyebrow">Property Description</div>
+                <h2>About This Parcel</h2>
+                <p>{property.description}</p>
+                <p style={{ marginTop: 10 }}>
+                  <strong>General Location:</strong> {property.generalAddress} &bull;{" "}
+                  <strong>Road Access:</strong> {roadAccessLabel[property.roadAccess]}
+                </p>
+              </section>
+
+              <section className="detail-section-card">
+                <div className="eyebrow">Available Document Information</div>
+                <h2>
+                  <FileText size={17} style={{ verticalAlign: "-3px", marginRight: 6 }} />
+                  Seller-Shared Document Notes
+                </h2>
+                <p>
+                  This prototype organizes the key property records buyers
+                  typically inspect before coordinating with licensed real estate
+                  or legal professionals:
+                </p>
+                <ul className="detail-doc-list">
+                  <li>
+                    <span>Title / Ownership Reference (TCT / OCT)</span>
+                    <span className="badge badge-olive">Needs Registry Check</span>
+                  </li>
+                  <li>
+                    <span>Tax Declaration &amp; Real Property Tax Status</span>
+                    <span className="badge badge-olive">Review with Assessor</span>
+                  </li>
+                  <li>
+                    <span>Lot Plan &amp; Technical Boundary Description</span>
+                    <span className="badge badge-brown-soft">Request from Seller</span>
+                  </li>
+                </ul>
+                <p style={{ fontSize: "0.82rem", color: "var(--muted-color)" }}>
+                  <Info size={13} style={{ verticalAlign: "-2px", marginRight: 5 }} />
+                  <strong>MVP Transparency Notice:</strong> YuTara is a
+                  student-developed prototype and does not perform official
+                  Registry of Deeds, LRA, or government title verification.
+                  Always conduct independent legal and government due diligence.
+                </p>
+              </section>
             </div>
+
             <div className="detail-copy">
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <span className="badge badge-verified">
-                  <Check size={12} /> YuTara verified
+                <span className={`badge ${active ? "badge-green" : "badge-amber"}`}>
+                  {statusLabel}
                 </span>
-                <span className="badge badge-brown-soft">Panabo City Verified</span>
+                {property.promoted && (
+                  <span className="badge badge-amber">Promoted</span>
+                )}
+                <span className="badge badge-brown-soft">Sample Prototype Listing</span>
               </div>
-              <h1 className="display">{property.title}</h1>
+
+              <h1 className="detail-title">{property.title}</h1>
               <div className="property-location">
                 <MapPin size={15} /> Brgy. {property.barangay}, {property.city},{" "}
                 {property.province}
               </div>
+
               <div className="detail-price-box">
+                <div className="eyebrow" style={{ marginBottom: 4 }}>Asking Price</div>
                 <div className="detail-price-row">
                   <div className="detail-price">{formatMoney(property.price)}</div>
                   {property.area > 0 && (
@@ -216,27 +285,31 @@ export default function PropertyRoute() {
                   )}
                 </div>
               </div>
+
               <div className="detail-specs">
                 <div className="spec">
                   <span>Lot Area</span>
                   <strong>{property.area.toLocaleString()} sqm</strong>
                 </div>
                 <div className="spec">
-                  <span>Category</span>
-                  <strong>{property.propertyType}</strong>
+                  <span>Property Type</span>
+                  <strong>{property.type || property.propertyType}</strong>
                 </div>
                 <div className="spec">
-                  <span>Listed By</span>
-                  <strong>{property.seller}</strong>
+                  <span>Road Access</span>
+                  <strong>{roadAccessLabel[property.roadAccess]}</strong>
                 </div>
               </div>
-              <div className="detail-highlights-box">
-                <strong>Property Highlights &amp; Road Access</strong>
-                <p style={{ marginBottom: 6 }}>
-                  <strong>Road Access:</strong> {roadAccessLabel[property.roadAccess]}
-                </p>
-                <p>{property.description}</p>
+
+              <div className="detail-seller-box">
+                <div>
+                  <div className="eyebrow" style={{ marginBottom: 2 }}>Seller Information</div>
+                  <strong>{property.seller}</strong>
+                  <span>Prototype seller listing &bull; Brgy. {property.barangay}</span>
+                </div>
+                <span className="badge badge-olive">Direct Inquiry</span>
               </div>
+
               <div className="detail-actions">
                 {owned ? (
                   <p className="status-message" style={{ gridColumn: "1 / -1" }}>
@@ -271,15 +344,15 @@ export default function PropertyRoute() {
                 <button className="button button-ghost" onClick={toggleSave}>
                   <Heart
                     size={16}
-                    fill={saved ? "#8B4A20" : "none"}
-                    color={saved ? "#8B4A20" : "currentColor"}
+                    fill={saved ? "#8A4F32" : "none"}
+                    color={saved ? "#8A4F32" : "currentColor"}
                   />{" "}
                   {saved ? "Saved Listing" : "Save Listing"}
                 </button>
               </div>
               {sent && (
                 <p className="status-message">
-                  Your inquiry was sent to the seller.
+                  Your inquiry was sent to the seller (prototype demo workflow).
                 </p>
               )}
               {bookingMessage && (
@@ -287,32 +360,21 @@ export default function PropertyRoute() {
                   {bookingMessage}
                 </p>
               )}
+
               <div className="verification-box">
                 <h3>
-                  <Users size={18} style={{ verticalAlign: "-4px", marginRight: 6 }} />
-                  Agency-managed transaction
+                  <Users size={17} style={{ verticalAlign: "-3px", marginRight: 6 }} />
+                  Proposed Partner-Assisted Workflow (Prototype)
                 </h3>
                 <ul>
-                  <li>
-                    <Check size={14} /> Buyer requests through the agency
-                  </li>
-                  <li>
-                    <Check size={14} /> Agency holds payment in escrow
-                  </li>
-                  <li>
-                    <Check size={14} /> Agency prepares transfer documents
-                  </li>
-                  <li>
-                    <Check size={14} /> Both parties sign through the agency
-                  </li>
-                  <li>
-                    <Check size={14} /> Agency releases funds and records transfer
-                  </li>
+                  <li>1. Buyer submits a site-visit or inquiry request through YuTara</li>
+                  <li>2. Property documents are organized for licensed broker &amp; legal review</li>
+                  <li>3. Proposed partner agency coordinates escrow &amp; signing milestones</li>
+                  <li>4. Official transfer and registration remain with government offices</li>
                 </ul>
-                <p style={{ fontSize: ".74rem", marginBottom: 0 }}>
-                  Verified means listing information and submitted documents were
-                  reviewed for this MVP. Buyers should conduct independent legal
-                  and government due diligence before completing a purchase.
+                <p style={{ fontSize: ".76rem", marginBottom: 0 }}>
+                  Proposed transaction assistance requires real-world licensed
+                  partners and is simulated in this student prototype.
                 </p>
               </div>
             </div>

@@ -46,7 +46,7 @@ export function PromotedCarousel({
   if (!properties.length) {
     return (
       <div className="featured-empty">
-        Promoted properties will appear here after YuTara verification.
+        Promoted sample properties will appear here when listings are marked as promoted.
       </div>
     );
   }
@@ -117,7 +117,7 @@ export function PromotedCarousel({
 
   const viewButton = (
     <button className="button button-primary" onClick={() => onOpen(property)}>
-      View property <ArrowRight size={15} />
+      View Details <ArrowRight size={15} />
     </button>
   );
 

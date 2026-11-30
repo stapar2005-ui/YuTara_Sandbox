@@ -29,6 +29,8 @@ export function MarketplaceView({
   setMinPrice,
   maxPrice,
   setMaxPrice,
+  areaRange = "All sizes",
+  setAreaRange,
   sort,
   setSort,
   filtered,
@@ -48,6 +50,8 @@ export function MarketplaceView({
   setMinPrice: (value: string) => void;
   maxPrice: string;
   setMaxPrice: (value: string) => void;
+  areaRange?: string;
+  setAreaRange?: (value: string) => void;
   sort: string;
   setSort: (value: string) => void;
   filtered: Property[];
@@ -71,6 +75,7 @@ export function MarketplaceView({
       barangay !== "All barangays" ||
       minPrice.trim() ||
       maxPrice.trim() ||
+      areaRange !== "All sizes" ||
       savedOnly,
   );
   const showSearchResults = hasSearched || hasActiveFilters;
@@ -84,6 +89,7 @@ export function MarketplaceView({
     setBarangay("All barangays");
     setMinPrice("");
     setMaxPrice("");
+    setAreaRange?.("All sizes");
     setSavedOnly(false);
     setHasSearched(false);
     setFiltersOpen(false);
@@ -143,8 +149,8 @@ export function MarketplaceView({
             <div className="eyebrow">Panabo City Land Directory</div>
             <h1>Land Marketplace</h1>
             <p>
-              Browse verified residential, commercial, agricultural, and
-              industrial parcels across Panabo City, Davao del Norte.
+              Explore sample residential, commercial, agricultural, and
+              industrial land parcels across Panabo City, Davao del Norte.
             </p>
           </div>
           <button
@@ -264,6 +270,23 @@ export function MarketplaceView({
               </div>
             </div>
 
+            {setAreaRange && (
+              <div className="filter-group">
+                <label htmlFor="marketplace-lot-area">Lot Area (sqm)</label>
+                <select
+                  id="marketplace-lot-area"
+                  value={areaRange}
+                  onChange={(event) => setAreaRange(event.target.value)}
+                  className="input"
+                >
+                  <option value="All sizes">Any Lot Area</option>
+                  <option value="under-300">Under 300 sqm</option>
+                  <option value="300-1000">300 – 1,000 sqm</option>
+                  <option value="over-1000">Over 1,000 sqm</option>
+                </select>
+              </div>
+            )}
+
             <label className="market-saved-toggle">
               <input
                 type="checkbox"
@@ -303,6 +326,7 @@ export function MarketplaceView({
                     <option value="Recommended">Sort: Featured First</option>
                     <option value="Price: Low to High">Price: Low to High</option>
                     <option value="Price: High to Low">Price: High to Low</option>
+                    <option value="Lot Area: Largest First">Lot Area: Largest First</option>
                     <option value="Newest">Newest Listed</option>
                   </select>
                 </label>

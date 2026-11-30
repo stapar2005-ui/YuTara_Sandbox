@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T08:40:48.623Z",
+  "generatedAt": "2026-11-30T09:18:40.210Z",
   "page": "Home Page",
   "sourceFiles": {
     "css": "src/app/globals.css",
@@ -7,44 +7,48 @@
   },
   "cssVariables": {
     "--background": "#ffffff",
-    "--foreground": "#1c2418",
-    "--primary-green": "#244511",
-    "--action-green": "#315b19",
-    "--accent-green": "#71851b",
-    "--hero-accent": "#dceccb",
-    "--deep-green": "#315b19",
-    "--soft-green": "#eff4ea",
-    "--background-green": "#fafaf6",
+    "--foreground": "#162420",
+    "--primary-green": "#0b2a22",
+    "--action-green": "#123d32",
+    "--accent-green": "#78832c",
+    "--hero-accent": "#f4e8d5",
+    "--deep-green": "#123d32",
+    "--soft-green": "#dbe8da",
+    "--cream": "#f4e8d5",
+    "--cream-soft": "#faf7f1",
+    "--background-green": "#faf7f1",
     "--white": "#ffffff",
-    "--light-gray": "#fafaf6",
-    "--heading-color": "#315b19",
-    "--text-dark": "#1c2418",
-    "--body-color": "#434d3e",
-    "--muted-color": "#687263",
-    "--border-color": "#e4e6df",
-    "--border-strong": "#cbd0c4",
-    "--green-border": "#c8d8b8",
-    "--line": "#e4e6df",
-    "--earth": "#8b4a20",
-    "--earth-hover": "#6e3916",
-    "--dark-brown": "#593318",
-    "--brown-tint": "#f9f2ec",
-    "--brown-border": "#e4cbb8",
-    "--hero-cta-tan": "#e8c7a5",
-    "--gold": "#8b4a20",
-    "--muted": "#687263",
-    "--slate": "#434d3e",
-    "--amber": "#8b4a20",
+    "--light-gray": "#f7f6f2",
+    "--heading-color": "#123d32",
+    "--text-dark": "#162420",
+    "--body-color": "#3b4945",
+    "--muted-color": "#5e6e69",
+    "--border-color": "#e2e6e2",
+    "--border-strong": "#c9d1cc",
+    "--green-border": "#bbd0bc",
+    "--line": "#e2e6e2",
+    "--earth": "#8a4f32",
+    "--earth-hover": "#6e3d24",
+    "--dark-brown": "#123d32",
+    "--brown-tint": "#fbf4eb",
+    "--brown-border": "#e5cfb6",
+    "--hero-cta-tan": "#f4e8d5",
+    "--gold": "#d79c43",
+    "--muted": "#5e6e69",
+    "--slate": "#3b4945",
+    "--amber": "#d79c43",
     "--danger": "#b42318",
     "--sans": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
     "--display": "\"Plus Jakarta Sans\", \"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
-    "--radius": "12px",
-    "--radius-sm": "8px",
-    "--radius-lg": "16px",
-    "--shadow-sm": "0 2px 8px rgba(28, 36, 24, 0.04)",
-    "--shadow": "0 6px 20px rgba(28, 36, 24, 0.06)",
-    "--shadow-md": "0 10px 26px rgba(28, 36, 24, 0.08)",
-    "--shadow-lg": "0 16px 36px rgba(28, 36, 24, 0.12)"
+    "--editorial": "var(--font-editorial, \"Lora\", Georgia, \"Times New Roman\", serif)",
+    "--font-editorial": "\"Lora\", Georgia, \"Times New Roman\", serif",
+    "--radius": "10px",
+    "--radius-sm": "6px",
+    "--radius-lg": "12px",
+    "--shadow-sm": "0 1px 3px rgba(18, 61, 50, 0.05), 0 1px 2px rgba(18, 61, 50, 0.03)",
+    "--shadow": "0 4px 14px rgba(18, 61, 50, 0.06)",
+    "--shadow-md": "0 10px 26px rgba(18, 61, 50, 0.08)",
+    "--shadow-lg": "0 18px 40px rgba(18, 61, 50, 0.12)"
   },
   "uniqueClassesUsed": [
     "account-menu",
@@ -69,11 +73,6 @@
     "cta-text",
     "eyebrow",
     "fade-up",
-    "faq-answer",
-    "faq-list",
-    "faq-plus",
-    "faq-section",
-    "faq-trigger",
     "feature-card",
     "feature-heading",
     "feature-icon",
@@ -114,15 +113,16 @@
     "header-link",
     "hero-actions",
     "hero-bg",
-    "hero-brand-line",
-    "hero-btn-sage",
-    "hero-btn-tan",
+    "hero-btn-cream",
+    "hero-btn-outline-light",
     "hero-content",
     "hero-content-left",
     "hero-copy-col",
     "hero-eyebrow",
     "hero-heading",
+    "hero-heading-accent",
     "hero-heading-line",
+    "hero-learn-link",
     "hero-overlay",
     "hero-section",
     "hero-split",
@@ -140,6 +140,7 @@
     "hero-spot-title",
     "hero-spotlight-card",
     "hero-subhead",
+    "hero-topo",
     "hero-transparent",
     "hero-trust",
     "hero-trust-divider",
@@ -148,14 +149,13 @@
     "home-login-button",
     "home-register-button",
     "icon-button",
-    "location-card",
-    "location-card-arrow",
-    "location-card-body",
-    "location-card-media",
-    "location-card-sub",
-    "location-card-title",
-    "locations-grid",
-    "locations-section",
+    "intro-band",
+    "intro-band-grid",
+    "intro-band-lead",
+    "intro-fact-card",
+    "intro-fact-icon",
+    "intro-facts-grid",
+    "intro-tagline",
     "menu-button",
     "mobile-nav",
     "modal-foot",
@@ -166,6 +166,7 @@
     "process-connector",
     "process-section",
     "process-step",
+    "process-step-head",
     "process-step-number",
     "process-step-tag",
     "process-step-text",
@@ -221,7 +222,7 @@
       "justify-content: space-between",
       "gap: 1rem",
       "padding: 0",
-      "min-height: 74px"
+      "min-height: 72px"
     ],
     "public-nav-left": [
       "display: flex",
@@ -237,14 +238,14 @@
       "border: 0",
       "background: none",
       "cursor: pointer",
-      "height: 40px",
+      "height: 38px",
       "width: auto",
       "object-fit: contain"
     ],
     "public-nav-center": [
       "display: flex",
       "align-items: center",
-      "gap: 6px",
+      "gap: 4px",
       "flex: 1",
       "justify-content: center"
     ],
@@ -253,18 +254,25 @@
       "font-weight: 500",
       "white-space: nowrap",
       "color: var(--body-color)",
-      "padding: 8px 16px",
-      "border-radius: 999px",
-      "border: 1px solid transparent",
+      "padding: 8px 14px",
+      "border-radius: 6px",
+      "position: relative",
       "background: var(--soft-green)",
       "color: var(--action-green)",
       "font-weight: 700",
-      "border-color: var(--green-border)"
+      "content: \"\"",
+      "position: absolute",
+      "left: 14px",
+      "right: 14px",
+      "bottom: 2px",
+      "height: 2px",
+      "border-radius: 2px",
+      "background: var(--action-green)"
     ],
     "public-nav-right": [
       "display: flex",
       "align-items: center",
-      "gap: 0.65rem",
+      "gap: 0.6rem",
       "flex-shrink: 0"
     ],
     "header-auth-links": [
@@ -285,29 +293,24 @@
       "background: var(--primary-green)"
     ],
     "home-login-button": [
+      "background: var(--white)",
+      "color: var(--action-green)",
+      "border: 1.5px solid var(--border-strong)",
+      "border-radius: 8px",
+      "font-weight: 600",
+      "padding: 8px 18px",
+      "background: var(--soft-green)",
+      "border-color: var(--action-green)"
+    ],
+    "home-register-button": [
       "background: var(--action-green)",
       "color: var(--white)",
       "border: 1.5px solid var(--action-green)",
-      "border-radius: 10px",
+      "border-radius: 8px",
       "font-weight: 600",
-      "padding: 9px 20px",
-      "box-shadow: 0 4px 12px rgba(49, 91, 25, 0.18)",
+      "padding: 8px 18px",
       "background: var(--primary-green)",
-      "border-color: var(--primary-green)",
-      "transform: translateY(-1px)",
-      "box-shadow: 0 6px 16px rgba(36, 69, 17, 0.24)"
-    ],
-    "home-register-button": [
-      "background: var(--white)",
-      "color: var(--action-green)",
-      "border: 1.5px solid var(--green-border)",
-      "border-radius: 10px",
-      "font-weight: 600",
-      "padding: 9px 20px",
-      "background: var(--soft-green)",
-      "border-color: var(--action-green)",
-      "color: var(--primary-green)",
-      "transform: translateY(-1px)"
+      "border-color: var(--primary-green)"
     ],
     "workspace-header-link": [
       "white-space: nowrap"
@@ -425,22 +428,24 @@
     "fade-up": [],
     "hero-transparent": [
       "padding-top: clamp(3.25rem, 6vh, 4.5rem)",
-      "padding-bottom: clamp(5.25rem, 8.5vh, 6.5rem)"
+      "padding-bottom: clamp(5rem, 8vh, 6.25rem)"
     ],
     "hero-bg": [
       "position: absolute",
       "inset: 0",
       "z-index: 0",
-      "background-color: #1a330e",
-      "background-position: center 42%",
-      "background-size: cover",
-      "transform: scale(1.02)"
+      "background-color: var(--action-green)",
+      "background-position: center 45%",
+      "background-size: cover"
     ],
     "hero-overlay": [
       "position: absolute",
       "inset: 0",
       "z-index: 1",
-      "background:\n    radial-gradient(ellipse 68% 78% at 78% 42%, rgba(220, 236, 203, 0.14) 0%, transparent 62%),\n    linear-gradient(\n      106deg,\n      rgba(15, 34, 8, 0.93) 0%,\n      rgba(34, 68, 17, 0.8) 48%,\n      rgba(49, 91, 25, 0.56) 74%,\n      rgba(89, 51, 24, 0.68) 100%\n    ),\n    linear-gradient(180deg, rgba(12, 26, 6, 0.28) 0%, transparent 36%, rgba(12, 26, 6, 0.44) 100%)"
+      "background:\n    linear-gradient(\n      102deg,\n      rgba(12, 43, 35, 0.95) 0%,\n      rgba(18, 61, 50, 0.85) 48%,\n      rgba(18, 61, 50, 0.58) 76%,\n      rgba(18, 61, 50, 0.7) 100%\n    ),\n    linear-gradient(180deg, rgba(10, 32, 26, 0.25) 0%, transparent 40%, rgba(10, 32, 26, 0.45) 100%)"
+    ],
+    "hero-topo": [
+      "z-index: 1"
     ],
     "hero-content": [
       "position: relative",
@@ -458,7 +463,7 @@
     ],
     "hero-split": [
       "display: grid",
-      "grid-template-columns: 1.08fr 0.92fr",
+      "grid-template-columns: 1.1fr 0.9fr",
       "gap: clamp(28px, 4vw, 56px)",
       "align-items: center"
     ],
@@ -470,69 +475,57 @@
     "hero-eyebrow": [
       "display: inline-flex",
       "align-items: center",
-      "gap: 0.55rem",
+      "gap: 0.5rem",
       "font-size: 0.74rem",
       "font-weight: 700",
-      "letter-spacing: 0.12em",
+      "letter-spacing: 0.14em",
       "text-transform: uppercase",
-      "color: var(--hero-accent)",
-      "background: rgba(255, 255, 255, 0.1)",
-      "border: 1px solid rgba(220, 236, 203, 0.34)",
-      "backdrop-filter: blur(10px)",
-      "padding: 0.42rem 0.95rem",
-      "border-radius: 999px",
-      "margin-bottom: 1.25rem",
-      "box-shadow: 0 4px 16px rgba(10, 24, 6, 0.16)",
-      "content: \"\"",
-      "width: 7px",
-      "height: 7px",
-      "background: #a9e072",
-      "border-radius: 50%",
-      "box-shadow: 0 0 0 3px rgba(169, 224, 114, 0.25)",
+      "color: var(--cream)",
+      "background: rgba(244, 232, 213, 0.1)",
+      "border: 1px solid rgba(244, 232, 213, 0.3)",
+      "padding: 0.4rem 0.9rem",
+      "border-radius: 6px",
+      "margin-bottom: 1.2rem",
+      "color: var(--gold)",
       "flex-shrink: 0"
     ],
     "hero-heading": [
-      "font-family: var(--display)",
-      "font-size: clamp(2.4rem, 3.8vw, 3.45rem)",
-      "font-weight: 800",
-      "line-height: 1.08",
+      "font-family: var(--editorial)",
+      "font-size: clamp(2.45rem, 4.1vw, 3.6rem)",
+      "font-weight: 600",
+      "line-height: 1.1",
       "color: var(--white)",
-      "margin: 0 0 1.15rem 0",
-      "letter-spacing: -0.03em",
-      "max-width: 580px",
-      "text-shadow: 0 4px 24px rgba(10, 24, 6, 0.24)",
-      "display: block",
-      "color: var(--hero-accent)",
-      "font-style: normal",
-      "font-size: clamp(2.85rem, 4.7vw, 4.15rem)",
-      "line-height: 1.04",
-      "margin-top: 0.2rem",
-      "letter-spacing: -0.035em"
+      "margin: 0 0 1.1rem 0",
+      "letter-spacing: -0.02em",
+      "max-width: 600px"
     ],
     "hero-heading-line": [
       "display: block"
     ],
-    "hero-brand-line": [],
+    "hero-heading-accent": [
+      "display: block",
+      "color: var(--cream)"
+    ],
     "hero-subhead": [
-      "font-size: 1.03rem",
+      "font-size: 1.02rem",
       "line-height: 1.68",
-      "color: rgba(244, 249, 240, 0.9)",
+      "color: rgba(244, 232, 213, 0.9)",
       "max-width: 520px",
-      "margin: 0 0 1.8rem 0"
+      "margin: 0 0 1.75rem 0"
     ],
     "hero-actions": [
       "display: flex",
       "gap: 11px",
       "margin-top: 31px",
-      "gap: 0.9rem",
+      "gap: 0.85rem",
       "flex-wrap: wrap",
       "justify-content: flex-start",
-      "margin-bottom: 1.85rem",
-      "min-height: 50px",
-      "padding: 0 24px",
-      "border-radius: 12px",
-      "font-weight: 700",
-      "font-size: 0.95rem"
+      "margin-bottom: 1.25rem",
+      "min-height: 48px",
+      "padding: 0 22px",
+      "border-radius: 8px",
+      "font-weight: 600",
+      "font-size: 0.94rem"
     ],
     "btn": [
       "opacity: 0.55",
@@ -546,16 +539,14 @@
       "background: var(--primary-green)",
       "border-color: var(--primary-green)"
     ],
-    "hero-btn-sage": [
-      "background: var(--hero-accent)",
-      "color: #1f410d",
-      "border: 1px solid rgba(255, 255, 255, 0.55)",
-      "box-shadow: 0 10px 26px rgba(13, 30, 6, 0.28)",
+    "hero-btn-cream": [
+      "background: var(--cream)",
+      "color: var(--action-green)",
+      "border: 1px solid var(--cream)",
+      "box-shadow: 0 6px 20px rgba(8, 28, 22, 0.25)",
       "background: var(--white)",
       "border-color: var(--white)",
-      "color: var(--primary-green)",
-      "transform: translateY(-2px)",
-      "box-shadow: 0 14px 30px rgba(13, 30, 6, 0.34)"
+      "color: var(--primary-green)"
     ],
     "btn-outline": [
       "background: transparent",
@@ -564,28 +555,41 @@
       "background: var(--action-green)",
       "color: var(--white)"
     ],
-    "hero-btn-tan": [
-      "background: rgba(232, 199, 165, 0.94)",
-      "color: var(--dark-brown)",
-      "border: 1px solid rgba(255, 243, 230, 0.45)",
-      "box-shadow: 0 8px 20px rgba(13, 30, 6, 0.2)",
-      "background: var(--white)",
-      "border-color: var(--white)",
-      "transform: translateY(-2px)"
+    "hero-btn-outline-light": [
+      "background: rgba(255, 255, 255, 0.08)",
+      "color: var(--white)",
+      "border: 1.5px solid rgba(244, 232, 213, 0.55)",
+      "background: rgba(255, 255, 255, 0.18)",
+      "border-color: var(--white)"
+    ],
+    "hero-learn-link": [
+      "display: inline-flex",
+      "align-items: center",
+      "gap: 6px",
+      "background: none",
+      "border: 0",
+      "padding: 4px 0",
+      "margin-bottom: 1.25rem",
+      "color: var(--cream)",
+      "font-size: 0.86rem",
+      "font-weight: 600",
+      "text-decoration: underline",
+      "text-underline-offset: 4px",
+      "cursor: pointer",
+      "color: var(--gold)"
     ],
     "hero-trust": [
       "display: inline-flex",
       "align-items: center",
       "flex-wrap: wrap",
-      "gap: 10px 18px",
-      "padding: 12px 16px",
-      "border-radius: 14px",
-      "background: rgba(15, 34, 8, 0.42)",
-      "border: 1px solid rgba(220, 236, 203, 0.22)",
-      "backdrop-filter: blur(10px)",
-      "font-size: 0.84rem",
+      "gap: 10px 16px",
+      "padding: 10px 15px",
+      "border-radius: 8px",
+      "background: rgba(11, 42, 34, 0.55)",
+      "border: 1px solid rgba(219, 232, 218, 0.22)",
+      "font-size: 0.82rem",
       "font-weight: 500",
-      "color: rgba(244, 249, 240, 0.94)",
+      "color: rgba(244, 232, 213, 0.92)",
       "line-height: 1.4",
       "justify-content: flex-start",
       "text-align: left"
@@ -594,29 +598,26 @@
       "display: inline-flex",
       "align-items: center",
       "gap: 6px",
-      "color: #b7ea84",
+      "color: var(--gold)",
       "flex-shrink: 0"
     ],
     "hero-trust-divider": [
       "width: 1px",
-      "height: 14px",
-      "background: rgba(220, 236, 203, 0.28)"
+      "height: 13px",
+      "background: rgba(244, 232, 213, 0.28)"
     ],
-    "hero-spotlight-card": [
-      "transform: translateY(-3px)",
-      "box-shadow:\n    0 34px 72px -14px rgba(10, 24, 6, 0.52),\n    0 0 0 1px rgba(255, 255, 255, 0.42)"
-    ],
+    "hero-spotlight-card": [],
     "hero-spot-tabs": [
       "display: grid",
       "grid-template-columns: repeat(2, 1fr)",
-      "background: #f4f6f0",
+      "background: var(--cream-soft)",
       "border-bottom: 1px solid var(--border-color)",
-      "padding: 6px",
-      "gap: 6px"
+      "padding: 5px",
+      "gap: 5px"
     ],
     "hero-spot-media": [
       "position: relative",
-      "height: 224px",
+      "aspect-ratio: 16 / 10",
       "background-color: var(--soft-green)",
       "background-position: center",
       "background-size: cover",
@@ -624,7 +625,7 @@
       "content: \"\"",
       "position: absolute",
       "inset: 0",
-      "background: linear-gradient(180deg, rgba(18, 30, 14, 0.16) 0%, transparent 45%, rgba(18, 30, 14, 0.52) 100%)",
+      "background: linear-gradient(180deg, rgba(18, 61, 50, 0.14) 0%, transparent 45%, rgba(18, 61, 50, 0.48) 100%)",
       "pointer-events: none"
     ],
     "hero-spot-badges": [
@@ -648,8 +649,8 @@
       "border-radius: 5px"
     ],
     "badge-amber": [
-      "background: var(--earth)",
-      "color: var(--white)"
+      "background: var(--gold)",
+      "color: #162420"
     ],
     "badge-green": [
       "background: var(--soft-green)",
@@ -661,18 +662,17 @@
       "bottom: 12px",
       "right: 12px",
       "z-index: 2",
-      "padding: 5px 11px",
-      "border-radius: 999px",
-      "background: rgba(18, 30, 14, 0.72)",
-      "backdrop-filter: blur(8px)",
-      "border: 1px solid rgba(255, 255, 255, 0.22)",
-      "color: var(--white)",
-      "font-size: 0.76rem",
+      "padding: 4px 10px",
+      "border-radius: 6px",
+      "background: rgba(18, 61, 50, 0.86)",
+      "border: 1px solid rgba(244, 232, 213, 0.25)",
+      "color: var(--cream)",
+      "font-size: 0.75rem",
       "font-weight: 700",
       "font-variant-numeric: tabular-nums"
     ],
     "hero-spot-body": [
-      "padding: 18px 20px 20px"
+      "padding: 16px 18px 18px"
     ],
     "prop-icon-pills": [
       "display: flex",
@@ -694,20 +694,19 @@
     ],
     "hero-spot-title": [
       "font-family: var(--display)",
-      "font-size: 1.12rem",
-      "font-weight: 800",
+      "font-size: 1.06rem",
+      "font-weight: 700",
       "color: var(--text-dark)",
-      "margin: 8px 0 5px",
-      "line-height: 1.28",
-      "letter-spacing: -0.015em"
+      "margin: 8px 0 4px",
+      "line-height: 1.3"
     ],
     "hero-spot-loc": [
       "display: flex",
       "align-items: center",
       "gap: 5px",
-      "font-size: 0.84rem",
+      "font-size: 0.83rem",
       "color: var(--muted-color)",
-      "margin: 0 0 14px",
+      "margin: 0 0 12px",
       "color: var(--earth)",
       "flex-shrink: 0"
     ],
@@ -716,7 +715,7 @@
       "align-items: center",
       "justify-content: space-between",
       "gap: 12px",
-      "padding-top: 14px",
+      "padding-top: 12px",
       "border-top: 1px solid var(--border-color)"
     ],
     "hero-spot-price-wrap": [
@@ -725,14 +724,14 @@
     ],
     "hero-spot-price": [
       "font-family: var(--display)",
-      "font-size: 1.35rem",
+      "font-size: 1.28rem",
       "font-weight: 800",
       "color: var(--action-green)",
       "font-variant-numeric: tabular-nums",
       "line-height: 1.15"
     ],
     "hero-spot-price-sub": [
-      "font-size: 0.74rem",
+      "font-size: 0.73rem",
       "color: var(--muted-color)",
       "font-weight: 500"
     ],
@@ -740,18 +739,15 @@
       "display: inline-flex",
       "align-items: center",
       "gap: 6px",
-      "padding: 10px 16px",
-      "border-radius: 10px",
+      "padding: 9px 15px",
+      "border-radius: 8px",
       "border: 0",
       "background: var(--action-green)",
       "color: var(--white)",
-      "font-size: 0.85rem",
-      "font-weight: 700",
+      "font-size: 0.84rem",
+      "font-weight: 600",
       "cursor: pointer",
-      "box-shadow: 0 4px 12px rgba(49, 91, 25, 0.22)",
-      "transition: background 0.18s ease, transform 0.15s ease",
-      "background: var(--primary-green)",
-      "transform: translateY(-1px)"
+      "background: var(--primary-green)"
     ],
     "search-preview-section": [],
     "search-preview-container": [
@@ -761,15 +757,15 @@
     ],
     "search-preview-card": [
       "background: var(--white)",
-      "border: 1px solid rgba(49, 91, 25, 0.12)",
-      "border-radius: 18px",
-      "box-shadow:\n    0 22px 50px -14px rgba(24, 36, 18, 0.16),\n    0 4px 14px rgba(24, 36, 18, 0.05)",
+      "border: 1px solid var(--border-color)",
+      "border-radius: 10px",
+      "box-shadow: var(--shadow-lg)",
       "overflow: hidden",
-      "padding: 18px 20px 16px"
+      "padding: 18px 20px 15px"
     ],
     "search-preview-form": [
       "display: grid",
-      "grid-template-columns: 1.55fr 1.25fr 0.95fr 0.95fr auto",
+      "grid-template-columns: 1.55fr 1.2fr 0.95fr 0.95fr auto",
       "gap: 10px",
       "align-items: stretch"
     ],
@@ -778,19 +774,19 @@
       "flex-direction: column",
       "justify-content: center",
       "gap: 3px",
-      "padding: 8px 13px",
-      "border-radius: 12px",
-      "background: #f7f8f4",
+      "padding: 8px 12px",
+      "border-radius: 8px",
+      "background: var(--cream-soft)",
       "border: 1px solid var(--border-color)",
-      "transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease",
+      "transition: border-color 0.16s ease, background-color 0.16s ease",
       "background: var(--white)",
       "border-color: var(--action-green)",
-      "box-shadow: 0 0 0 3px rgba(49, 91, 25, 0.11)"
+      "box-shadow: 0 0 0 3px rgba(18, 61, 50, 0.1)"
     ],
     "search-dock-label": [
       "font-size: 0.67rem",
-      "font-weight: 800",
-      "letter-spacing: 0.09em",
+      "font-weight: 700",
+      "letter-spacing: 0.08em",
       "text-transform: uppercase",
       "color: var(--muted-color)",
       "line-height: 1"
@@ -807,28 +803,26 @@
     ],
     "search-preview-input": [
       "width: 100%",
-      "height: 28px",
+      "height: 26px",
       "padding: 0",
       "border: 0",
-      "border-radius: 0",
       "background: transparent",
-      "font-size: 0.92rem",
+      "font-size: 0.9rem",
       "font-weight: 500",
       "color: var(--text-dark)",
-      "color: #848e7e",
+      "color: #7c8984",
       "font-weight: 400",
       "outline: none"
     ],
     "search-preview-select": [
       "width: 100%",
-      "height: 28px",
-      "min-height: 28px",
+      "height: 26px",
+      "min-height: 26px",
       "line-height: 1.3",
       "padding: 0 4px 0 0",
       "border: 0",
-      "border-radius: 0",
       "background-color: transparent",
-      "font-size: 0.92rem",
+      "font-size: 0.9rem",
       "font-weight: 500",
       "color: var(--text-dark)",
       "cursor: pointer",
@@ -836,30 +830,26 @@
     ],
     "search-currency-prefix": [
       "font-weight: 700",
-      "font-size: 0.92rem",
+      "font-size: 0.9rem",
       "color: var(--earth)",
       "flex-shrink: 0"
     ],
     "search-preview-btn": [
-      "min-height: 58px",
-      "padding: 0 26px",
+      "min-height: 54px",
+      "padding: 0 22px",
       "background: var(--action-green)",
       "color: var(--white)",
       "border: 0",
-      "border-radius: 12px",
-      "font-weight: 700",
-      "font-size: 0.95rem",
+      "border-radius: 8px",
+      "font-weight: 600",
+      "font-size: 0.92rem",
       "white-space: nowrap",
       "display: inline-flex",
       "align-items: center",
       "justify-content: center",
       "gap: 8px",
       "cursor: pointer",
-      "box-shadow: 0 6px 18px rgba(49, 91, 25, 0.24)",
-      "transition: background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease",
-      "background: var(--primary-green)",
-      "transform: translateY(-1px)",
-      "box-shadow: 0 10px 22px rgba(36, 69, 17, 0.28)"
+      "background: var(--primary-green)"
     ],
     "search-preview-image": [
       "display: none"
@@ -870,8 +860,8 @@
       "justify-content: space-between",
       "flex-wrap: wrap",
       "gap: 10px",
-      "margin-top: 14px",
-      "padding-top: 13px",
+      "margin-top: 13px",
+      "padding-top: 12px",
       "border-top: 1px solid var(--border-color)"
     ],
     "search-popular-chips": [
@@ -891,18 +881,16 @@
       "align-items: center",
       "gap: 5px",
       "border: 1px solid var(--border-color)",
-      "background: var(--background-green)",
+      "background: var(--white)",
       "color: var(--body-color)",
-      "border-radius: 999px",
-      "padding: 5px 12px",
+      "border-radius: 6px",
+      "padding: 4px 11px",
       "font-size: 0.8rem",
       "font-weight: 600",
       "cursor: pointer",
-      "transition: all 0.16s ease",
       "background: var(--soft-green)",
       "border-color: var(--action-green)",
-      "color: var(--action-green)",
-      "transform: translateY(-1px)"
+      "color: var(--action-green)"
     ],
     "search-live-count": [
       "display: inline-flex",
@@ -913,24 +901,97 @@
       "color: var(--action-green)",
       "background: var(--soft-green)",
       "border: 1px solid var(--green-border)",
-      "border-radius: 999px",
-      "padding: 4px 12px"
+      "border-radius: 6px",
+      "padding: 4px 10px"
     ],
     "search-live-dot": [
-      "width: 7px",
-      "height: 7px",
+      "width: 6px",
+      "height: 6px",
       "border-radius: 50%",
-      "background: var(--action-green)"
+      "background: var(--accent-green)"
+    ],
+    "intro-band": [
+      "font-family: var(--editorial)",
+      "font-size: clamp(1.7rem, 2.8vw, 2.25rem)",
+      "font-weight: 600",
+      "color: var(--heading-color)",
+      "margin: 0.35rem 0 0.75rem",
+      "line-height: 1.2"
+    ],
+    "container": [
+      "width: min(1200px, calc(100% - 40px))",
+      "margin: 0 auto"
+    ],
+    "intro-band-grid": [
+      "display: grid",
+      "grid-template-columns: 1.15fr 0.85fr",
+      "gap: 36px",
+      "align-items: center"
+    ],
+    "eyebrow": [
+      "display: inline-flex",
+      "align-items: center",
+      "gap: 6px",
+      "font-size: 0.78rem",
+      "font-weight: 700",
+      "letter-spacing: 0.08em",
+      "text-transform: uppercase",
+      "color: var(--earth)"
+    ],
+    "intro-band-lead": [
+      "color: var(--body-color)",
+      "font-size: 0.98rem",
+      "line-height: 1.7",
+      "margin: 0 0 1rem",
+      "max-width: 580px"
+    ],
+    "intro-tagline": [
+      "display: inline-block",
+      "font-family: var(--editorial)",
+      "font-style: italic",
+      "font-weight: 600",
+      "font-size: 1rem",
+      "color: var(--earth)"
+    ],
+    "intro-facts-grid": [
+      "display: grid",
+      "gap: 12px"
+    ],
+    "intro-fact-card": [
+      "display: flex",
+      "align-items: flex-start",
+      "gap: 12px",
+      "padding: 15px 16px",
+      "background: var(--white)",
+      "border: 1px solid var(--border-color)",
+      "border-left: 3px solid var(--action-green)",
+      "border-radius: 8px",
+      "border-left-color: var(--accent-green)",
+      "border-left-color: var(--gold)",
+      "display: block",
+      "font-size: 0.92rem",
+      "color: var(--text-dark)",
+      "margin-bottom: 2px",
+      "margin: 0",
+      "font-size: 0.84rem",
+      "line-height: 1.5",
+      "color: var(--muted-color)"
+    ],
+    "intro-fact-icon": [
+      "width: 36px",
+      "height: 36px",
+      "border-radius: 8px",
+      "background: var(--soft-green)",
+      "color: var(--action-green)",
+      "display: grid",
+      "place-items: center",
+      "flex-shrink: 0"
     ],
     "featured-lands-section": [],
     "home-featured-lands": [
       "border-top: 0",
       "color: var(--action-green)",
       "margin: 0"
-    ],
-    "container": [
-      "width: min(1200px, calc(100% - 40px))",
-      "margin: 0 auto"
     ],
     "section-heading": [
       "display: flex",
@@ -954,29 +1015,23 @@
       "line-height: 1.2"
     ],
     "section-heading-centered": [
+      "display: block",
+      "text-align: center",
+      "margin-bottom: 2.5rem",
       "justify-content: center",
-      "margin-bottom: 0.4rem",
+      "margin-bottom: 0.45rem",
+      "font-family: var(--editorial)",
       "color: var(--heading-color)",
-      "font-size: clamp(1.75rem, 3vw, 2.35rem)",
-      "font-weight: 800",
-      "line-height: 1.2",
-      "letter-spacing: -0.025em",
-      "margin: 0.3rem auto 0.65rem",
+      "font-size: clamp(1.8rem, 3vw, 2.45rem)",
+      "font-weight: 600",
+      "line-height: 1.18",
+      "letter-spacing: -0.015em",
+      "margin: 0.25rem auto 0.65rem",
       "color: var(--muted-color)",
       "font-size: 0.98rem",
       "line-height: 1.65",
       "max-width: 600px",
       "margin: 0 auto"
-    ],
-    "eyebrow": [
-      "display: inline-flex",
-      "align-items: center",
-      "gap: 6px",
-      "font-size: 0.78rem",
-      "font-weight: 700",
-      "letter-spacing: 0.08em",
-      "text-transform: uppercase",
-      "color: var(--earth)"
     ],
     "featured-grid": [
       "display: grid",
@@ -986,28 +1041,29 @@
     "featured-land-card": [
       "background: var(--white)",
       "border: 1px solid var(--border-color)",
-      "border-radius: 16px",
+      "border-radius: 10px",
       "overflow: hidden",
-      "box-shadow: 0 4px 16px rgba(28, 36, 24, 0.04)",
-      "transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease",
+      "box-shadow: var(--shadow-sm)",
+      "transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
       "display: flex",
       "flex-direction: column",
-      "transform: translateY(-5px)",
+      "transform: translateY(-3px)",
       "border-color: var(--green-border)",
-      "box-shadow: 0 20px 38px -12px rgba(28, 36, 24, 0.14)"
+      "box-shadow: var(--shadow-md)"
     ],
     "featured-image": [
-      "height: 220px",
+      "aspect-ratio: 16 / 10",
+      "height: auto",
+      "min-height: 205px",
       "background-color: var(--soft-green)",
       "background-position: center",
       "background-size: cover",
       "position: relative",
       "overflow: hidden",
-      "transition: transform 0.4s ease",
       "content: \"\"",
       "position: absolute",
       "inset: 0",
-      "background: linear-gradient(180deg, rgba(18, 30, 14, 0.16) 0%, transparent 45%, rgba(18, 30, 14, 0.34) 100%)",
+      "background: linear-gradient(180deg, rgba(18, 61, 50, 0.14) 0%, transparent 48%, rgba(18, 61, 50, 0.34) 100%)",
       "pointer-events: none"
     ],
     "featured-badge": [
@@ -1018,15 +1074,14 @@
       "display: inline-flex",
       "align-items: center",
       "gap: 5px",
-      "padding: 4px 10px",
-      "border-radius: 6px",
-      "background: var(--earth)",
-      "color: var(--white)",
+      "padding: 4px 9px",
+      "border-radius: 5px",
+      "background: var(--gold)",
+      "color: #162420",
       "font-size: 0.68rem",
-      "font-weight: 700",
+      "font-weight: 800",
       "letter-spacing: 0.06em",
-      "text-transform: uppercase",
-      "box-shadow: var(--shadow-sm)"
+      "text-transform: uppercase"
     ],
     "featured-status-pill": [
       "position: absolute",
@@ -1036,8 +1091,8 @@
       "display: inline-flex",
       "align-items: center",
       "padding: 3px 9px",
-      "border-radius: 6px",
-      "background: rgba(239, 244, 234, 0.96)",
+      "border-radius: 5px",
+      "background: rgba(255, 255, 255, 0.94)",
       "border: 1px solid var(--green-border)",
       "color: var(--action-green)",
       "font-size: 0.68rem",
@@ -1053,20 +1108,17 @@
       "top: 12px",
       "right: 12px",
       "z-index: 2",
-      "width: 36px",
-      "height: 36px",
-      "border: 1px solid rgba(28, 36, 24, 0.08)",
+      "width: 34px",
+      "height: 34px",
+      "border: 1px solid rgba(18, 61, 50, 0.12)",
       "background: rgba(255, 255, 255, 0.95)",
-      "border-radius: 50%",
+      "border-radius: 6px",
       "color: var(--body-color)",
       "display: grid",
       "place-items: center",
       "cursor: pointer",
-      "transition: all 0.18s ease",
-      "box-shadow: var(--shadow-sm)",
       "background: var(--action-green)",
-      "color: var(--white)",
-      "transform: scale(1.06)"
+      "color: var(--white)"
     ],
     "featured-body": [
       "padding: 18px 20px 20px",
@@ -1083,13 +1135,13 @@
       "color: var(--action-green)"
     ],
     "featured-area": [
-      "font-size: 0.78rem",
+      "font-size: 0.76rem",
       "font-weight: 600",
       "color: var(--action-green)",
       "background: var(--soft-green)",
       "border: 1px solid var(--green-border)",
-      "padding: 0.24rem 0.62rem",
-      "border-radius: 999px",
+      "padding: 3px 9px",
+      "border-radius: 5px",
       "white-space: nowrap"
     ],
     "featured-title": [
@@ -1103,7 +1155,7 @@
     "featured-location": [
       "display: flex",
       "align-items: center",
-      "gap: 0.42rem",
+      "gap: 0.4rem",
       "font-size: 0.84rem",
       "color: var(--muted-color)",
       "margin: 0",
@@ -1138,85 +1190,94 @@
       "gap: 0.45rem",
       "width: 100%",
       "min-height: 42px",
-      "padding: 0.62rem 1rem",
+      "padding: 0.6rem 1rem",
       "margin-top: 0.75rem",
       "background: var(--action-green)",
       "border: 1px solid var(--action-green)",
-      "border-radius: 9px",
+      "border-radius: 8px",
       "color: var(--white)",
       "font-weight: 600",
       "font-size: 0.88rem",
       "white-space: nowrap",
       "cursor: pointer",
-      "transition: background 0.18s ease, border-color 0.18s ease",
       "background: var(--primary-green)",
       "border-color: var(--primary-green)"
     ],
-    "locations-section": [],
-    "locations-grid": [
+    "process-section": [],
+    "process-steps": [
       "display: grid",
-      "grid-template-columns: repeat(4, 1fr)",
-      "gap: 18px"
+      "grid-template-columns: repeat(3, 1fr)",
+      "gap: 22px",
+      "align-items: stretch",
+      "position: relative"
     ],
-    "location-card": [
-      "position: relative",
-      "border-radius: 14px",
-      "overflow: hidden",
+    "process-step": [
       "background: var(--white)",
       "border: 1px solid var(--border-color)",
-      "box-shadow: var(--shadow-sm)",
+      "border-top: 3px solid var(--action-green)",
+      "border-radius: 10px",
+      "padding: 26px 24px",
       "text-align: left",
-      "padding: 0",
-      "cursor: pointer",
-      "display: flex",
-      "flex-direction: column",
-      "transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
-      "transform: translateY(-4px)",
-      "border-color: var(--green-border)",
-      "box-shadow: var(--shadow-md)",
-      "background: var(--action-green)",
-      "color: var(--white)"
-    ],
-    "location-card-media": [
       "position: relative",
-      "height: 168px",
-      "background-size: cover",
-      "background-position: center",
-      "overflow: hidden",
-      "content: \"\"",
-      "position: absolute",
-      "inset: 0",
-      "background: linear-gradient(180deg, rgba(18, 30, 14, 0.22) 0%, transparent 55%, rgba(18, 30, 14, 0.12) 100%)",
-      "pointer-events: none"
+      "box-shadow: var(--shadow-sm)",
+      "border-top-color: var(--accent-green)",
+      "border-top-color: var(--earth)",
+      "display: none",
+      "background: var(--accent-green)",
+      "color: var(--white)",
+      "background: var(--earth)"
     ],
-    "location-card-body": [
-      "padding: 14px 16px 16px",
+    "process-step-head": [
       "display: flex",
       "align-items: center",
       "justify-content: space-between",
-      "gap: 10px"
+      "margin-bottom: 14px"
     ],
-    "location-card-title": [
+    "process-step-number": [
+      "width: 42px",
+      "height: 42px",
+      "border-radius: 8px",
+      "background: var(--action-green)",
+      "color: var(--cream)",
       "font-family: var(--display)",
-      "font-size: 1rem",
-      "font-weight: 700",
-      "color: var(--text-dark)",
-      "margin: 0 0 2px"
+      "font-weight: 800",
+      "font-size: 0.95rem",
+      "display: inline-flex",
+      "align-items: center",
+      "justify-content: center",
+      "position: relative",
+      "z-index: 2"
     ],
-    "location-card-sub": [
-      "font-size: 0.8rem",
-      "color: var(--muted-color)",
+    "process-step-tag": [
+      "font-size: 0.72rem",
+      "font-weight: 700",
+      "letter-spacing: 0.1em",
+      "text-transform: uppercase",
+      "color: var(--muted-color)"
+    ],
+    "process-step-title": [
+      "font-family: var(--editorial)",
+      "font-size: 1.25rem",
+      "font-weight: 600",
+      "color: var(--heading-color)",
+      "margin: 0 0 0.5rem 0"
+    ],
+    "process-step-text": [
+      "font-size: 0.9rem",
+      "line-height: 1.65",
+      "color: var(--body-color)",
       "margin: 0"
     ],
-    "location-card-arrow": [
-      "width: 32px",
-      "height: 32px",
+    "process-connector": [
+      "position: absolute",
+      "top: 40px",
+      "left: -16px",
+      "width: 10px",
+      "height: 10px",
       "border-radius: 50%",
-      "background: var(--soft-green)",
-      "color: var(--action-green)",
-      "display: grid",
-      "place-items: center",
-      "flex-shrink: 0"
+      "background: var(--gold)",
+      "border: 2px solid var(--white)",
+      "z-index: 2"
     ],
     "features-section": [],
     "features-grid": [
@@ -1227,26 +1288,26 @@
     "feature-card": [
       "background: var(--white)",
       "border: 1px solid var(--border-color)",
-      "border-radius: 14px",
-      "padding: 26px 20px",
+      "border-radius: 10px",
+      "padding: 24px 20px",
       "display: flex",
       "flex-direction: column",
-      "align-items: center",
-      "text-align: center",
+      "align-items: flex-start",
+      "text-align: left",
       "gap: 0.75rem",
       "box-shadow: var(--shadow-sm)",
       "transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
-      "transform: translateY(-3px)",
+      "transform: translateY(-2px)",
       "border-color: var(--green-border)",
       "box-shadow: var(--shadow-md)",
-      "background: var(--brown-tint)",
+      "background: var(--cream)",
       "border-color: var(--brown-border)",
       "color: var(--earth)"
     ],
     "feature-icon": [
-      "width: 56px",
-      "height: 56px",
-      "border-radius: 14px",
+      "width: 46px",
+      "height: 46px",
+      "border-radius: 8px",
       "background: var(--soft-green)",
       "border: 1px solid var(--green-border)",
       "color: var(--action-green)",
@@ -1256,7 +1317,7 @@
     ],
     "feature-heading": [
       "font-family: var(--display)",
-      "font-size: 1.02rem",
+      "font-size: 1rem",
       "font-weight: 700",
       "color: var(--text-dark)",
       "line-height: 1.3",
@@ -1268,168 +1329,61 @@
       "color: var(--muted-color)",
       "margin: 0"
     ],
-    "process-section": [],
-    "process-steps": [
-      "display: grid",
-      "grid-template-columns: repeat(4, 1fr)",
-      "gap: 20px",
-      "align-items: stretch",
-      "position: relative"
-    ],
-    "process-step": [
-      "background: var(--white)",
-      "border: 1px solid var(--border-color)",
-      "border-radius: 14px",
-      "padding: 24px 18px",
-      "text-align: center",
-      "position: relative",
-      "box-shadow: var(--shadow-sm)",
-      "display: none",
-      "background: var(--earth)",
-      "box-shadow: 0 6px 16px rgba(139, 74, 32, 0.22)"
-    ],
-    "process-step-number": [
-      "width: 52px",
-      "height: 52px",
-      "border-radius: 50%",
-      "background: var(--action-green)",
-      "color: var(--white)",
-      "font-family: var(--display)",
-      "font-weight: 800",
-      "font-size: 1rem",
-      "display: inline-flex",
-      "align-items: center",
-      "justify-content: center",
-      "margin-bottom: 0.85rem",
-      "box-shadow: 0 6px 16px rgba(49, 91, 25, 0.2)",
-      "position: relative",
-      "z-index: 2"
-    ],
-    "process-step-tag": [
-      "display: block",
-      "font-size: 0.72rem",
-      "font-weight: 700",
-      "letter-spacing: 0.08em",
-      "text-transform: uppercase",
-      "color: var(--earth)",
-      "margin-bottom: 4px"
-    ],
-    "process-step-title": [
-      "font-family: var(--display)",
-      "font-size: 1.05rem",
-      "font-weight: 700",
-      "color: var(--text-dark)",
-      "margin: 0 0 0.45rem 0"
-    ],
-    "process-step-text": [
-      "font-size: 0.86rem",
-      "line-height: 1.6",
-      "color: var(--muted-color)",
-      "margin: 0"
-    ],
-    "process-connector": [
-      "position: absolute",
-      "top: 44px",
-      "left: -14px",
-      "width: 10px",
-      "height: 10px",
-      "border-radius: 50%",
-      "background: var(--green-border)",
-      "border: 2px solid var(--white)",
-      "z-index: 2"
-    ],
-    "faq-section": [],
-    "faq-list": [
-      "max-width: 780px",
-      "margin: 0 auto",
-      "display: grid",
-      "gap: 12px"
-    ],
-    "faq-trigger": [
-      "width: 100%",
-      "border: 0",
-      "background: var(--white)",
-      "padding: 18px 20px",
-      "display: flex",
-      "align-items: center",
-      "justify-content: space-between",
-      "gap: 16px",
-      "text-align: left",
-      "font-family: var(--display)",
-      "font-size: 0.98rem",
-      "font-weight: 700",
-      "color: var(--text-dark)",
-      "cursor: pointer",
-      "background: var(--background-green)"
-    ],
-    "faq-plus": [
-      "color: var(--earth)",
-      "font-size: 1.25rem",
-      "font-weight: 700",
-      "line-height: 1",
-      "flex-shrink: 0"
-    ],
-    "faq-answer": [
-      "padding: 0 20px 18px",
-      "border-top: 1px solid var(--border-color)",
-      "padding-top: 14px",
-      "font-size: 0.92rem",
-      "line-height: 1.65",
-      "color: var(--body-color)"
-    ],
     "cta-section": [],
     "cta-decoration": [
       "position: absolute",
       "inset: 0",
       "z-index: 1",
-      "opacity: 0.14",
-      "background-image: radial-gradient(circle at 18% 28%, var(--hero-accent) 0, transparent 42%),\n    radial-gradient(circle at 82% 72%, var(--hero-cta-tan) 0, transparent 44%)"
+      "background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420' fill='none'%3E%3Cpath d='M-40 90 C 90 30, 210 150, 340 85 C 470 20, 560 110, 690 65' stroke='%23F4E8D5' stroke-width='1.1' stroke-opacity='0.2'/%3E%3Cpath d='M-40 200 C 125 145, 240 265, 390 195 C 510 140, 595 225, 690 185' stroke='%23DBE8DA' stroke-width='1' stroke-opacity='0.16'/%3E%3Cpath d='M-40 315 C 130 265, 265 365, 420 305 C 540 255, 610 330, 690 295' stroke='%23F4E8D5' stroke-width='1' stroke-opacity='0.14'/%3E%3C/svg%3E\")",
+      "background-size: 640px 420px"
     ],
     "cta-content": [
       "position: relative",
       "z-index: 2",
-      "max-width: 740px",
+      "max-width: 720px",
       "margin: 0 auto",
       "padding: 0 20px",
       "text-align: center",
       "color: var(--white)"
     ],
     "cta-heading": [
-      "font-family: var(--display)",
-      "font-size: clamp(1.9rem, 3.8vw, 2.8rem)",
-      "font-weight: 800",
+      "font-family: var(--editorial)",
+      "font-size: clamp(1.95rem, 3.6vw, 2.75rem)",
+      "font-weight: 600",
       "color: var(--white)",
-      "letter-spacing: -0.025em",
-      "line-height: 1.15",
-      "margin: 0 0 0.85rem 0"
+      "letter-spacing: -0.015em",
+      "line-height: 1.16",
+      "margin: 0.5rem 0 0.85rem 0"
     ],
     "cta-text": [
-      "font-size: 1.02rem",
+      "font-size: 1rem",
       "line-height: 1.68",
-      "color: rgba(255, 255, 255, 0.88)",
-      "max-width: 560px",
+      "color: rgba(244, 232, 213, 0.9)",
+      "max-width: 540px",
       "margin: 0 auto 1.75rem auto"
     ],
     "cta-btn": [
-      "background: var(--hero-accent)",
+      "background: var(--cream)",
       "color: var(--action-green)",
-      "border: 0",
-      "border-radius: 10px",
+      "border: 1px solid var(--cream)",
+      "border-radius: 8px",
       "padding: 0.9rem 1.9rem",
-      "font-weight: 800",
-      "font-size: 0.96rem",
+      "font-weight: 700",
+      "font-size: 0.95rem",
       "cursor: pointer",
-      "box-shadow: var(--shadow-md)",
-      "transition: transform 0.15s ease, background 0.2s ease",
+      "display: inline-flex",
+      "align-items: center",
+      "gap: 8px",
+      "box-shadow: 0 8px 24px rgba(8, 28, 22, 0.25)",
       "background: var(--white)",
-      "transform: translateY(-1px)"
+      "border-color: var(--white)"
     ],
     "public-footer": [],
     "footer-grid": [
       "display: grid",
-      "grid-template-columns: 1.5fr 1fr 1.15fr 1.15fr",
+      "grid-template-columns: 1.5fr 0.9fr 1.1fr 1.3fr",
       "gap: 2rem",
-      "max-width: 1200px",
+      "max-width: 1240px",
       "margin: 0 auto",
       "padding: 0 20px"
     ],
@@ -1452,25 +1406,25 @@
       "letter-spacing: -0.02em"
     ],
     "footer-slogan": [
-      "font-size: 0.75rem",
-      "font-weight: 700",
-      "letter-spacing: 0.1em",
-      "text-transform: uppercase",
-      "color: var(--hero-accent)"
+      "font-family: var(--editorial)",
+      "font-style: italic",
+      "font-size: 0.92rem",
+      "font-weight: 600",
+      "color: var(--gold)"
     ],
     "footer-description": [
-      "font-size: 0.87rem",
+      "font-size: 0.86rem",
       "line-height: 1.62",
-      "color: #dfd5cc",
-      "max-width: 300px",
+      "color: rgba(244, 232, 213, 0.82)",
+      "max-width: 310px",
       "margin: 0"
     ],
     "footer-heading": [
-      "font-size: 0.78rem",
-      "font-weight: 800",
+      "font-size: 0.74rem",
+      "font-weight: 700",
       "color: var(--white)",
       "margin: 0 0 0.85rem 0",
-      "letter-spacing: 0.08em",
+      "letter-spacing: 0.1em",
       "text-transform: uppercase"
     ],
     "footer-links": [
@@ -1480,10 +1434,9 @@
       "display: flex",
       "flex-direction: column",
       "gap: 0.55rem",
-      "font-size: 0.875rem",
-      "color: #e7dfd8",
-      "transition: color 0.18s ease",
-      "color: var(--hero-accent)"
+      "font-size: 0.86rem",
+      "color: rgba(244, 232, 213, 0.84)",
+      "color: var(--gold)"
     ],
     "footer-social": [
       "display: flex",
@@ -1491,25 +1444,23 @@
       "gap: 0.55rem",
       "margin-top: 0.9rem",
       "min-width: 34px",
-      "height: 34px",
-      "padding: 0 0.78rem",
-      "border: 1px solid rgba(255, 255, 255, 0.25)",
-      "border-radius: 999px",
-      "color: #f3ece5",
+      "height: 32px",
+      "padding: 0 0.75rem",
+      "border: 1px solid rgba(244, 232, 213, 0.25)",
+      "border-radius: 6px",
+      "color: var(--cream)",
       "display: inline-flex",
       "align-items: center",
       "justify-content: center",
-      "font-size: 0.78rem",
+      "font-size: 0.76rem",
       "font-weight: 600",
       "white-space: nowrap",
-      "transition: all 0.18s ease",
-      "border-color: var(--hero-accent)",
-      "color: var(--hero-accent)",
-      "background: rgba(220, 236, 203, 0.12)"
+      "border-color: var(--gold)",
+      "color: var(--gold)"
     ],
     "footer-bottom": [
-      "border-top: 1px solid rgba(255, 255, 255, 0.16)",
-      "max-width: 1200px",
+      "border-top: 1px solid rgba(244, 232, 213, 0.16)",
+      "max-width: 1240px",
       "margin: 2.25rem auto 0 auto",
       "padding: 1.25rem 20px 0 20px",
       "display: flex",
@@ -1519,8 +1470,8 @@
       "gap: 1rem"
     ],
     "footer-bottom-text": [
-      "font-size: 0.8rem",
-      "color: #dfd5cc"
+      "font-size: 0.78rem",
+      "color: rgba(219, 232, 218, 0.76)"
     ],
     "workspace-marketplace": [
       "padding: 1.75rem 0 3rem",
@@ -1528,7 +1479,7 @@
       "width: min(1500px, calc(100% - 48px))"
     ],
     "public-marketplace-content": [
-      "min-height: calc(100vh - 74px)"
+      "min-height: calc(100vh - 72px)"
     ],
     "muted": [
       "color: var(--muted)"
@@ -1730,6 +1681,6 @@
     ]
   },
   "missingClasses": [],
-  "classCount": 163,
+  "classCount": 160,
   "sectionCount": 8
 }

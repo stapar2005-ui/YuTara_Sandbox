@@ -6,69 +6,92 @@ import Image from "next/image";
 import {
   ArrowRight,
   CalendarCheck,
-  FileCheck2,
+  FileSearch,
+  Info,
   Landmark,
-  MessageSquare,
+  MapPin,
   Search,
-  Sparkles,
-  UserCheck,
+  UserCog,
 } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
 import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
-const SERVICES = [
+type ServiceScope = "implemented" | "partner";
+
+const SERVICES: Array<{
+  icon: typeof Search;
+  title: string;
+  scope: ServiceScope;
+  scopeLabel: string;
+  description: string;
+  ctaLabel: string;
+  href: string;
+  image: string;
+}> = [
   {
     icon: Search,
     title: "Find Properties",
+    scope: "implemented",
+    scopeLabel: "Implemented Prototype Feature",
     description:
-      "Browse screened residential, commercial, and farm lots across Panabo City barangays.",
-    ctaLabel: "Browse Marketplace",
+      "Discover residential, agricultural, commercial, and industrial land listings across Panabo City with filters for barangay, price, and lot area.",
+    ctaLabel: "Explore Marketplace",
     href: "/marketplace",
     image: "/images/services/service-find-properties.jpg",
   },
   {
-    icon: FileCheck2,
-    title: "Document Checking",
+    icon: FileSearch,
+    title: "Document Review",
+    scope: "partner",
+    scopeLabel: "Proposed Partner Service",
     description:
-      "Pre-listing review of Transfer Certificate of Title (TCT), tax declarations, and lot boundaries.",
-    ctaLabel: "See How It Works",
-    href: "/about",
+      "Organize available seller-shared property documents and identify title or tax items requiring independent verification by licensed professionals.",
+    ctaLabel: "Inspect Sample Listing",
+    href: "/marketplace/1",
     image: "/images/services/service-document-checking.jpg",
   },
   {
     icon: CalendarCheck,
-    title: "Site Visits",
+    title: "Property Site Visits",
+    scope: "implemented",
+    scopeLabel: "Implemented Prototype Feature",
     description:
-      "Schedule guided on-site inspections directly with landowners and local Panabo coordinators.",
-    ctaLabel: "Schedule a Visit",
+      "Submit inquiries about possible property visits directly from listing pages and coordinate viewing requests through your account.",
+    ctaLabel: "Browse Lots to Visit",
     href: "/marketplace",
     image: "/images/services/service-site-visits.jpg",
   },
   {
-    icon: UserCheck,
-    title: "Account Verification",
+    icon: Landmark,
+    title: "Transaction Assistance",
+    scope: "partner",
+    scopeLabel: "Proposed Partner Service",
     description:
-      "4-step ID screening for buyers and landowners to keep the marketplace accountable.",
-    ctaLabel: "Verify Account",
+      "Present a clear overview of proposed land transaction milestones designed for future execution alongside licensed brokers and real estate partners.",
+    ctaLabel: "See Our Approach",
+    href: "/about",
+    image: "/images/services/service-transaction-assistance.jpg",
+  },
+  {
+    icon: UserCog,
+    title: "Account Management",
+    scope: "implemented",
+    scopeLabel: "Implemented Prototype Feature",
+    description:
+      "Provide an organized user-account experience for saving properties, submitting draft listings, and tracking buyer-seller inquiries.",
+    ctaLabel: "Create an Account",
     href: "/register",
     image: "/images/services/service-account-verification.jpg",
   },
   {
-    icon: Landmark,
-    title: "Transaction Assistance",
+    icon: MapPin,
+    title: "Property Information",
+    scope: "implemented",
+    scopeLabel: "Implemented Prototype Feature",
     description:
-      "Affiliated agency coordination for escrow recording, signing, and title transfer milestones.",
-    ctaLabel: "Start Reservation",
-    href: "/marketplace",
-    image: "/images/services/service-transaction-assistance.jpg",
-  },
-  {
-    icon: MessageSquare,
-    title: "Property Advice",
-    description:
-      "Ask our Panabo City desk about barangay road access, listing preparation, or transfer steps.",
-    ctaLabel: "Contact Our Team",
+      "Help users understand key parcel details including asking price per square meter, road access notes, and approximate barangay location.",
+    ctaLabel: "Ask the YuTara Team",
     href: "/contact",
     image: "/images/services/service-property-advice.jpg",
   },
@@ -83,19 +106,30 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <div className="app-shell services-page-canvas">
+    <div className="app-shell">
       <AppNav session={session} />
 
       <section className="page-hero fade-up">
+        <div className="topo-pattern" aria-hidden="true" />
         <div className="container">
           <div className="page-hero-inner">
-            <div className="eyebrow">What We Do</div>
-            <h1 className="page-hero-title">Services Offered</h1>
+            <div className="eyebrow">YuTara Digital Land Services</div>
+            <h1 className="page-hero-title">
+              Structured Tools &amp; Proposed Land Services
+            </h1>
             <p className="page-hero-lead">
-              A complete suite of Panabo City property services built to make
-              land discovery, verification, site visits, and title transfer
-              clear and reliable.
+              Explore what is currently working inside the YuTara student
+              prototype alongside proposed partner-assisted workflows designed
+              for real-world real estate collaboration in Panabo City.
             </p>
+            <div className="services-scope-legend">
+              <span className="badge badge-green">
+                Implemented Prototype Feature
+              </span>
+              <span className="badge badge-olive">
+                Proposed Partner Service (Requires Real-World Partners)
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -103,48 +137,69 @@ export default function ServicesPage() {
       <section className="section fade-up">
         <div className="container">
           <div className="svc-grid">
-            {SERVICES.map((service) => (
-              <article key={service.title} className="svc-card fade-up">
-                <div className="svc-card-copy">
-                  <span className="svc-icon-circle" aria-hidden="true">
-                    <service.icon size={20} />
-                  </span>
-                  <h3>{service.title}</h3>
-                  <p>{service.description}</p>
-                  <Link href={service.href} className="svc-pill-cta">
-                    {service.ctaLabel} <ArrowRight size={13} />
-                  </Link>
-                </div>
-                <div className="svc-art" aria-hidden="true">
-                  <Image
-                    src={service.image}
-                    alt=""
-                    width={240}
-                    height={240}
-                    unoptimized
-                  />
-                </div>
-              </article>
-            ))}
+            {SERVICES.map((service) => {
+              const isPartner = service.scope === "partner";
+              return (
+                <article
+                  key={service.title}
+                  className={`svc-card fade-up ${isPartner ? "svc-card-partner" : ""}`}
+                >
+                  <div className="svc-card-media">
+                    <Image
+                      src={service.image}
+                      alt={service.title}
+                      width={420}
+                      height={220}
+                      unoptimized
+                    />
+                    <span
+                      className={`svc-card-status badge ${isPartner ? "badge-olive" : "badge-green"}`}
+                    >
+                      {service.scopeLabel}
+                    </span>
+                  </div>
+                  <div className="svc-card-body">
+                    <div className="svc-card-title-row">
+                      <span className="svc-icon-circle" aria-hidden="true">
+                        <service.icon size={18} />
+                      </span>
+                      <h3>{service.title}</h3>
+                    </div>
+                    <p>{service.description}</p>
+                    <Link
+                      href={service.href}
+                      className={`svc-pill-cta ${isPartner ? "svc-pill-cta-secondary" : ""}`}
+                    >
+                      {service.ctaLabel} <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
-          <div className="notice-banner">
+          <div className="notice-banner notice-banner-cream">
             <div className="notice-banner-head">
-              <Sparkles size={20} />
-              <h3>Listing Properties Is Free</h3>
+              <Info size={20} />
+              <h3>Prototype Scope &amp; Real-World Partner Disclaimer</h3>
             </div>
             <p>
-              Listing a property on YuTara is free. There are no premium
-              memberships, subscription plans, or artificial paywalls. The
-              platform&apos;s revenue model is based on completed transactions,
-              not listing upgrades.
+              YuTara is currently a student-developed PropTech prototype from
+              Davao del Norte State College. YuTara does{" "}
+              <strong>not</strong> independently perform official Registry of
+              Deeds or LRA title verification, direct government database
+              searches, official identity certification, or live escrow/payment
+              processing. Document review and transaction assistance represent
+              proposed workflows requiring collaboration with licensed real
+              estate brokers, legal professionals, and relevant government
+              offices.
             </p>
             <div className="notice-banner-actions">
               <Link href="/marketplace" className="btn btn-primary">
-                Browse Available Land <ArrowRight size={16} />
+                Explore Marketplace <ArrowRight size={16} />
               </Link>
-              <Link href="/register" className="btn btn-outline">
-                Register to List Land
+              <Link href="/contact" className="btn btn-outline">
+                Contact the YuTara Team
               </Link>
             </div>
           </div>
@@ -160,12 +215,13 @@ export default function ServicesPage() {
             </div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              Verified Panabo City land marketplace helping buyers and
-              landowners connect and transact with confidence.
+              A student-developed digital land marketplace prototype from Davao
+              del Norte State College, focused on clearer property discovery in
+              Panabo City.
             </p>
           </div>
           <div>
-            <div className="footer-heading">Quick Links</div>
+            <div className="footer-heading">Navigation</div>
             <ul className="footer-links">
               <li><Link href="/">Home</Link></li>
               <li><Link href="/marketplace">Marketplace</Link></li>
@@ -175,33 +231,52 @@ export default function ServicesPage() {
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Services</div>
+            <div className="footer-heading">Platform Scope</div>
             <ul className="footer-links">
-              <li><Link href="/marketplace">Digital Land Marketplace</Link></li>
-              <li><Link href="/marketplace">Property Discovery</Link></li>
-              <li><Link href="/services">Buyer-Seller Connection</Link></li>
-              <li><Link href="/services">Digital Reservation</Link></li>
-              <li><Link href="/services">Transaction Tracking</Link></li>
-              <li><Link href="/services">Agency-Assisted Transfer</Link></li>
+              <li><Link href="/marketplace">Find Properties</Link></li>
+              <li><Link href="/services">Document Review</Link></li>
+              <li><Link href="/services">Property Site Visits</Link></li>
+              <li><Link href="/services">Transaction Assistance</Link></li>
+              <li><Link href="/register">Account Management</Link></li>
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Panabo Desk</div>
+            <div className="footer-heading">Contact Us</div>
             <ul className="footer-links">
-              <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
-              <li><a href="mailto:YutaraPanabo@gmail.com">YutaraPanabo@gmail.com</a></li>
-              <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
+              <li>
+                Davao del Norte State College, Panabo City, Davao del Norte,
+                Philippines
+              </li>
+              <li>
+                <a href="mailto:YutaraPanabo@gmail.com">
+                  YutaraPanabo@gmail.com
+                </a>
+              </li>
+              <li>
+                <a href="tel:+639510891896">0951 089 1896</a>
+              </li>
             </ul>
             <div className="footer-social">
-              <Link href="/contact">Facebook</Link>
-              <Link href="/contact">X</Link>
-              <Link href="/contact">Instagram</Link>
+              <a
+                href="https://yutarasandbox.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Website
+              </a>
+              <Link href="/contact">Send Inquiry</Link>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2026 YuTara • Panabo City, Davao del Norte. All rights reserved.</span>
-          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
+          <span className="footer-bottom-text">
+            © 2026 YuTara • Davao del Norte State College, Panabo City, Davao
+            del Norte.
+          </span>
+          <span className="footer-bottom-text">
+            Student PropTech prototype — not an official government title
+            verification registry.
+          </span>
         </div>
       </footer>
     </div>

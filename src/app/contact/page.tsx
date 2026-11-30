@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CheckCircle2, Info, Mail, MapPin, Phone, Send } from "lucide-react";
+import {
+  CheckCircle2,
+  Globe,
+  Info,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+} from "lucide-react";
 import { AppNav } from "@/components/AppNav";
 import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
@@ -26,13 +34,15 @@ export default function ContactPage() {
       <AppNav session={session} />
 
       <section className="page-hero fade-up">
+        <div className="topo-pattern" aria-hidden="true" />
         <div className="container">
           <div className="page-hero-inner">
-            <div className="eyebrow">Get In Touch</div>
-            <h1 className="page-hero-title">Contact the YuTara Panabo Team</h1>
+            <div className="eyebrow">Contact Us</div>
+            <h1 className="page-hero-title">Reach the YuTara Team</h1>
             <p className="page-hero-lead">
-              Reach out for Panabo City property inquiries, landowner listing
-              assistance, or local site visit coordination.
+              Have questions about Panabo City sample listings, our student
+              PropTech prototype, or real estate partner collaboration? Connect
+              with us using the official project channels below.
             </p>
           </div>
         </div>
@@ -42,21 +52,20 @@ export default function ContactPage() {
         <div className="container">
           <div className="contact-grid">
             <div className="contact-card-panel">
-              <span className="badge badge-green">Panabo City Operations</span>
-              <h2>Official Contact Channels</h2>
+              <span className="badge badge-green">Official Project Details</span>
+              <h2>Contact Information</h2>
               <p className="contact-info-lead">
-                Our student startup team (Team Cri-Ters) and affiliated Panabo
-                City property coordinators assist buyers and landowners across
-                Panabo City.
+                YuTara is developed by student founders at Davao del Norte State
+                College in Panabo City. Reach us directly via email or mobile.
               </p>
 
               <div className="contact-detail-list">
                 <div className="contact-detail-item">
                   <span className="feature-icon" aria-hidden="true">
-                    <Mail size={20} />
+                    <Mail size={18} />
                   </span>
                   <div>
-                    <strong>Official Email</strong>
+                    <strong>Email</strong>
                     <p>
                       <a href="mailto:YutaraPanabo@gmail.com">
                         YutaraPanabo@gmail.com
@@ -66,55 +75,73 @@ export default function ContactPage() {
                 </div>
                 <div className="contact-detail-item">
                   <span className="feature-icon" aria-hidden="true">
-                    <Phone size={20} />
+                    <Phone size={18} />
                   </span>
                   <div>
-                    <strong>Panabo Coordination Desk</strong>
+                    <strong>Contact Number</strong>
                     <p>
-                      <a href="tel:+639171234567">+63 917 123 4567</a>
+                      <a href="tel:+639510891896">0951 089 1896</a>
                     </p>
                   </div>
                 </div>
                 <div className="contact-detail-item">
                   <span className="feature-icon" aria-hidden="true">
-                    <MapPin size={20} />
+                    <MapPin size={18} />
                   </span>
                   <div>
-                    <strong>Primary Focus Area</strong>
+                    <strong>School-Based Address</strong>
                     <p>
-                      Panabo City, Davao del Norte — focused on verified land
-                      listings across Panabo City barangays.
+                      Davao del Norte State College, Panabo City, Davao del
+                      Norte, Philippines
                     </p>
                   </div>
                 </div>
-              </div>
-
-              <div className="contact-social-row">
-                <span className="contact-social-label">Follow YuTara</span>
-                <div className="contact-social-pills">
-                  <Link href="/contact" className="contact-social-pill">Facebook</Link>
-                  <Link href="/contact" className="contact-social-pill">X</Link>
-                  <Link href="/contact" className="contact-social-pill">Instagram</Link>
+                <div className="contact-detail-item">
+                  <span className="feature-icon" aria-hidden="true">
+                    <Globe size={18} />
+                  </span>
+                  <div>
+                    <strong>Website</strong>
+                    <p>
+                      <a
+                        href="https://yutarasandbox.vercel.app/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        https://yutarasandbox.vercel.app/
+                      </a>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div className="contact-card-panel">
-              <span className="badge badge-brown-soft">Direct Message</span>
-              <h2>Send an Inquiry</h2>
+              <span className="badge badge-brown-soft">Inquiry Form</span>
+              <h2>Send a Message</h2>
               <p className="contact-form-lead">
-                Submit your question below and our Panabo City team will review
-                and respond right away.
+                Use this prototype inquiry form to compose a question, or email
+                us directly at{" "}
+                <a
+                  href="mailto:YutaraPanabo@gmail.com"
+                  style={{ color: "var(--action-green)", fontWeight: 600 }}
+                >
+                  YutaraPanabo@gmail.com
+                </a>
+                .
               </p>
               <form onSubmit={handleContactSubmit}>
                 {contactSubmitted ? (
                   <div className="contact-success-box" role="status">
                     <CheckCircle2 size={22} />
                     <div>
-                      <strong>Message sent.</strong>
+                      <strong>Inquiry recorded in prototype mode.</strong>
                       <p>
-                        Thank you for contacting YuTara. Our Panabo City desk
-                        will get back to you as soon as possible.
+                        Thank you for reaching out to YuTara. Because this
+                        website is a student prototype without a live mail
+                        relay, please also email{" "}
+                        <strong>YutaraPanabo@gmail.com</strong> or contact{" "}
+                        <strong>0951 089 1896</strong> for immediate replies.
                       </p>
                       <button
                         type="button"
@@ -155,18 +182,25 @@ export default function ContactPage() {
                       <label className="label" htmlFor="contact-subject">
                         Inquiry Topic
                       </label>
-                      <select id="contact-subject" className="input" defaultValue="Buyer Property Inquiry (Panabo City)">
-                        <option value="Buyer Property Inquiry (Panabo City)">
-                          Buyer Property Inquiry (Panabo City)
+                      <select
+                        id="contact-subject"
+                        className="input"
+                        defaultValue="Property Listing Inquiry"
+                      >
+                        <option value="Property Listing Inquiry">
+                          Property Listing Inquiry
                         </option>
-                        <option value="Landowner Listing Assistance">
-                          Landowner Listing Assistance
+                        <option value="Landowner Listing Question">
+                          Landowner Listing Question
                         </option>
                         <option value="Site Visit Coordination">
                           Site Visit Coordination
                         </option>
-                        <option value="Agency Transfer Question">
-                          Agency Transfer Question
+                        <option value="Real Estate Partner Collaboration">
+                          Real Estate Partner Collaboration
+                        </option>
+                        <option value="General Prototype Feedback">
+                          General Prototype Feedback
                         </option>
                       </select>
                     </div>
@@ -177,7 +211,7 @@ export default function ContactPage() {
                       <textarea
                         id="contact-message"
                         className="input textarea"
-                        placeholder="Tell us which Panabo City property or barangay you are interested in..."
+                        placeholder="Tell us about the Panabo City property, barangay, or question you have in mind..."
                         required
                       />
                     </div>
@@ -194,15 +228,16 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="notice-banner">
+          <div className="notice-banner notice-banner-cream">
             <div className="notice-banner-head">
               <Info size={20} />
-              <h3>Important Notice</h3>
+              <h3>Prototype Notice</h3>
             </div>
             <p>
-              YuTara does not guarantee legal ownership or perform official
-              government verification. Buyers should conduct appropriate legal
-              and government due diligence before completing a purchase.
+              YuTara is a student-developed prototype from Davao del Norte State
+              College. It does not perform official government land verification
+              or provide legal counsel. Always consult licensed real estate and
+              legal professionals for actual land transactions.
             </p>
           </div>
         </div>
@@ -217,12 +252,13 @@ export default function ContactPage() {
             </div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              Verified Panabo City land marketplace helping buyers and
-              landowners connect and transact with confidence.
+              A student-developed digital land marketplace prototype from Davao
+              del Norte State College, focused on clearer property discovery in
+              Panabo City.
             </p>
           </div>
           <div>
-            <div className="footer-heading">Quick Links</div>
+            <div className="footer-heading">Navigation</div>
             <ul className="footer-links">
               <li><Link href="/">Home</Link></li>
               <li><Link href="/marketplace">Marketplace</Link></li>
@@ -232,33 +268,52 @@ export default function ContactPage() {
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Services</div>
+            <div className="footer-heading">Platform Scope</div>
             <ul className="footer-links">
-              <li><Link href="/marketplace">Digital Land Marketplace</Link></li>
-              <li><Link href="/marketplace">Property Discovery</Link></li>
-              <li><Link href="/services">Buyer-Seller Connection</Link></li>
-              <li><Link href="/services">Digital Reservation</Link></li>
-              <li><Link href="/services">Transaction Tracking</Link></li>
-              <li><Link href="/services">Agency-Assisted Transfer</Link></li>
+              <li><Link href="/marketplace">Find Properties</Link></li>
+              <li><Link href="/services">Document Review</Link></li>
+              <li><Link href="/services">Property Site Visits</Link></li>
+              <li><Link href="/services">Transaction Assistance</Link></li>
+              <li><Link href="/register">Account Management</Link></li>
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Panabo Desk</div>
+            <div className="footer-heading">Contact Us</div>
             <ul className="footer-links">
-              <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
-              <li><a href="mailto:YutaraPanabo@gmail.com">YutaraPanabo@gmail.com</a></li>
-              <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
+              <li>
+                Davao del Norte State College, Panabo City, Davao del Norte,
+                Philippines
+              </li>
+              <li>
+                <a href="mailto:YutaraPanabo@gmail.com">
+                  YutaraPanabo@gmail.com
+                </a>
+              </li>
+              <li>
+                <a href="tel:+639510891896">0951 089 1896</a>
+              </li>
             </ul>
             <div className="footer-social">
-              <Link href="/contact">Facebook</Link>
-              <Link href="/contact">X</Link>
-              <Link href="/contact">Instagram</Link>
+              <a
+                href="https://yutarasandbox.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Website
+              </a>
+              <Link href="/contact">Send Inquiry</Link>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2026 YuTara • Panabo City, Davao del Norte. All rights reserved.</span>
-          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
+          <span className="footer-bottom-text">
+            © 2026 YuTara • Davao del Norte State College, Panabo City, Davao
+            del Norte.
+          </span>
+          <span className="footer-bottom-text">
+            Student PropTech prototype — not an official government title
+            verification registry.
+          </span>
         </div>
       </footer>
     </div>

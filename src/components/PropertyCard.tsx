@@ -56,8 +56,8 @@ export function PropertyCard({
         >
           <Heart
             size={16}
-            fill={saved ? "#8B4A20" : "none"}
-            color={saved ? "#8B4A20" : "currentColor"}
+            fill={saved ? "#8A4F32" : "none"}
+            color={saved ? "#8A4F32" : "currentColor"}
           />
         </button>
         {isBookable && onRequestBooking && (
@@ -110,7 +110,7 @@ export function PropertyCard({
           </p>
         )}
         <button className="btn card-action" onClick={onOpen}>
-          View property <ArrowRight size={15} />
+          View Details <ArrowRight size={15} />
         </button>
       </div>
     </article>

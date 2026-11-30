@@ -190,10 +190,10 @@ export function AppNav({ session }: { session: DemoUser | null }) {
             </>
           ) : (
             <span className="nav-auth">
-              <Link className="button button-primary" href="/login">
+              <Link className="button button-register-outline" href="/login">
                 Log In
               </Link>
-              <Link className="button button-register-outline" href="/register">
+              <Link className="button button-primary" href="/register">
                 Register
               </Link>
             </span>

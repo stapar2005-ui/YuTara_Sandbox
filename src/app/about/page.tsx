@@ -6,40 +6,16 @@ import Image from "next/image";
 import {
   AlertCircle,
   ArrowRight,
-  Award,
-  Globe,
+  Building2,
+  Compass,
   Info,
   MapPin,
-  ShieldCheck,
-  Sparkles,
+  Target,
   Users,
 } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
 import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
-
-const VALUES = [
-  {
-    icon: ShieldCheck,
-    title: "Trust",
-    text: "Transparent listing standards, upfront pricing, and clear property documentation.",
-  },
-  {
-    icon: Globe,
-    title: "Accessibility",
-    text: "Land discovery and reservation made straightforward for local Panabo and remote OFW buyers.",
-  },
-  {
-    icon: Award,
-    title: "Professionalism",
-    text: "Agency-assisted, step-by-step documentation and organized transfer workflows.",
-  },
-  {
-    icon: Sparkles,
-    title: "Convenience",
-    text: "Search parcels, schedule site visits, and track milestones from one unified platform.",
-  },
-];
 
 const TEAM = [
   {
@@ -47,21 +23,21 @@ const TEAM = [
     role: "Programmer",
     earth: false,
     photo: "/images/team/team-sam-tapar.png",
-    bio: "Develops core YuTara marketplace features, interactive buyer-seller messaging, and land listing workflows.",
+    bio: "Develops core YuTara marketplace interfaces, listing workflows, and interactive buyer-seller features.",
   },
   {
     name: "John Aj Castro",
     role: "Project Manager, Agentic AI Engineer",
     earth: true,
     photo: "/images/team/team-john-aj-castro.png",
-    bio: "Leads project planning, milestone execution, and agentic AI engineering across YuTara's platform development.",
+    bio: "Leads project planning, product direction, and agentic AI engineering across the YuTara prototype.",
   },
   {
     name: "Jian T. Castillon",
     role: "System Analyst",
     earth: false,
     photo: "/images/team/team-jian-castillon.png",
-    bio: "Designs system requirements, Panabo City land data models, and end-to-end reservation workflow architecture.",
+    bio: "Designs system requirements, Panabo City parcel data structures, and end-to-end user workflow architecture.",
   },
 ];
 
@@ -78,21 +54,23 @@ export default function AboutPage() {
       <AppNav session={session} />
 
       <section className="page-hero fade-up">
+        <div className="topo-pattern" aria-hidden="true" />
         <div className="container">
           <div className="page-hero-inner">
-            <div className="eyebrow">Our Startup Story</div>
-            <h1 className="page-hero-title">About YuTara</h1>
+            <div className="eyebrow">About YuTara</div>
+            <h1 className="page-hero-title">Making Land Discovery Clearer.</h1>
             <p className="page-hero-lead">
-              Modernizing land discovery and document verification across Panabo
-              City, Davao del Norte — connecting buyers directly with landowners
-              through a transparent digital marketplace.
+              YuTara is a student-developed PropTech startup from Davao del
+              Norte State College working to make discovering and comparing land
+              properties in Panabo City more organized, approachable, and
+              transparent.
             </p>
             <div className="about-pillar-row">
               <span className="about-pillar-chip">
-                <MapPin size={15} /> Panabo City Focus
+                <Building2 size={15} /> Davao del Norte State College
               </span>
               <span className="about-pillar-chip">
-                <ShieldCheck size={15} /> Direct Buyer-Seller Chat
+                <MapPin size={15} /> Initial Focus: Panabo City
               </span>
               <span className="about-pillar-chip">
                 <Users size={15} /> Built by Team Cri-Ters
@@ -108,40 +86,111 @@ export default function AboutPage() {
             <div className="about-story-card problem">
               <div className="about-story-tag">
                 <span className="about-story-icon" aria-hidden="true">
-                  <AlertCircle size={18} />
+                  <AlertCircle size={17} />
                 </span>
-                The Local Problem
+                Why YuTara Was Developed
               </div>
-              <h3>Fragmented &amp; Unverified Listings</h3>
+              <h3>The Problem We Address</h3>
               <p>
-                Local buyers and OFW investors often rely on scattered social
-                media posts without standardized parcel records or clear
-                transaction visibility.
+                Searching for land in Panabo City often means scrolling through
+                scattered social posts with missing prices, unclear lot
+                measurements, and disorganized contact details.
               </p>
               <ul className="about-story-bullets">
-                <li>Unclear land title disclosures and lot measurements</li>
-                <li>Unverified sellers and inconsistent pricing details</li>
-                <li>Manual, disorganized agency coordination</li>
+                <li>
+                  Fragmented listings make side-by-side comparison difficult
+                </li>
+                <li>
+                  First-time land buyers often lack a clear overview of needed
+                  documents
+                </li>
+                <li>
+                  Sellers have no dedicated local directory built specifically
+                  for land parcels
+                </li>
               </ul>
             </div>
 
-            <div className="about-story-card solution">
+            <div className="about-story-card">
               <div className="about-story-tag">
                 <span className="about-story-icon" aria-hidden="true">
-                  <ShieldCheck size={18} />
+                  <Target size={17} />
                 </span>
-                The YuTara Solution
+                Our Mission
               </div>
-              <h3>Structured Digital Marketplace</h3>
+              <h3>Accessible &amp; Organized Discovery</h3>
               <p>
-                YuTara unifies Panabo City land discovery with structured
-                property records, upfront pricing, and agency-assisted transfer
-                workflows.
+                Our mission is to give everyday property seekers and landowners
+                a clean, centralized platform where important land information
+                is easy to find and understand.
               </p>
               <ul className="about-story-bullets">
-                <li>Pre-screened title references, tax details, and owner IDs</li>
-                <li>Upfront pricing, lot area metrics, and GPS coordinates</li>
-                <li>Tracked digital reservation and agency transfer workflow</li>
+                <li>
+                  Present asking price, lot area, barangay, and road access
+                  consistently
+                </li>
+                <li>
+                  Keep the interface friendly for non-technical and first-time
+                  users
+                </li>
+                <li>
+                  Encourage informed review before any real-world commitment
+                </li>
+              </ul>
+            </div>
+
+            <div className="about-story-card olive">
+              <div className="about-story-tag">
+                <span className="about-story-icon" aria-hidden="true">
+                  <Compass size={17} />
+                </span>
+                Our Vision &amp; Local Focus
+              </div>
+              <h3>Starting in Panabo City</h3>
+              <p>
+                We envision a trusted regional digital land ecosystem rooted in
+                local geography — beginning with Panabo City&apos;s residential,
+                agricultural, and commercial corridors.
+              </p>
+              <ul className="about-story-bullets">
+                <li>
+                  Initial coverage focused across Panabo City, Davao del Norte
+                </li>
+                <li>
+                  Rooted in student innovation at Davao del Norte State College
+                </li>
+                <li>
+                  Guided by our local brand spirit: <em>Yuta ba? YuTara!</em>
+                </li>
+              </ul>
+            </div>
+
+            <div className="about-story-card">
+              <div className="about-story-tag">
+                <span className="about-story-icon" aria-hidden="true">
+                  <Users size={17} />
+                </span>
+                Industry Collaboration
+              </div>
+              <h3>Working with Real Estate Professionals</h3>
+              <p>
+                Digital discovery works best alongside qualified experts. YuTara
+                is designed to collaborate with real estate professionals rather
+                than replace them.
+              </p>
+              <ul className="about-story-bullets">
+                <li>
+                  Supports structured referrals to licensed brokers and local
+                  partner agencies
+                </li>
+                <li>
+                  Highlights documents that need legal and government registry
+                  checks
+                </li>
+                <li>
+                  Clearly separates prototype tools from official verification
+                  authorities
+                </li>
               </ul>
             </div>
           </div>
@@ -151,14 +200,19 @@ export default function AboutPage() {
       <section className="team-section fade-up">
         <div className="container">
           <div className="section-heading section-heading-centered">
-            <div className="eyebrow">Project Founders</div>
+            <div className="eyebrow">Student Startup Founders</div>
             <h2>Meet Team Cri-Ters</h2>
-            <p>The student founders behind the YuTara Land Marketplace System.</p>
+            <p>
+              The student developers from Davao del Norte State College building
+              the YuTara Digital Land Marketplace prototype.
+            </p>
           </div>
           <div className="team-grid">
             {TEAM.map((member) => (
               <article key={member.name} className="team-card">
-                <div className={`team-card-banner ${member.earth ? "earth" : ""}`} />
+                <div
+                  className={`team-card-banner ${member.earth ? "earth" : ""}`}
+                />
                 <div className="team-avatar-wrap">
                   <Image
                     src={member.photo}
@@ -170,7 +224,9 @@ export default function AboutPage() {
                 </div>
                 <div className="team-card-body">
                   <h3>{member.name}</h3>
-                  <span className={`team-role-pill ${member.earth ? "earth" : ""}`}>
+                  <span
+                    className={`team-role-pill ${member.earth ? "earth" : ""}`}
+                  >
                     {member.role}
                   </span>
                   <p>{member.bio}</p>
@@ -183,39 +239,18 @@ export default function AboutPage() {
 
       <section className="section fade-up">
         <div className="container">
-          <div className="section-heading section-heading-centered">
-            <div className="eyebrow">Principles</div>
-            <h2>Our Core Values</h2>
-            <p>
-              Every interaction on YuTara is built to make land ownership clear,
-              accessible, and well-documented.
-            </p>
-          </div>
-          <ul className="values-list">
-            {VALUES.map((item) => (
-              <li key={item.title} className="value-item">
-                <span className="value-icon" aria-hidden="true">
-                  <item.icon size={18} />
-                </span>
-                <div>
-                  <strong>{item.title}</strong>
-                  <p>{item.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="notice-banner">
+          <div className="notice-banner notice-banner-cream" style={{ marginTop: 0 }}>
             <div className="notice-banner-head">
               <Info size={20} />
-              <h3>Important Notice</h3>
+              <h3>MVP Prototype Transparency Notice</h3>
             </div>
             <p>
-              YuTara does not guarantee legal ownership or perform official
-              government verification. Buyers should conduct appropriate legal
-              and government due diligence before completing a purchase. The
-              affiliated agency coordinates the land-transfer process, but does
-              not replace independent legal advice.
+              YuTara is currently an academic and startup prototype developed at
+              Davao del Norte State College. It does not independently certify
+              land titles, access government registries, or process real
+              financial transactions. Prospective buyers and sellers should
+              always conduct independent legal and government due diligence with
+              licensed professionals.
             </p>
             <div className="notice-banner-actions">
               <Link href="/marketplace" className="btn btn-primary">
@@ -238,12 +273,13 @@ export default function AboutPage() {
             </div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              Verified Panabo City land marketplace helping buyers and
-              landowners connect and transact with confidence.
+              A student-developed digital land marketplace prototype from Davao
+              del Norte State College, focused on clearer property discovery in
+              Panabo City.
             </p>
           </div>
           <div>
-            <div className="footer-heading">Quick Links</div>
+            <div className="footer-heading">Navigation</div>
             <ul className="footer-links">
               <li><Link href="/">Home</Link></li>
               <li><Link href="/marketplace">Marketplace</Link></li>
@@ -253,33 +289,52 @@ export default function AboutPage() {
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Services</div>
+            <div className="footer-heading">Platform Scope</div>
             <ul className="footer-links">
-              <li><Link href="/marketplace">Digital Land Marketplace</Link></li>
-              <li><Link href="/marketplace">Property Discovery</Link></li>
-              <li><Link href="/services">Buyer-Seller Connection</Link></li>
-              <li><Link href="/services">Digital Reservation</Link></li>
-              <li><Link href="/services">Transaction Tracking</Link></li>
-              <li><Link href="/services">Agency-Assisted Transfer</Link></li>
+              <li><Link href="/marketplace">Find Properties</Link></li>
+              <li><Link href="/services">Document Review</Link></li>
+              <li><Link href="/services">Property Site Visits</Link></li>
+              <li><Link href="/services">Transaction Assistance</Link></li>
+              <li><Link href="/register">Account Management</Link></li>
             </ul>
           </div>
           <div>
-            <div className="footer-heading">Panabo Desk</div>
+            <div className="footer-heading">Contact Us</div>
             <ul className="footer-links">
-              <li><Link href="/contact">Panabo City, Davao del Norte</Link></li>
-              <li><a href="mailto:YutaraPanabo@gmail.com">YutaraPanabo@gmail.com</a></li>
-              <li><a href="tel:+639171234567">+63 917 123 4567</a></li>
+              <li>
+                Davao del Norte State College, Panabo City, Davao del Norte,
+                Philippines
+              </li>
+              <li>
+                <a href="mailto:YutaraPanabo@gmail.com">
+                  YutaraPanabo@gmail.com
+                </a>
+              </li>
+              <li>
+                <a href="tel:+639510891896">0951 089 1896</a>
+              </li>
             </ul>
             <div className="footer-social">
-              <Link href="/contact">Facebook</Link>
-              <Link href="/contact">X</Link>
-              <Link href="/contact">Instagram</Link>
+              <a
+                href="https://yutarasandbox.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Website
+              </a>
+              <Link href="/contact">Send Inquiry</Link>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2026 YuTara • Panabo City, Davao del Norte. All rights reserved.</span>
-          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
+          <span className="footer-bottom-text">
+            © 2026 YuTara • Davao del Norte State College, Panabo City, Davao
+            del Norte.
+          </span>
+          <span className="footer-bottom-text">
+            Student PropTech prototype — not an official government title
+            verification registry.
+          </span>
         </div>
       </footer>
     </div>
