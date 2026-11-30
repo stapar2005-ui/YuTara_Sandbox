@@ -16,6 +16,7 @@ import {
   Menu,
   Moon,
   Search,
+  ShieldCheck,
   Sun,
   Users,
   X,
@@ -377,7 +378,8 @@ export default function Home() {
       greenBadge: false,
       title: "Brgy. Gredu",
       subtitle: "Prime highway & mixed-use lots",
-      image: "/images/panabo-lot-2.jpg",
+      image: "/images/panabo-lot-1.jpg",
+      imagePosition: "center 22%",
     },
     {
       barangay: "New Pandan",
@@ -385,7 +387,8 @@ export default function Home() {
       greenBadge: true,
       title: "Brgy. New Pandan",
       subtitle: "Family subdivision & starter parcels",
-      image: "/images/panabo-lot-3.jpg",
+      image: "/images/panabo-lot-2.jpg",
+      imagePosition: "center 40%",
     },
     {
       barangay: "San Vicente",
@@ -393,7 +396,8 @@ export default function Home() {
       greenBadge: false,
       title: "Brgy. San Vicente",
       subtitle: "Accessible urban residential lots",
-      image: "/images/panabo-lot-1.jpg",
+      image: "/images/panabo-lot-3.jpg",
+      imagePosition: "center 55%",
     },
     {
       barangay: "Cagangohan",
@@ -402,6 +406,7 @@ export default function Home() {
       title: "Brgy. Cagangohan",
       subtitle: "Productive farm & coastal lots",
       image: "/images/panabo-lot-4.jpg",
+      imagePosition: "center 22%",
     },
   ];
 
@@ -590,7 +595,8 @@ export default function Home() {
                 <div className="hero-copy-col">
                   <div className="hero-eyebrow">Verified Panabo City Land Marketplace</div>
                   <h1 className="hero-heading">
-                    Your Land. Your Opportunity.
+                    <span className="hero-heading-line">Your Land.</span>
+                    <span className="hero-heading-line">Your Opportunity.</span>
                     <em className="hero-brand-line">YuTara!</em>
                   </h1>
                   <p className="hero-subhead">
@@ -610,7 +616,17 @@ export default function Home() {
                     </button>
                   </div>
                   <div className="hero-trust">
-                    Clean title screening • Direct owner inquiries • Agency-assisted transfer
+                    <span className="hero-trust-stat">
+                      <ShieldCheck size={15} /> Clean title screening
+                    </span>
+                    <span className="hero-trust-divider" aria-hidden="true" />
+                    <span className="hero-trust-stat">
+                      <MapPin size={15} /> 40 Panabo Barangays
+                    </span>
+                    <span className="hero-trust-divider" aria-hidden="true" />
+                    <span className="hero-trust-stat">
+                      <FileCheck2 size={15} /> Agency-assisted transfer
+                    </span>
                   </div>
                 </div>
 
@@ -632,12 +648,20 @@ export default function Home() {
                     </div>
                     <div
                       className="hero-spot-media"
-                      style={{ backgroundImage: `url(${activeSpot.image})` }}
+                      style={{
+                        backgroundImage: `url(${activeSpot.image})`,
+                        backgroundPosition: activeSpot.imagePosition || "center",
+                      }}
                     >
                       <div className="hero-spot-badges">
                         <span className="badge badge-amber">Featured</span>
                         <span className="badge badge-green">Open for Offers</span>
                       </div>
+                      {activeSpot.area > 0 && (
+                        <span className="hero-spot-sqm-chip">
+                          ₱{Math.round(activeSpot.price / activeSpot.area).toLocaleString()} / sqm
+                        </span>
+                      )}
                     </div>
                     <div className="hero-spot-body">
                       <div className="prop-icon-pills">
@@ -653,9 +677,14 @@ export default function Home() {
                         <MapPin size={14} /> Brgy. {activeSpot.barangay}, {activeSpot.city}
                       </p>
                       <div className="hero-spot-footer">
-                        <span className="hero-spot-price">
-                          ₱{activeSpot.price.toLocaleString()}
-                        </span>
+                        <div className="hero-spot-price-wrap">
+                          <span className="hero-spot-price">
+                            ₱{activeSpot.price.toLocaleString()}
+                          </span>
+                          <span className="hero-spot-price-sub">
+                            Verified Panabo Listing
+                          </span>
+                        </div>
                         <button
                           type="button"
                           className="hero-spot-cta"
@@ -675,66 +704,95 @@ export default function Home() {
             <div className="search-preview-container">
               <div className="search-preview-card">
                 <div className="search-preview-form">
-                  <div className="search-field-wrap">
-                    <MapPin size={16} aria-hidden="true" />
-                    <input
-                      className="search-preview-input"
-                      placeholder="Location or barangay"
-                      aria-label="Location or barangay"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
+                  <div className="search-dock-cell">
+                    <span className="search-dock-label">Location</span>
+                    <div className="search-field-wrap">
+                      <MapPin size={15} aria-hidden="true" />
+                      <input
+                        className="search-preview-input"
+                        placeholder="Location or barangay"
+                        aria-label="Location or barangay"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                    </div>
                   </div>
-                  <select
-                    className="search-preview-select"
-                    aria-label="Property type"
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                  >
-                    <option value="All types">Any property type</option>
-                    <option value="Residential">Residential</option>
-                    <option value="Agricultural">Agricultural</option>
-                    <option value="Commercial">Commercial</option>
-                    <option value="Industrial">Industrial</option>
-                  </select>
-                  <input
-                    className="search-preview-input"
-                    placeholder="Min budget (₱)"
-                    value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
-                    inputMode="numeric"
-                  />
-                  <input
-                    className="search-preview-input"
-                    placeholder="Max budget (₱)"
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
-                    inputMode="numeric"
-                  />
+                  <div className="search-dock-cell">
+                    <span className="search-dock-label">Property Type</span>
+                    <div className="search-field-wrap">
+                      <HomeIcon size={15} aria-hidden="true" />
+                      <select
+                        className="search-preview-select"
+                        aria-label="Property type"
+                        value={type}
+                        onChange={(e) => setType(e.target.value)}
+                      >
+                        <option value="All types">Any property type</option>
+                        <option value="Residential">Residential</option>
+                        <option value="Agricultural">Agricultural</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Industrial">Industrial</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="search-dock-cell">
+                    <span className="search-dock-label">Min Budget</span>
+                    <div className="search-field-wrap">
+                      <span className="search-currency-prefix" aria-hidden="true">₱</span>
+                      <input
+                        className="search-preview-input"
+                        placeholder="Any min"
+                        aria-label="Min budget"
+                        value={minPrice}
+                        onChange={(e) => setMinPrice(e.target.value)}
+                        inputMode="numeric"
+                      />
+                    </div>
+                  </div>
+                  <div className="search-dock-cell">
+                    <span className="search-dock-label">Max Budget</span>
+                    <div className="search-field-wrap">
+                      <span className="search-currency-prefix" aria-hidden="true">₱</span>
+                      <input
+                        className="search-preview-input"
+                        placeholder="Any max"
+                        aria-label="Max budget"
+                        value={maxPrice}
+                        onChange={(e) => setMaxPrice(e.target.value)}
+                        inputMode="numeric"
+                      />
+                    </div>
+                  </div>
                   <button className="search-preview-btn" onClick={() => go("marketplace")}>
                     <Search size={16} /> Search
                   </button>
                 </div>
                 <div className="search-preview-image" aria-hidden="true" />
                 <div className="search-popular-row">
-                  <span className="search-popular-label">Popular Areas:</span>
-                  {["Gredu", "New Pandan", "San Vicente", "Cagangohan"].map((areaName) => (
+                  <div className="search-popular-chips">
+                    <span className="search-popular-label">Popular Areas:</span>
+                    {["Gredu", "New Pandan", "San Vicente", "Cagangohan"].map((areaName) => (
+                      <button
+                        key={areaName}
+                        type="button"
+                        className="search-popular-chip"
+                        onClick={() => openBarangayInMarketplace(areaName)}
+                      >
+                        <MapPin size={12} /> Brgy. {areaName}
+                      </button>
+                    ))}
                     <button
-                      key={areaName}
                       type="button"
                       className="search-popular-chip"
-                      onClick={() => openBarangayInMarketplace(areaName)}
+                      onClick={() => openBarangayInMarketplace("All barangays")}
                     >
-                      Brgy. {areaName}
+                      View All
                     </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="search-popular-chip"
-                    onClick={() => openBarangayInMarketplace("All barangays")}
-                  >
-                    View All
-                  </button>
+                  </div>
+                  <span className="search-live-count">
+                    <span className="search-live-dot" aria-hidden="true" />
+                    {publicProperties.length} active Panabo listings
+                  </span>
                 </div>
               </div>
             </div>
@@ -758,7 +816,10 @@ export default function Home() {
                     <div key={property.id} className="featured-land-card fade-up">
                       <div
                         className="featured-image"
-                        style={{ backgroundImage: `url(${property.image})` }}
+                        style={{
+                          backgroundImage: `url(${property.image})`,
+                          backgroundPosition: property.imagePosition || "center",
+                        }}
                       >
                         {property.promoted && (
                           <span className="featured-badge">Promoted</span>
@@ -834,7 +895,10 @@ export default function Home() {
                   >
                     <div
                       className="location-card-media"
-                      style={{ backgroundImage: `url(${loc.image})` }}
+                      style={{
+                        backgroundImage: `url(${loc.image})`,
+                        backgroundPosition: loc.imagePosition || "center",
+                      }}
                     >
                       <span
                         className={
@@ -948,7 +1012,7 @@ export default function Home() {
                 {homeFaqs.map((item, idx) => {
                   const isOpen = openFaq === idx;
                   return (
-                    <div key={item.q} className="faq-item">
+                    <div key={item.q} className={`faq-item ${isOpen ? "faq-item-open" : ""}`}>
                       <button
                         type="button"
                         className="faq-trigger"
