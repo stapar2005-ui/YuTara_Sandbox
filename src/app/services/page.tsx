@@ -2,7 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  Activity,
+  ClipboardCheck,
+  Compass,
+  Handshake,
+  Landmark,
+  Map,
+  SlidersHorizontal,
+} from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { Reveal } from "@/components/Reveal";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
 export default function ServicesPage() {
@@ -17,103 +27,105 @@ export default function ServicesPage() {
     <div className="app-shell">
       <AppNav session={session} />
 
-      <section className="section fade-up">
+      <div className="carto-header-band fade-up">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" style={{ marginBottom: 0 }}>
             <div>
               <div className="eyebrow">Services Offered</div>
-              <h2>How We Help You</h2>
+              <h2>How We Help</h2>
               <p>
-                A complete suite of property technology services designed to
-                make land discovery and transactions simple and secure.
+                Simple tools to browse, book, and transfer land.
               </p>
             </div>
+            <span className="carto-coord-tag">
+              <Compass size={14} /> 6 Simple Services
+            </span>
           </div>
+        </div>
+      </div>
 
+      <section className="section fade-up">
+        <div className="container">
           <div className="services-grid">
-            <div className="card fade-up">
-              <div className="card-body">
-                <div className="feature-icon">
-                  <span style={{ fontSize: "24px" }}>🔍</span>
+            <Reveal delay={40}>
+              <div className="card">
+                <div className="card-body">
+                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                    <Map size={20} />
+                  </div>
+                  <h3>Land Listings</h3>
+                  <p>Real photos, lot sizes, and clear prices in Panabo.</p>
                 </div>
-                <h3>Digital Land Marketplace</h3>
-                <p>
-                  Browse available land listings across Panabo City with
-                  detailed property information, photos, and pricing.
-                </p>
               </div>
-            </div>
-            <div className="card fade-up">
-              <div className="card-body">
-                <div className="feature-icon">
-                  <span style={{ fontSize: "24px" }}>🏷️</span>
+            </Reveal>
+            <Reveal delay={90}>
+              <div className="card">
+                <div className="card-body">
+                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                    <SlidersHorizontal size={20} />
+                  </div>
+                  <h3>Quick Search</h3>
+                  <p>Filter fast by area, lot type, budget, or map.</p>
                 </div>
-                <h3>Property Discovery</h3>
-                <p>
-                  Search and filter properties by location, type, budget, and
-                  land area to find the right opportunity.
-                </p>
               </div>
-            </div>
-            <div className="card fade-up">
-              <div className="card-body">
-                <div className="feature-icon">
-                  <span style={{ fontSize: "24px" }}>🤝</span>
+            </Reveal>
+            <Reveal delay={140}>
+              <div className="card">
+                <div className="card-body">
+                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                    <Handshake size={20} />
+                  </div>
+                  <h3>Direct Chat</h3>
+                  <p>Message owners and book site visits online.</p>
                 </div>
-                <h3>Buyer-Seller Connection</h3>
-                <p>
-                  Connect directly with property owners through secure
-                  inquiries and booking requests.
-                </p>
               </div>
-            </div>
-            <div className="card fade-up">
-              <div className="card-body">
-                <div className="feature-icon">
-                  <span style={{ fontSize: "24px" }}>📋</span>
+            </Reveal>
+            <Reveal delay={190}>
+              <div className="card">
+                <div className="card-body">
+                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                    <ClipboardCheck size={20} />
+                  </div>
+                  <h3>Online Booking</h3>
+                  <p>Reserve your chosen lot and check status anytime.</p>
                 </div>
-                <h3>Digital Reservation</h3>
-                <p>
-                  Request bookings and track your reservation status through
-                  an organized digital process.
-                </p>
               </div>
-            </div>
-            <div className="card fade-up">
-              <div className="card-body">
-                <div className="feature-icon">
-                  <span style={{ fontSize: "24px" }}>📊</span>
+            </Reveal>
+            <Reveal delay={240}>
+              <div className="card">
+                <div className="card-body">
+                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                    <Activity size={20} />
+                  </div>
+                  <h3>Live Tracking</h3>
+                  <p>Follow every step from payment to title release.</p>
                 </div>
-                <h3>Transaction Tracking</h3>
-                <p>
-                  Monitor your transaction progress from agreement to transfer
-                  completion with our progress tracker.
-                </p>
               </div>
-            </div>
-            <div className="card fade-up">
-              <div className="card-body">
-                <div className="feature-icon">
-                  <span style={{ fontSize: "24px" }}>🏛️</span>
+            </Reveal>
+            <Reveal delay={290}>
+              <div className="card">
+                <div className="card-body">
+                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                    <Landmark size={20} />
+                  </div>
+                  <h3>Title Transfer</h3>
+                  <p>Our partner agency guides signing and documents.</p>
                 </div>
-                <h3>Agency-Assisted Transfer</h3>
-                <p>
-                  The affiliated agency coordinates document collection and
-                  land transfer processing for a smooth closing.
-                </p>
               </div>
-            </div>
+            </Reveal>
           </div>
 
-          <div style={{ marginTop: "3rem", background: "var(--background-green)", padding: "2.5rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--green-border)" }}>
-            <h3 style={{ marginTop: 0 }}>Listing Properties</h3>
-            <p style={{ margin: "0.5rem 0 0" }}>
-              Listing a property on YuTara is free. There are no premium
-              memberships, subscription plans, or artificial paywalls. The
-              platform&apos;s revenue model is based on transactions, not listing
-              upgrades.
-            </p>
-          </div>
+          <Reveal delay={100}>
+            <div className="carto-notice-grass">
+              <div className="eyebrow" style={{ marginBottom: "0.45rem" }}>
+                Free for Sellers
+              </div>
+              <h3>List your land for ₱0.</h3>
+              <p>
+                No listing fees or subscriptions — you only pay when your lot sells.
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -123,8 +135,7 @@ export default function ServicesPage() {
             <div className="footer-brand-text">YuTara</div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              A trusted Philippine land marketplace helping people discover
-              land, connect with sellers, and transact with confidence.
+              Buy and sell land in Panabo City with clear listings and guided title transfer.
             </p>
           </div>
           <div>

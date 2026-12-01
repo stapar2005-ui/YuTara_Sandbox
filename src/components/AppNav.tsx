@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, Menu, X, ChevronRight } from "lucide-react";
 import { YuTaraLogo } from "./YuTaraLogo";
@@ -18,6 +18,7 @@ import { useAutoHideHeader } from "@/lib/use-auto-hide-header";
 
 export function AppNav({ session }: { session: DemoUser | null }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [count, setCount] = useState(0);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -60,37 +61,47 @@ export function AppNav({ session }: { session: DemoUser | null }) {
   }
 
   return (
+    <>
     <header className={`topbar ${headerHidden ? "topbar-hidden" : ""}`}>
       <div className="container nav">
         <Link className="brand" href="/">
           <YuTaraLogo priority />
         </Link>
         <nav className="public-site-links" aria-label="Public pages">
-          <Link href="/">Home</Link>
-          {!isAdmin && <Link href="/marketplace">Marketplace</Link>}
-          <Link href="/about">About Us</Link>
-          <Link href="/services">Services Offered</Link>
-          <Link href="/contact">Contact Us</Link>
+          <Link href="/" className={pathname === "/" ? "nav-active" : ""}>Home</Link>
+          {!isAdmin && (
+            <>
+              <Link href="/marketplace" className={pathname === "/marketplace" ? "nav-active" : ""}>Marketplace</Link>
+              <Link href="/marketplace/map" className={pathname === "/marketplace/map" ? "nav-active" : ""}>Map View</Link>
+            </>
+          )}
+          <Link href="/about" className={pathname === "/about" ? "nav-active" : ""}>About Us</Link>
+          <Link href="/services" className={pathname === "/services" ? "nav-active" : ""}>Services Offered</Link>
+          <Link href="/contact" className={pathname === "/contact" ? "nav-active" : ""}>Contact Us</Link>
         </nav>
         <div className="nav-actions">
           {session ? (
             <>
-              <button
-                className="icon-button notif-trigger relative"
-                aria-label={`${isAgency ? "Agency Notifications" : "Notifications"} (${count})`}
-                onClick={() => {
-                  setNotifOpen(!notifOpen);
-                  if (notifications.length === 0 && session?.email) {
-                    setNotifLoading(true);
-                    readNotifications(session.email).then((notifs) => {
-                      setNotifications(notifs);
-                      setNotifLoading(false);
-                    });
-                  }
-                }}
-              >
-                <Bell size={19} />
-                {count > 0 && <span className="notif-badge">{count}</span>}
+              <div className="notif-wrap">
+                <button
+                  type="button"
+                  className="icon-button notif-trigger relative"
+                  aria-label={`${isAgency ? "Agency Notifications" : "Notifications"} (${count})`}
+                  aria-expanded={notifOpen}
+                  onClick={() => {
+                    setNotifOpen(!notifOpen);
+                    if (notifications.length === 0 && session?.email) {
+                      setNotifLoading(true);
+                      readNotifications(session.email).then((notifs) => {
+                        setNotifications(notifs);
+                        setNotifLoading(false);
+                      });
+                    }
+                  }}
+                >
+                  <Bell size={19} />
+                  {count > 0 && <span className="notif-badge">{count}</span>}
+                </button>
                 {notifOpen && (
                   <div className="notif-popover">
                     <div className="notif-popover-header">
@@ -98,6 +109,7 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                         {isAgency ? "Agency Notifications" : "Notifications"}
                       </h3>
                       <button
+                        type="button"
                         className="notif-mark-all"
                         onClick={() => {
                           if (session?.email) {
@@ -162,7 +174,7 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                     )}
                   </div>
                 )}
-              </button>
+              </div>
               <span className="nav-auth">
                 <Link
                   className="button button-ghost"
@@ -202,21 +214,26 @@ export function AppNav({ session }: { session: DemoUser | null }) {
       </div>
       {mobileNavOpen && (
         <div className="mobile-nav" role="menu">
-          <Link href="/" onClick={() => setMobileNavOpen(false)}>
+          <Link href="/" className={pathname === "/" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
             Home
           </Link>
           {!isAdmin && (
-            <Link href="/marketplace" onClick={() => setMobileNavOpen(false)}>
-              Marketplace
-            </Link>
+            <>
+              <Link href="/marketplace" className={pathname === "/marketplace" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
+                Marketplace
+              </Link>
+              <Link href="/marketplace/map" className={pathname === "/marketplace/map" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
+                Map View
+              </Link>
+            </>
           )}
-          <Link href="/about" onClick={() => setMobileNavOpen(false)}>
+          <Link href="/about" className={pathname === "/about" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
             About Us
           </Link>
-          <Link href="/services" onClick={() => setMobileNavOpen(false)}>
+          <Link href="/services" className={pathname === "/services" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
             Services Offered
           </Link>
-          <Link href="/contact" onClick={() => setMobileNavOpen(false)}>
+          <Link href="/contact" className={pathname === "/contact" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
             Contact Us
           </Link>
           {session ? (
@@ -240,7 +257,7 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                     {workspaceLabel}
                   </Link>
                   {session.role === "USER" && (
-                    <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>
+                    <Link href="/dashboard" className={pathname === "/dashboard" ? "mobile-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                       My Properties
                     </Link>
                   )}
@@ -248,30 +265,26 @@ export function AppNav({ session }: { session: DemoUser | null }) {
               )}
             </>
           ) : (
-            <>
-              <Link href="/login" onClick={() => setMobileNavOpen(false)}>
+            <div className="mobile-nav-actions">
+              <Link className="mobile-nav-login" href="/login" onClick={() => setMobileNavOpen(false)}>
                 Log in
               </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileNavOpen(false)}
-              >
+              <Link className="mobile-nav-register" href="/register" onClick={() => setMobileNavOpen(false)}>
                 Register
               </Link>
-            </>
+            </div>
           )}
           {session && (
-            <div className="account-section" style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--line)" }}>
-              <div style={{ fontWeight: 700, fontSize: "0.82rem", color: "var(--foreground)", marginBottom: 10 }}>
+            <div className="mobile-nav-footer">
+              <div className="mobile-nav-user">
                 Signed in as {session.name}
               </div>
               <button
-                className="button button-danger"
+                className="mobile-nav-logout"
                 onClick={() => {
                   logout();
                   setMobileNavOpen(false);
                 }}
-                style={{ width: "100%" }}
               >
                 Log out
               </button>
@@ -280,5 +293,13 @@ export function AppNav({ session }: { session: DemoUser | null }) {
         </div>
       )}
     </header>
+    {mobileNavOpen && (
+      <div
+        className="mobile-nav-backdrop"
+        aria-hidden="true"
+        onClick={() => setMobileNavOpen(false)}
+      />
+    )}
+    </>
   );
 }

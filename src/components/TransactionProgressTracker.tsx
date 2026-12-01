@@ -158,7 +158,7 @@ export function TransactionProgressTracker({
                 return (
                   <div key={s.id} className="stage-card">
                     <div className="stage-info">
-                      <span className="stage-status" style={{ backgroundColor: STAGE_COLOR[s.stage] || "#166534" }}>
+                      <span className="stage-status" style={{ backgroundColor: STAGE_COLOR[s.stage] || "#586610" }}>
                         {s.status.replaceAll("_", " ")}
                       </span>
                       {s.nextAction && (
@@ -188,7 +188,8 @@ export function TransactionProgressTracker({
       )}
 
       {/* Documents Section */}
-      <div className="tracker-documents">
+      <div className="tracker-documents surface-paper" style={{ padding: "1.5rem" }}>
+        <div className="doc-sheet-eyebrow">Land Transfer Dossier</div>
         <h3>Documents</h3>
 
         {buyerDocs.length > 0 && canViewPrivateBuyerDocs && (
@@ -212,19 +213,19 @@ export function TransactionProgressTracker({
                     style={{
                       backgroundColor:
                         doc.status === "ACCEPTED"
-                          ? "#dcfce7"
+                          ? "#eef2d9"
                           : doc.status === "REJECTED"
                             ? "#fee2e2"
                             : doc.status === "SUBMITTED" ||
                               doc.status === "UNDER_REVIEW"
-                              ? "#fef3c7"
-                              : "#e5e7eb",
+                              ? "#f6ebe3"
+                              : "#f0ece4",
                       color:
                         doc.status === "ACCEPTED"
-                          ? "#166534"
+                          ? "#2f380e"
                           : doc.status === "REJECTED"
                             ? "#b91c1c"
-                            : "#374151",
+                            : "#704126",
                     }}
                   >
                     {doc.status.replaceAll("_", " ")}
@@ -256,19 +257,19 @@ export function TransactionProgressTracker({
                     style={{
                       backgroundColor:
                         doc.status === "ACCEPTED"
-                          ? "#dcfce7"
+                          ? "#eef2d9"
                           : doc.status === "REJECTED"
                             ? "#fee2e2"
                             : doc.status === "SUBMITTED" ||
                               doc.status === "UNDER_REVIEW"
-                              ? "#fef3c7"
-                              : "#e5e7eb",
+                              ? "#f6ebe3"
+                              : "#f0ece4",
                       color:
                         doc.status === "ACCEPTED"
-                          ? "#166534"
+                          ? "#2f380e"
                           : doc.status === "REJECTED"
                             ? "#b91c1c"
-                            : "#374151",
+                            : "#704126",
                     }}
                   >
                     {doc.status.replaceAll("_", " ")}
@@ -311,7 +312,7 @@ export function TransactionProgressTracker({
                 <div className="history-header">
                   <span
                     className="history-stage"
-                    style={{ backgroundColor: STAGE_COLOR[entry.stage] || "#166534" }}
+                    style={{ backgroundColor: STAGE_COLOR[entry.stage] || "#586610" }}
                   >
                     {STAGE_LABEL[entry.stage]}
                   </span>

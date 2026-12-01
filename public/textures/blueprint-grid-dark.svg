@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
+  <!-- Precision Cadastral Blueprint Survey Grid (Dark Mode — Soft Olive & Warm Sand) -->
+  <g stroke="#b9cc59" stroke-width="0.6" opacity="0.11">
+    <path d="M24 0V120 M48 0V120 M72 0V120 M96 0V120"/>
+    <path d="M0 24H120 M0 48H120 M0 72H120 M0 96H120"/>
+  </g>
+  <g stroke="#d9e3a3" stroke-width="0.9" opacity="0.22">
+    <path d="M0.5 0V120 M0 0.5H120"/>
+  </g>
+  <g stroke="#e1c8b7" stroke-width="1.2" opacity="0.4">
+    <path d="M0 0.5H6 M0.5 0V6 M114 0.5H120 M0.5 114V120"/>
+  </g>
+</svg>

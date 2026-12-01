@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, Check, Heart, MapPin, MessageCircle, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Compass, ExternalLink, FileText, Heart, MapPin, MessageCircle, Users } from "lucide-react";
 import { MarketplaceRouteLayout } from "@/components/MarketplaceRouteLayout";
+import { GoogleLandMap } from "@/components/GoogleLandMap";
 import { Modal } from "@/components/Modal";
+import { buildGoogleMapsPlaceUrl } from "@/lib/google-maps";
 import {
   formatMoney,
   isActiveListing,
@@ -32,6 +34,7 @@ export default function PropertyRoute() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [property, setProperty] = useState<Property | undefined>(undefined);
+  const [loaded, setLoaded] = useState(false);
   const [session, setSession] = useState<DemoUser | null>(null);
   const [saved, setSaved] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
@@ -55,9 +58,24 @@ export default function PropertyRoute() {
       setProperty(found);
       setSession(currentSession);
       setSaved(found ? readSaved().includes(found.id) : false);
+      setLoaded(true);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [params.id, router]);
+
+  if (!loaded) {
+    return (
+      <MarketplaceRouteLayout session={session} pageTitle="Property details">
+        <div className="workspace">
+          <div className="container">
+            <div className="empty-state">
+              <span className="spinner" aria-label="Loading property" />
+            </div>
+          </div>
+        </div>
+      </MarketplaceRouteLayout>
+    );
+  }
 
   if (!property) {
     return (
@@ -152,18 +170,38 @@ export default function PropertyRoute() {
                 }}
               />
               <div className="map-reference">
-                <div className="eyebrow">Location reference</div>
+                <div className="eyebrow">Live Lot Location</div>
                 <strong>
                   {property.barangay}, {property.city}
                 </strong>
                 <p>
-                  Coordinates: {property.latitude.toFixed(4)},{" "}
-                  {property.longitude.toFixed(4)}
+                  <Compass size={13} style={{ verticalAlign: "-2px", marginRight: 5 }} />
+                  {property.latitude.toFixed(4)}° N, {property.longitude.toFixed(4)}° E
                 </p>
+                <div className="detail-gmap-wrap">
+                  <GoogleLandMap
+                    listings={[property]}
+                    selectedProperty={property}
+                    mode="detail"
+                    height={240}
+                  />
+                </div>
                 <small>
-                  Coordinates and boundaries are approximate and do not replace
-                  an official survey.
+                  Approximate pin only. Always confirm with an official land survey.
                 </small>
+                <div className="map-reference-actions">
+                  <Link className="map-reference-link" href={`/marketplace/map?property=${property.id}`}>
+                    View on full map <ArrowRight size={13} />
+                  </Link>
+                  <a
+                    className="map-reference-link"
+                    href={buildGoogleMapsPlaceUrl(property.latitude, property.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open in Google Maps <ExternalLink size={13} />
+                  </a>
+                </div>
               </div>
             </div>
             <div className="detail-copy">
@@ -171,9 +209,8 @@ export default function PropertyRoute() {
                 <Check size={12} /> YuTara verified
               </span>
               <p className="muted" style={{ fontSize: ".76rem", margin: "8px 0 0" }}>
-                Verified means the listing information and submitted documents
-                were reviewed for this MVP. It does not replace an official
-                survey, title search, or independent legal due diligence.
+                Reviewed for this marketplace. Always complete an official title
+                check and land survey before buying.
               </p>
               <h1 className="display">{property.title}</h1>
               <div className="property-location">
@@ -227,7 +264,7 @@ export default function PropertyRoute() {
                   )
                 )}
                 <button className="button button-ghost" onClick={toggleSave}>
-                  <Heart size={16} fill={saved ? "#d79c43" : "none"} />{" "}
+                  <Heart size={16} fill={saved ? "#bc7046" : "none"} />{" "}
                   {saved ? "Saved" : "Save"}
                 </button>
               </div>
@@ -242,30 +279,32 @@ export default function PropertyRoute() {
                 </p>
               )}
               <div className="verification-box">
+                <div className="doc-sheet-eyebrow">
+                  <FileText size={13} /> Safe Transfer Guide
+                </div>
                 <h3>
                   <Users size={18} style={{ verticalAlign: "-4px", marginRight: 6 }} />
-                  Agency-managed transaction
+                  How transfer works
                 </h3>
                 <ul>
                   <li>
-                    <Check size={14} /> Buyer requests through the agency
+                    <Check size={14} /> Reserve through our partner agency
                   </li>
                   <li>
-                    <Check size={14} /> Agency holds payment in escrow
+                    <Check size={14} /> Payment stays safe in escrow
                   </li>
                   <li>
-                    <Check size={14} /> Agency prepares transfer documents
+                    <Check size={14} /> Agency prepares transfer papers
                   </li>
                   <li>
-                    <Check size={14} /> Both parties sign through the agency
+                    <Check size={14} /> Buyer and seller sign together
                   </li>
                   <li>
-                    <Check size={14} /> Agency releases funds and records transfer
+                    <Check size={14} /> Funds release and title transfers
                   </li>
                 </ul>
                 <p style={{ fontSize: ".74rem", marginBottom: 0 }}>
-                  Buyers should conduct appropriate legal and government due
-                  diligence before completing a purchase.
+                  Always complete official legal checks before buying.
                 </p>
               </div>
             </div>

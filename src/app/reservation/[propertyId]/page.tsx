@@ -116,7 +116,7 @@ export default function ReservationPage() {
             this property.
           </p>
           <p className="muted" style={{ fontSize: ".72rem", color: "#666", marginTop: 8 }}>
-            <span style={{ color: "#d79c43", fontWeight: 700 }}>&gt;</span> MVP
+            <span style={{ color: "#bc7046", fontWeight: 700 }}>&gt;</span> MVP
             demo: no real payment is processed. The ₱25,000 reservation fee
             and 48-hour hold are simulated.
           </p>
@@ -175,7 +175,6 @@ export default function ReservationPage() {
             <button
               className="button button-primary"
               onClick={startReservation}
-              disabled={!session}
             >
               {session ? "Reserve this property" : "Sign in to reserve"}
             </button>

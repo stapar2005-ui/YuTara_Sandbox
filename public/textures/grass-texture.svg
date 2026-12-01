@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none">
+  <!-- Subtle Architectural Botanical Grass-Fiber Texture (YuTara Olive #718215 & Earth #704126) -->
+  <g stroke="#718215" stroke-linecap="round" stroke-width="0.95" opacity="0.45">
+    <path d="M18 38 Q 20 26, 25 18"/>
+    <path d="M23 40 Q 22 30, 19 22"/>
+    <path d="M27 39 Q 31 30, 35 25"/>
+
+    <path d="M84 62 Q 86 50, 91 42"/>
+    <path d="M89 64 Q 87 54, 83 46"/>
+    <path d="M93 63 Q 98 55, 101 50"/>
+
+    <path d="M162 34 Q 165 22, 170 15"/>
+    <path d="M168 35 Q 166 25, 162 18"/>
+
+    <path d="M208 86 Q 211 75, 216 68"/>
+    <path d="M214 88 Q 212 78, 208 72"/>
+    <path d="M218 87 Q 222 80, 226 76"/>
+
+    <path d="M44 128 Q 46 116, 52 108"/>
+    <path d="M50 130 Q 48 120, 44 112"/>
+    <path d="M54 129 Q 59 121, 63 116"/>
+
+    <path d="M126 112 Q 129 100, 134 92"/>
+    <path d="M132 114 Q 130 104, 126 97"/>
+
+    <path d="M186 154 Q 189 143, 195 135"/>
+    <path d="M192 156 Q 190 146, 186 139"/>
+    <path d="M196 155 Q 201 148, 205 144"/>
+
+    <path d="M28 206 Q 31 194, 36 186"/>
+    <path d="M34 208 Q 32 198, 28 190"/>
+
+    <path d="M104 196 Q 107 185, 113 177"/>
+    <path d="M110 198 Q 108 188, 104 181"/>
+    <path d="M114 197 Q 119 190, 123 185"/>
+
+    <path d="M174 222 Q 177 210, 182 202"/>
+    <path d="M180 223 Q 178 214, 174 207"/>
+  </g>
+  <!-- Earth-Soil Stipple Dots (#704126 & #bc7046) -->
+  <g fill="#704126" opacity="0.28">
+    <circle cx="62" cy="24" r="1"/>
+    <circle cx="138" cy="48" r="0.9"/>
+    <circle cx="222" cy="30" r="1"/>
+    <circle cx="18" cy="96" r="0.9"/>
+  </g>
+  <g fill="#bc7046" opacity="0.28">
+    <circle cx="96" cy="144" r="1"/>
+    <circle cx="152" cy="176" r="0.9"/>
+    <circle cx="224" cy="196" r="1"/>
+    <circle cx="68" cy="224" r="0.9"/>
+  </g>
+</svg>

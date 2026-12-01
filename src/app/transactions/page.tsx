@@ -167,6 +167,9 @@ export default function TransactionsPage() {
 
                 return (
                   <div key={tx.id} className="tx-card fade-up">
+                    <div className="doc-sheet-eyebrow">
+                      <FileText size={12} /> Land Transfer Dossier
+                    </div>
                     <div className="tx-card-head">
                       <div className="tx-card-image" style={{
                         backgroundImage: `url(${property?.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80"})`,

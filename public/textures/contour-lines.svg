@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none">
+  <!-- Seamless Organic Topographic Contour Lines (YuTara Olive #718215 & Earth #704126 for Light Surfaces) -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Primary Ridge Elevation Bands (Index Contours in Earth Umber) -->
+    <path d="M-40 160 C 90 120, 175 45, 310 70 C 445 95, 515 215, 650 190 C 730 175, 775 168, 840 160" stroke="#704126" stroke-width="1.2" opacity="0.5"/>
+    <path d="M-40 430 C 80 390, 165 465, 295 440 C 425 415, 505 320, 645 360 C 730 385, 780 445, 840 430" stroke="#704126" stroke-width="1.2" opacity="0.46"/>
+    <path d="M-40 690 C 110 640, 215 735, 355 705 C 495 675, 580 580, 710 635 C 765 658, 805 695, 840 690" stroke="#704126" stroke-width="1.15" opacity="0.46"/>
+
+    <!-- Intermediate Elevation Isolines (YuTara Olive) -->
+    <g stroke="#718215">
+      <path d="M-40 115 C 95 75, 190 5, 325 32 C 460 60, 535 165, 665 142 C 740 128, 785 124, 840 115" stroke-width="0.85" opacity="0.44"/>
+      <path d="M-40 205 C 85 168, 168 95, 298 118 C 428 142, 502 260, 638 236 C 722 222, 770 214, 840 205" stroke-width="0.85" opacity="0.42"/>
+      <path d="M-40 255 C 78 220, 162 155, 290 176 C 415 196, 488 302, 628 280 C 718 266, 768 262, 840 255" stroke-width="0.75" opacity="0.36"/>
+
+      <path d="M-40 375 C 88 340, 180 405, 308 384 C 436 362, 520 272, 656 312 C 736 336, 782 390, 840 375" stroke-width="0.85" opacity="0.4"/>
+      <path d="M-40 485 C 76 446, 162 522, 292 496 C 422 470, 502 375, 642 414 C 728 438, 778 498, 840 485" stroke-width="0.85" opacity="0.42"/>
+      <path d="M-40 545 C 84 508, 174 584, 304 558 C 434 532, 514 438, 650 476 C 732 498, 782 558, 840 545" stroke-width="0.75" opacity="0.34"/>
+
+      <path d="M-40 632 C 115 585, 224 676, 362 648 C 500 620, 588 525, 716 580 C 770 604, 808 638, 840 632" stroke-width="0.85" opacity="0.38"/>
+      <path d="M-40 746 C 106 700, 212 790, 352 760 C 492 730, 578 636, 708 690 C 764 714, 802 752, 840 746" stroke-width="0.75" opacity="0.38"/>
+
+      <!-- Closed Hilltop Loops -->
+      <path d="M180 265 C 228 238, 306 248, 332 288 C 356 324, 316 362, 256 360 C 194 358, 134 292, 180 265 Z" stroke-width="0.95" opacity="0.48"/>
+      <path d="M210 282 C 242 264, 290 272, 305 296 C 318 318, 292 338, 256 336 C 218 334, 180 298, 210 282 Z" stroke-width="0.75" opacity="0.36"/>
+
+      <path d="M555 510 C 605 480, 682 492, 706 530 C 728 566, 686 602, 628 598 C 566 594, 508 538, 555 510 Z" stroke-width="0.95" opacity="0.46"/>
+      <path d="M585 528 C 618 510, 666 518, 678 540 C 690 562, 664 580, 628 576 C 590 572, 556 544, 585 528 Z" stroke-width="0.75" opacity="0.34"/>
+    </g>
+
+    <!-- Subtle Elevation Reference Tick Marks in Terracotta -->
+    <g stroke="#bc7046" stroke-width="1" opacity="0.55">
+      <path d="M254 304 L254 310 M251 307 L257 307"/>
+      <path d="M626 548 L626 554 M623 551 L629 551"/>
+    </g>
+  </g>
+</svg>

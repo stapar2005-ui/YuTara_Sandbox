@@ -35,12 +35,19 @@ export function AgencyLayout({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [section, setSection] = useState(activeSection || "overview");
   const headerHidden = useAutoHideHeader();
+  const currentSection = activeSection ?? section;
 
   const isAgency = session && isAgencyRole(session.role);
 
   if (!isAgency) {
     return null;
   }
+
+  const handleSelectSection = (key: string) => {
+    setSection(key);
+    if (setActiveSection) setActiveSection(key);
+    setMobileNavOpen(false);
+  };
 
   return (
     <div className="agency-shell">
@@ -58,15 +65,67 @@ export function AgencyLayout({
               </button>
             </span>
             <button
+              type="button"
               className="icon-button nav-toggle"
-              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-label="Open menu"
+              aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((open) => !open)}
             >
-              {mobileNavOpen ? <X /> : <Menu />}
+              <Menu />
             </button>
           </div>
         </div>
       </header>
+
+      {mobileNavOpen && (
+        <div
+          className="header-mobile-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+      {mobileNavOpen && (
+        <div className="header-mobile-drawer" role="dialog" aria-label="Agency navigation">
+          <div className="header-mobile-drawer-header">
+            <div className="header-mobile-brand-group">
+              <div className="header-mobile-brand">Agency Portal</div>
+              <div className="header-mobile-user">{session.name}</div>
+            </div>
+            <button
+              type="button"
+              className="header-mobile-drawer-close"
+              aria-label="Close menu"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <X />
+            </button>
+          </div>
+          <nav className="header-mobile-drawer-nav">
+            {AGENCY_SECTIONS.map((item) => {
+              const isActive = currentSection === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={isActive ? "drawer-nav-active" : undefined}
+                  onClick={() => handleSelectSection(item.key)}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+          <div className="header-mobile-drawer-footer">
+            <button
+              type="button"
+              className="header-mobile-drawer-logout"
+              onClick={logout}
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="agency-body">
         <aside className="agency-sidebar">
@@ -74,15 +133,12 @@ export function AgencyLayout({
             <h3>Agency Workspace</h3>
             <nav>
               {AGENCY_SECTIONS.map((item) => {
-                const isActive = section === item.key;
+                const isActive = currentSection === item.key;
                 return (
                   <button
                     key={item.key}
                     className={isActive ? "active" : ""}
-                    onClick={() => {
-                      setSection(item.key);
-                      if (setActiveSection) setActiveSection(item.key);
-                    }}
+                    onClick={() => handleSelectSection(item.key)}
                   >
                     {item.label}
                   </button>

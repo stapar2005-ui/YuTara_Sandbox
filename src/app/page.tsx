@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Bell,
   CircleUserRound,
+  Compass,
   FileCheck2,
   Heart,
   Leaf,
@@ -34,6 +35,7 @@ import {
   Theme,
 } from "@/lib/theme";
 import { YuTaraLogo } from "@/components/YuTaraLogo";
+import { Reveal } from "@/components/Reveal";
 import { AppLayout } from "@/components/AppLayout";
 import { Modal } from "@/components/Modal";
 import { MarketplaceView } from "@/components/MarketplaceView";
@@ -47,6 +49,15 @@ import {
 } from "@/lib/marketplace";
 
 type View = "home" | "marketplace" | "property" | "seller" | "admin";
+
+function ViewParamWatcher({ onViewParam }: { onViewParam: (param: string | null) => void }) {
+  const searchParams = useSearchParams();
+  const viewParam = searchParams.get("view");
+  useEffect(() => {
+    onViewParam(viewParam);
+  }, [viewParam, onViewParam]);
+  return null;
+}
 
 export default function Home() {
   const router = useRouter();
@@ -94,7 +105,8 @@ export default function Home() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -119,6 +131,10 @@ export default function Home() {
       if (requested === "marketplace" && next?.role === "ADMIN") {
         window.setTimeout(() => setView("admin"), 0);
         router.replace("/?view=admin#land-listings");
+        return;
+      }
+      if (requested === "marketplace") {
+        window.setTimeout(() => setView("marketplace"), 0);
         return;
       }
       if (requested === "seller" && !next) return;
@@ -302,6 +318,41 @@ export default function Home() {
     );
   }, [query, type, barangay, minPrice, maxPrice, sort, publicProperties]);
 
+  const applyViewParam = useCallback(
+    (requested: string | null) => {
+      const next = getStoredSession();
+      if (!requested || requested === "home") {
+        setView("home");
+        return;
+      }
+      if (requested === "admin") {
+        if (next?.role === "ADMIN") setView("admin");
+        return;
+      }
+      if (requested === "marketplace") {
+        if (next?.role === "ADMIN") {
+          setView("admin");
+          router.replace("/?view=admin#land-listings");
+          return;
+        }
+        setView("marketplace");
+        return;
+      }
+      if (requested === "seller") {
+        if (!next) {
+          router.push("/login?next=/?view=seller");
+          return;
+        }
+        setView("seller");
+        return;
+      }
+      if (requested === "property" && next) {
+        setView("property");
+      }
+    },
+    [router],
+  );
+
   const go = (next: View) => {
     if (next === "admin" && session?.role !== "ADMIN") return router.push("/login");
     if (next === "marketplace" && session?.role === "ADMIN") {
@@ -313,6 +364,10 @@ export default function Home() {
     setView(next);
     setSelected(null);
     setAccountMenuOpen(false);
+    if (typeof window !== "undefined") {
+      const targetUrl = next === "home" ? "/" : `/?view=${next}`;
+      window.history.replaceState(null, "", targetUrl);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -350,8 +405,11 @@ export default function Home() {
 
   return (
     <div className="app-shell">
+      <Suspense fallback={null}>
+        <ViewParamWatcher onViewParam={applyViewParam} />
+      </Suspense>
       {(view === "home" || !session) && view !== "admin" && (
-        <nav className={`public-nav public-nav-transparent ${scrolled ? "scrolled" : ""}`}>
+        <nav className={`public-nav ${view === "home" ? "public-nav-transparent" : ""} ${scrolled ? "scrolled" : ""} ${mobileNavOpen ? "mobile-nav-open" : ""}`}>
         <div className="public-nav-inner">
           <div className="public-nav-left">
             <button
@@ -365,37 +423,42 @@ export default function Home() {
             <Link
               href="/"
               className={`public-nav-link ${view === "home" ? "active" : ""}`}
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onClick={(event) => { event.preventDefault(); setView("home"); router.replace("/"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             >
               Home
             </Link>
             {session?.role !== "ADMIN" && (
-              <Link
-                href="/marketplace"
-                className="public-nav-link"
-                onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              >
-                Marketplace
-              </Link>
+              <>
+                <Link
+                  href="/marketplace"
+                  className={`public-nav-link ${view === "marketplace" ? "active" : ""}`}
+                  onClick={(event) => { event.preventDefault(); go("marketplace"); }}
+                >
+                  Marketplace
+                </Link>
+                <Link
+                  href="/marketplace/map"
+                  className="public-nav-link"
+                >
+                  Map View
+                </Link>
+              </>
             )}
             <Link
               href="/about"
               className="public-nav-link"
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             >
               About Us
             </Link>
             <Link
               href="/services"
               className="public-nav-link"
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             >
               Services Offered
             </Link>
             <Link
               href="/contact"
               className="public-nav-link"
-              onClick={() => { setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             >
               Contact Us
             </Link>
@@ -456,7 +519,12 @@ export default function Home() {
                 )}
               </>
             )}
-            <button className="icon-button nav-toggle" onClick={() => setMobileNavOpen((o) => !o)}>
+            <button
+              className="icon-button nav-toggle"
+              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((o) => !o)}
+            >
               {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -465,23 +533,61 @@ export default function Home() {
       )}
 
       {mobileNavOpen && (view === "home" || !session) && (
-        <div className="mobile-nav" role="menu">
-          <button onClick={() => { setMobileNavOpen(false); setView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Home</button>
-          {session?.role !== "ADMIN" && <button onClick={() => { setMobileNavOpen(false); go("marketplace"); }}>Marketplace</button>}
-          {session?.role === "USER" && <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>My Properties</Link>}
-          {session?.role === "ADMIN" && <Link href="/?view=admin#land-listings" onClick={() => setMobileNavOpen(false)}>Land Listings</Link>}
-          {session?.role === "ADMIN" && <Link href="/?view=admin#user-registrations" onClick={() => setMobileNavOpen(false)}>User Registrations</Link>}
-          <Link href="/about" onClick={() => setMobileNavOpen(false)}>About Us</Link>
-          <Link href="/services" onClick={() => setMobileNavOpen(false)}>Services Offered</Link>
-          <Link href="/contact" onClick={() => setMobileNavOpen(false)}>Contact Us</Link>
-          {!session && (
-            <>
-              <Link href="/login" onClick={() => setMobileNavOpen(false)}>Log in</Link>
-              <Link href="/register" onClick={() => setMobileNavOpen(false)}>Get started</Link>
-            </>
-          )}
-          {session && <button onClick={() => { setMobileNavOpen(false); clearStoredSession(); setStoredTheme("light"); setTheme("light"); setSession(null); setView("home"); router.replace("/"); }}>Log out</button>}
-        </div>
+        <>
+          <div
+            className="mobile-nav-backdrop"
+            aria-hidden="true"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="mobile-nav" role="menu">
+            <button
+              className={view === "home" ? "mobile-nav-active" : undefined}
+              onClick={() => { setMobileNavOpen(false); setView("home"); router.replace("/"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            >
+              Home
+            </button>
+            {session?.role !== "ADMIN" && (
+              <button
+                className={view === "marketplace" ? "mobile-nav-active" : undefined}
+                onClick={() => { setMobileNavOpen(false); go("marketplace"); }}
+              >
+                Marketplace
+              </button>
+            )}
+            {session?.role !== "ADMIN" && <Link href="/marketplace/map" onClick={() => setMobileNavOpen(false)}>Map View</Link>}
+            {session?.role === "USER" && <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>My Properties</Link>}
+            {session?.role === "ADMIN" && <Link href="/?view=admin#land-listings" onClick={() => setMobileNavOpen(false)}>Land Listings</Link>}
+            {session?.role === "ADMIN" && <Link href="/?view=admin#user-registrations" onClick={() => setMobileNavOpen(false)}>User Registrations</Link>}
+            <Link href="/about" onClick={() => setMobileNavOpen(false)}>About Us</Link>
+            <Link href="/services" onClick={() => setMobileNavOpen(false)}>Services Offered</Link>
+            <Link href="/contact" onClick={() => setMobileNavOpen(false)}>Contact Us</Link>
+            {!session && (
+              <div className="mobile-nav-actions">
+                <Link className="mobile-nav-login" href="/login" onClick={() => setMobileNavOpen(false)}>Log in</Link>
+                <Link className="mobile-nav-register" href="/register" onClick={() => setMobileNavOpen(false)}>Register</Link>
+              </div>
+            )}
+            {session && (
+              <div className="mobile-nav-footer">
+                <div className="mobile-nav-user">Signed in as {session.name}</div>
+                <button
+                  className="mobile-nav-logout"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    clearStoredSession();
+                    setStoredTheme("light");
+                    setTheme("light");
+                    setSession(null);
+                    setView("home");
+                    router.replace("/");
+                  }}
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       {view === "home" && (
@@ -491,185 +597,244 @@ export default function Home() {
               backgroundImage: `url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=85")`
             }} />
             <div className="hero-overlay" />
+            <div className="hero-contour-layer" aria-hidden="true" />
+            <div className="hero-grain-layer" aria-hidden="true" />
             <div className="hero-content hero-content-left">
-              <div className="hero-eyebrow">Your Digital Land Marketplace</div>
+              <div className="hero-eyebrow">Panabo City · Digital Land Marketplace</div>
               <h1 className="hero-heading">
-                Your Land. Your Opportunity. Your <em>YuTara.</em>
+                Your Next Land Opportunity Starts Here.
+                <br />
+                <em>Discover it with YuTara.</em>
               </h1>
               <p className="hero-subhead">
-                Discover land opportunities, connect with property owners, and
-                take the next step toward a more convenient land transaction
-                experience.
+                Explore land listings in Panabo City, compare property details, and
+                discover opportunities—all in one convenient marketplace.
               </p>
               <div className="hero-actions">
                 <button className="btn btn-primary" onClick={() => go("marketplace")}>
-                  Explore Marketplace <ArrowRight size={16} />
+                  Explore Properties <ArrowRight size={16} />
                 </button>
+                <Link className="btn btn-outline" href="/marketplace/map">
+                  <Compass size={16} /> Explore Map
+                </Link>
                 <button className="btn btn-outline" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>
-                  Learn More
+                  How It Works
                 </button>
               </div>
               <div className="hero-trust">
-                Agency-assisted land transfer processing • Secure transactions
+                Direct owner chat • Guided title transfer
               </div>
+              <div className="hero-stats-row">
+                <div className="hero-stat-item">
+                  <strong>{publicProperties.length}+</strong>
+                  <span>Lots for sale</span>
+                </div>
+                <div className="hero-stat-item">
+                  <strong>₱0</strong>
+                  <span>Free to list</span>
+                </div>
+                <div className="hero-stat-item">
+                  <strong>4 Steps</strong>
+                  <span>Easy transfer</span>
+                </div>
+              </div>
+            </div>
+            <div className="hero-coord-strip" aria-hidden="true">
+              <span>PANABO CITY · DAVAO DEL NORTE</span>
+              <span>7.3080° N · 125.6840° E</span>
             </div>
           </section>
 
           <section className="search-preview-section fade-up">
-            <div className="search-preview-container">
+            <Reveal className="search-preview-container">
               <div className="search-preview-card">
-                <div className="search-preview-form">
-                  <input
-                    className="search-preview-input"
-                    placeholder="Location or barangay"
-                    aria-label="Location or barangay"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                  <select className="search-preview-select" aria-label="Property type" value={type} onChange={(e) => setType(e.target.value)}>
-                    <option value="All types">Any property type</option>
-                    <option value="Residential">Residential</option>
-                    <option value="Agricultural">Agricultural</option>
-                    <option value="Commercial">Commercial</option>
-                    <option value="Industrial">Industrial</option>
-                  </select>
-                  <input className="search-preview-input" placeholder="Min budget (₱)" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} inputMode="numeric" />
-                  <input className="search-preview-input" placeholder="Max budget (₱)" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} inputMode="numeric" />
-                  <button className="search-preview-btn" onClick={() => go("marketplace")}>
-                    Search Properties
-                  </button>
+                <div>
+                  <div className="search-preview-header">
+                    <div className="quick-pills-row" style={{ marginBottom: 0 }}>
+                      {["All types", "Residential", "Agricultural", "Commercial", "Industrial"].map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          className={`quick-pill ${type === option ? "active" : ""}`}
+                          onClick={() => setType(option)}
+                        >
+                          {option === "All types" ? "All Lots" : option}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="search-preview-count">
+                      {filtered.length} {filtered.length === 1 ? "lot" : "lots"} ready
+                    </span>
+                  </div>
+                  <div className="search-preview-form">
+                    <input
+                      className="search-preview-input"
+                      placeholder="Location or barangay"
+                      aria-label="Location or barangay"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                    <select className="search-preview-select" aria-label="Property type" value={type} onChange={(e) => setType(e.target.value)}>
+                      <option value="All types">Any property type</option>
+                      <option value="Residential">Residential</option>
+                      <option value="Agricultural">Agricultural</option>
+                      <option value="Commercial">Commercial</option>
+                      <option value="Industrial">Industrial</option>
+                    </select>
+                    <input className="search-preview-input" placeholder="Min budget (₱)" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} inputMode="numeric" />
+                    <input className="search-preview-input" placeholder="Max budget (₱)" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} inputMode="numeric" />
+                    <button className="search-preview-btn" onClick={() => go("marketplace")}>
+                      Search Properties
+                    </button>
+                  </div>
                 </div>
                 <div className="search-preview-image" style={{
                   backgroundImage: `url("https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=80")`
-                }} />
+                }}>
+                  <div className="search-preview-coord">Panabo City · Land Lots</div>
+                </div>
               </div>
-            </div>
+            </Reveal>
           </section>
 
           <section className="features-section fade-up" id="features">
             <div className="container">
-              <div className="section-heading">
+              <Reveal className="section-heading">
                 <div>
                   <div className="eyebrow">Why YuTara</div>
-                  <h2>Built for trust, transparency, and convenience.</h2>
+                  <h2>Land buying made simple.</h2>
                   <p>
-                    A modern property technology platform designed to make land
-                    discovery and transactions simple and secure.
+                    Clear prices, direct owner chat, and guided title transfer.
                   </p>
                 </div>
-              </div>
+              </Reveal>
               <div className="features-grid">
-                <div className="feature-card">
-                  <div className="feature-icon"><MapPin size={20} /></div>
-                  <h3 className="feature-heading">Convenient Property Discovery</h3>
-                  <p className="feature-text">Browse verified land listings across Panabo City with detailed property information.</p>
-                </div>
-                <div className="feature-card">
-                  <div className="feature-icon"><Users size={20} /></div>
-                  <h3 className="feature-heading">Transparent Buyer-Seller Communication</h3>
-                  <p className="feature-text">Connect directly with property owners through secure inquiries and booking requests.</p>
-                </div>
-                <div className="feature-card">
-                  <div className="feature-icon"><FileCheck2 size={20} /></div>
-                  <h3 className="feature-heading">Organized Transaction Process</h3>
-                  <p className="feature-text">Track your transaction progress from agreement to transfer completion.</p>
-                </div>
-                <div className="feature-card">
-                  <div className="feature-icon"><Leaf size={20} /></div>
-                  <h3 className="feature-heading">Agency-Assisted Transfer Processing</h3>
-                  <p className="feature-text">The affiliated agency coordinates document collection and land transfer.</p>
-                </div>
+                <Reveal delay={40}>
+                  <div className="feature-card">
+                    <span className="feature-index" aria-hidden="true">01</span>
+                    <div className="feature-icon"><MapPin size={20} /></div>
+                    <h3 className="feature-heading">Real Lots</h3>
+                    <p className="feature-text">Verified Panabo listings with clear size and price.</p>
+                  </div>
+                </Reveal>
+                <Reveal delay={100}>
+                  <div className="feature-card">
+                    <span className="feature-index" aria-hidden="true">02</span>
+                    <div className="feature-icon"><Users size={20} /></div>
+                    <h3 className="feature-heading">Direct Chat</h3>
+                    <p className="feature-text">Message owners and book site visits fast.</p>
+                  </div>
+                </Reveal>
+                <Reveal delay={160}>
+                  <div className="feature-card">
+                    <span className="feature-index" aria-hidden="true">03</span>
+                    <div className="feature-icon"><FileCheck2 size={20} /></div>
+                    <h3 className="feature-heading">Live Tracker</h3>
+                    <p className="feature-text">See bookings, payments, and signing in one view.</p>
+                  </div>
+                </Reveal>
+                <Reveal delay={220}>
+                  <div className="feature-card">
+                    <span className="feature-index" aria-hidden="true">04</span>
+                    <div className="feature-icon"><Leaf size={20} /></div>
+                    <h3 className="feature-heading">Title Help</h3>
+                    <p className="feature-text">Our partner agency handles transfer paperwork.</p>
+                  </div>
+                </Reveal>
               </div>
             </div>
           </section>
 
           <section className="process-section fade-up">
             <div className="container">
-              <div className="section-heading">
+              <Reveal className="section-heading">
                 <div>
                   <div className="eyebrow">How It Works</div>
-                  <h2>From discovery to transfer in four steps.</h2>
+                  <h2>4 simple steps.</h2>
                   <p>
-                    A simple, guided process that takes you from browsing to
-                    land ownership with confidence.
+                    From finding a lot to owning your title.
                   </p>
                 </div>
-              </div>
+              </Reveal>
               <div className="process-steps">
-                <div className="process-step">
+                <Reveal delay={40} className="process-step">
                   <div className="process-step-number">1</div>
-                  <h3 className="process-step-title">Discover</h3>
-                  <p className="process-step-text">Browse land listings and explore property details.</p>
-                </div>
-                <div className="process-step">
+                  <h3 className="process-step-title">Browse</h3>
+                  <p className="process-step-text">Filter by area, lot type, or budget.</p>
+                </Reveal>
+                <Reveal delay={110} className="process-step">
                   <div className="process-connector" />
                   <div className="process-step-number">2</div>
-                  <h3 className="process-step-title">Connect</h3>
-                  <p className="process-step-text">Contact the seller and discuss the property.</p>
-                </div>
-                <div className="process-step">
+                  <h3 className="process-step-title">Visit</h3>
+                  <p className="process-step-text">Chat with the owner and view the lot.</p>
+                </Reveal>
+                <Reveal delay={180} className="process-step">
                   <div className="process-connector" />
                   <div className="process-step-number">3</div>
-                  <h3 className="process-step-title">Agree</h3>
-                  <p className="process-step-text">When buyer and seller reach an agreement, initiate the transaction.</p>
-                </div>
-                <div className="process-step">
+                  <h3 className="process-step-title">Reserve</h3>
+                  <p className="process-step-text">Lock in the lot online.</p>
+                </Reveal>
+                <Reveal delay={250} className="process-step">
                   <div className="process-connector" />
                   <div className="process-step-number">4</div>
-                  <h3 className="process-step-title">Transfer</h3>
-                  <p className="process-step-text">Submit documents for the affiliated agency to process the land transfer.</p>
-                </div>
+                  <h3 className="process-step-title">Own</h3>
+                  <p className="process-step-text">Finish paperwork with our partner agency.</p>
+                </Reveal>
               </div>
             </div>
           </section>
 
           <section className="featured-lands-section home-featured-lands fade-up" id="featured-lands">
             <div className="container">
-              <div className="section-heading">
+              <Reveal className="section-heading">
                 <div>
-                  <div className="eyebrow">Featured Lands</div>
-                  <h2>Discover Opportunities on the Land.</h2>
+                  <div className="eyebrow">Featured Lots</div>
+                  <h2>Land for sale in Panabo.</h2>
                   <p>
-                    Explore available properties and find the right opportunity
-                    for your next investment.
+                    Tap a lot to view location, road access, and price.
                   </p>
                 </div>
-              </div>
+                <Link href="/marketplace/map" className="btn btn-ghost btn-sm">
+                  <Compass size={15} /> Open Map
+                </Link>
+              </Reveal>
               <div className="featured-grid">
-                {publicProperties.slice(0, 6).map((property) => (
-                  <div key={property.id} className="featured-land-card fade-up">
-                    <div className="featured-image" style={{
-                      backgroundImage: `url(${property.image})`
-                    }}>
-                      {property.promoted && (
-                        <span className="featured-badge">Promoted</span>
-                      )}
-                      <button
-                        className="featured-save"
-                        aria-label={saved.includes(property.id) ? "Remove saved property" : "Save property"}
-                        onClick={() => toggleSave(property.id)}
-                      >
-                        <Heart size={16} fill={saved.includes(property.id) ? "#d79c43" : "none"} />
-                      </button>
-                    </div>
-                    <div className="featured-body">
-                      <span className="featured-type">{property.type || property.propertyType} lot</span>
-                      <h3 className="featured-title">{property.title}</h3>
-                      <p className="featured-location">
-                        <MapPin size={14} /> {property.barangay}, {property.city}
-                      </p>
-                      <div className="featured-meta">
-                        <span className="featured-price">₱{property.price.toLocaleString()}</span>
-                        <span className="featured-area">{property.area.toLocaleString()} sqm</span>
+                {publicProperties.slice(0, 6).map((property, index) => (
+                  <Reveal key={property.id} delay={(index % 3) * 70}>
+                    <div className="featured-land-card fade-up">
+                      <div className="featured-image" style={{
+                        backgroundImage: `url(${property.image})`
+                      }}>
+                        {property.promoted && (
+                          <span className="featured-badge">Promoted</span>
+                        )}
+                        <button
+                          className="featured-save"
+                          aria-label={saved.includes(property.id) ? "Remove saved property" : "Save property"}
+                          onClick={() => toggleSave(property.id)}
+                        >
+                          <Heart size={16} fill={saved.includes(property.id) ? "#bc7046" : "none"} />
+                        </button>
                       </div>
-                      <button className="featured-btn" onClick={() => router.push(`/marketplace/${property.id}`)}>
-                        View Details <ArrowRight size={14} />
-                      </button>
+                      <div className="featured-body">
+                        <span className="featured-type">{property.type || property.propertyType} lot</span>
+                        <h3 className="featured-title">{property.title}</h3>
+                        <p className="featured-location">
+                          <MapPin size={14} /> {property.barangay}, {property.city}
+                        </p>
+                        <div className="featured-meta">
+                          <span className="featured-price">₱{property.price.toLocaleString()}</span>
+                          <span className="featured-area">{property.area.toLocaleString()} sqm</span>
+                        </div>
+                        <button className="featured-btn" onClick={() => router.push(`/marketplace/${property.id}`)}>
+                          View Details <ArrowRight size={14} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
-              <div style={{ textAlign: "center", marginTop: "2rem" }}>
+              <div style={{ textAlign: "center", marginTop: "2.25rem" }}>
                 <button className="btn btn-primary" onClick={() => go("marketplace")}>
                   Browse All Properties <ArrowRight size={16} />
                 </button>
@@ -679,16 +844,15 @@ export default function Home() {
 
           <section className="cta-section fade-up">
             <div className="cta-decoration" />
-            <div className="cta-content">
-              <h2 className="cta-heading">Your Next Land Opportunity Starts Here.</h2>
+            <Reveal className="cta-content">
+              <h2 className="cta-heading">Ready to buy or sell?</h2>
               <p className="cta-text">
-                Find land opportunities, connect with property owners, and
-                experience a more organized way to transact.
+                Browse Panabo lots or post yours free.
               </p>
               <button className="cta-btn" onClick={() => go("marketplace")}>
-                Explore YuTara
+                Browse Lots
               </button>
-            </div>
+            </Reveal>
           </section>
 
           <footer className="public-footer">
@@ -697,8 +861,7 @@ export default function Home() {
                 <div className="footer-brand-text">YuTara</div>
                 <div className="footer-slogan">Yuta ba? YuTara!</div>
                 <p className="footer-description">
-                  A trusted Philippine land marketplace helping people discover
-                  land, connect with sellers, and transact with confidence.
+                  Buy and sell land in Panabo City with clear listings and guided title transfer.
                 </p>
               </div>
               <div>
@@ -762,7 +925,7 @@ export default function Home() {
           onBack={() => { setView("marketplace"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
           onContact={() => { setInquiryOpen(true); }}
           onRequestBooking={async () => {
-            if (!session) { router.push(`/login?next=/property/${selected.id}`); return; }
+            if (!session) { router.push(`/login?next=/marketplace/${selected.id}`); return; }
             if (selected.sellerEmail === session.email) {
               setToast("You cannot request a booking on your own listing.");
               window.setTimeout(() => setToast(""), 2500);

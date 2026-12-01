@@ -52,8 +52,8 @@ export function PropertyCard({
         >
           <Heart
             size={16}
-            fill={saved ? "#d79c43" : "none"}
-            color={saved ? "#d79c43" : "currentColor"}
+            fill={saved ? "#bc7046" : "none"}
+            color={saved ? "#bc7046" : "currentColor"}
           />
         </button>
         {isBookable && onRequestBooking && (

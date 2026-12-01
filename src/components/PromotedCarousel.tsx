@@ -110,7 +110,7 @@ export function PromotedCarousel({
     >
       <Heart
         size={17}
-        fill={saved.includes(property.id) ? "#d79c43" : "none"}
+        fill={saved.includes(property.id) ? "#bc7046" : "none"}
       />
     </button>
   );
@@ -172,8 +172,8 @@ export function PromotedCarousel({
         >
           <Heart
             size={17}
-            fill={saved.includes(property.id) ? "#d79c43" : "none"}
-            color={saved.includes(property.id) ? "#d79c43" : "currentColor"}
+            fill={saved.includes(property.id) ? "#bc7046" : "none"}
+            color={saved.includes(property.id) ? "#bc7046" : "currentColor"}
           />
         </button>
         <div className="featured-content">

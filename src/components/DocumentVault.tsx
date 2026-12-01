@@ -45,6 +45,9 @@ export function DocumentVault({
       {open && (
         <Modal title="Document Vault" onClose={() => setOpen(false)}>
           <div className="verify-docs">
+            <div className="doc-sheet-eyebrow">
+              <FileCheck2 size={13} /> Archival Transfer Dossier
+            </div>
             <h4>Agency-prepared documents</h4>
             {docs.length ? (
               <ul>

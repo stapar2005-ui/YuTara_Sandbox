@@ -7,8 +7,12 @@ export default function MarketplacePage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.push("/?view=marketplace");
+    router.replace("/?view=marketplace");
   }, [router]);
 
-  return null;
+  return (
+    <div className="app-shell" style={{ minHeight: "100dvh", display: "grid", placeItems: "center" }}>
+      <span className="spinner" aria-label="Loading marketplace" />
+    </div>
+  );
 }

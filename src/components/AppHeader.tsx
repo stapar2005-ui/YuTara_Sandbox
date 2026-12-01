@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { YuTaraLogo } from "./YuTaraLogo";
 import { clearStoredSession, DemoUser } from "@/lib/demo-auth";
 import { setStoredTheme } from "@/lib/theme";
@@ -31,6 +31,7 @@ export function AppHeader({
   isAgency = false,
 }: AppHeaderProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -115,17 +116,25 @@ export function AppHeader({
           <div className="app-header-right">
             {session && (
               <>
-                <button
-                  className="header-icon-btn"
-                  aria-label="Notifications"
-                  onClick={() => setNotifOpen(!notifOpen)}
-                >
-                  <Bell size={18} />
+                <div className="header-notif-wrap">
+                  <button
+                    type="button"
+                    className="header-icon-btn"
+                    aria-label="Notifications"
+                    aria-expanded={notifOpen}
+                    onClick={() => {
+                      setNotifOpen((open) => !open);
+                      setAccountMenuOpen(false);
+                    }}
+                  >
+                    <Bell size={18} />
+                  </button>
                   {notifOpen && (
                     <div className="header-notif-popover">
                       <div className="header-notif-header">
                         <span className="header-notif-title">Notifications</span>
                         <button
+                          type="button"
                           className="header-notif-mark-all"
                           onClick={() => setNotifOpen(false)}
                         >
@@ -138,6 +147,7 @@ export function AppHeader({
                         </p>
                       </div>
                       <button
+                        type="button"
                         className="header-notif-view-all"
                         onClick={() => {
                           setNotifOpen(false);
@@ -148,7 +158,7 @@ export function AppHeader({
                       </button>
                     </div>
                   )}
-                </button>
+                </div>
                 <div className="header-account-trigger">
                   <button
                     className="header-avatar-trigger"
@@ -221,11 +231,13 @@ export function AppHeader({
               </span>
             )}
             <button
+              type="button"
               className="header-mobile-toggle"
-              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+              aria-label="Open menu"
+              aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen((o) => !o)}
             >
-              {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+              <Menu size={20} />
             </button>
           </div>
         </div>
@@ -235,51 +247,57 @@ export function AppHeader({
         <div className="header-mobile-backdrop" onClick={() => setMobileNavOpen(false)} />
       )}
       {mobileNavOpen && (
-        <div className="header-mobile-drawer">
+        <div className="header-mobile-drawer" role="dialog" aria-label="Navigation menu">
           <div className="header-mobile-drawer-header">
+            <div className="header-mobile-brand-group">
+              <div className="header-mobile-brand">
+                {isAdmin ? "Admin Workspace" : isAgency ? "Agency Portal" : session ? "My YuTara" : "YuTara"}
+              </div>
+              {session && (
+                <div className="header-mobile-user">{session.name}</div>
+              )}
+            </div>
             <button
+              type="button"
               className="header-mobile-drawer-close"
+              aria-label="Close menu"
               onClick={() => setMobileNavOpen(false)}
             >
               <X size={20} />
             </button>
-            <div className="header-mobile-brand">
-              {isAdmin ? "Admin Workspace" : isAgency ? "Agency Portal" : session ? "My YuTara" : "YuTara"}
-            </div>
           </div>
           <nav className="header-mobile-drawer-nav">
             {!session ? (
               <>
-                <Link href="/" onClick={() => setMobileNavOpen(false)}>
+                <Link href="/" className={pathname === "/" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                   Home
                 </Link>
-                <Link href="/marketplace" onClick={() => setMobileNavOpen(false)}>
+                <Link href="/marketplace" className={pathname === "/marketplace" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                   Marketplace
                 </Link>
-                <Link href="/about" onClick={() => setMobileNavOpen(false)}>
+                <Link href="/about" className={pathname === "/about" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                   About Us
                 </Link>
-                <Link href="/services" onClick={() => setMobileNavOpen(false)}>
+                <Link href="/services" className={pathname === "/services" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                   Services Offered
                 </Link>
-                <Link href="/contact" onClick={() => setMobileNavOpen(false)}>
+                <Link href="/contact" className={pathname === "/contact" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                   Contact Us
                 </Link>
-                <Link href="/login" onClick={() => setMobileNavOpen(false)}>
-                  Log in
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMobileNavOpen(false)}
-                >
-                  Get started
-                </Link>
+                <div className="mobile-nav-actions">
+                  <Link className="mobile-nav-login" href="/login" onClick={() => setMobileNavOpen(false)}>
+                    Log in
+                  </Link>
+                  <Link className="mobile-nav-register" href="/register" onClick={() => setMobileNavOpen(false)}>
+                    Register
+                  </Link>
+                </div>
               </>
             ) : (
               <>
                 {isAdmin && (
                   <>
-                    <Link href="/?view=admin#land-listings" onClick={() => setMobileNavOpen(false)}>
+                    <Link href="/?view=admin#land-listings" className={pageTitle === "Land Listings" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                       Land Listings
                     </Link>
                     <Link href="/?view=admin#user-registrations" onClick={() => setMobileNavOpen(false)}>
@@ -288,49 +306,54 @@ export function AppHeader({
                   </>
                 )}
                 {!isAdmin && (
-                  <Link href={dashboardHref} onClick={() => setMobileNavOpen(false)}>
+                  <Link href={dashboardHref} className={pathname === dashboardHref || (dashboardHref === "/marketplace" && pageTitle === "Marketplace") ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                     {dashboardLabel}
                   </Link>
                 )}
                 {session.role === "USER" && (
-                  <Link href="/dashboard" onClick={() => setMobileNavOpen(false)}>
+                  <Link href="/dashboard" className={pathname === "/dashboard" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                     My Properties
                   </Link>
                 )}
                 {session.role === "USER" && (
-                  <Link href="/marketplace/map" onClick={() => setMobileNavOpen(false)}>
+                  <Link href="/marketplace/map" className={pathname === "/marketplace/map" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                     Map View
                   </Link>
                 )}
                 {!isAdmin && !isAgency && (
                   <>
-                    <Link href="/saved-lands" onClick={() => setMobileNavOpen(false)}>
+                    <Link href="/saved-lands" className={pathname === "/saved-lands" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                       Saved Lands
                     </Link>
-                    <Link href="/inquiries" onClick={() => setMobileNavOpen(false)}>
+                    <Link href="/inquiries" className={pathname === "/inquiries" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                       Inquiries
                     </Link>
-                    <Link href="/bookings" onClick={() => setMobileNavOpen(false)}>
+                    <Link href="/bookings" className={pathname === "/bookings" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                       Bookings
                     </Link>
-                    <Link href="/transactions" onClick={() => setMobileNavOpen(false)}>
+                    <Link href="/transactions" className={pathname === "/transactions" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                       Transactions
                     </Link>
                   </>
                 )}
                 {!isAdmin && isAgency && (
-                  <Link href="/marketplace" onClick={() => setMobileNavOpen(false)}>
+                  <Link href="/marketplace" className={pathname === "/marketplace" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                     Marketplace
                   </Link>
                 )}
                 {!isAdmin && (
                   <>
-                    {!isAgency && <Link href="/?view=seller" onClick={() => setMobileNavOpen(false)}>
-                      Sell Land
-                    </Link>}
+                    {!isAgency && (
+                      <Link href="/?view=seller" className={pageTitle === "Sell Land" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
+                        Sell Land
+                      </Link>
+                    )}
                   </>
                 )}
-                <Link href="/profile" onClick={() => setMobileNavOpen(false)}>
+                <Link href="/notifications" className={pathname === "/notifications" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
+                  Notifications
+                </Link>
+                <Link href="/profile" className={pathname === "/profile" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
                   Profile & Settings
                 </Link>
               </>
@@ -339,10 +362,11 @@ export function AppHeader({
           {session && (
             <div className="header-mobile-drawer-footer">
               <button
+                type="button"
                 className="header-mobile-drawer-logout"
                 onClick={handleLogout}
               >
-                <span>Log out</span>
+                Log out
               </button>
             </div>
           )}

@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowLeft, Heart, MapPin, MessageCircle, Users } from "lucide-react";
+import { ArrowLeft, Compass, ExternalLink, FileText, Heart, MapPin, MessageCircle, Users } from "lucide-react";
+import { GoogleLandMap } from "@/components/GoogleLandMap";
+import { buildGoogleMapsPlaceUrl } from "@/lib/google-maps";
 import { getListingStatus, money, Property } from "@/lib/marketplace";
 
 const STATUS_CONFIG: Record<string, { label: string; variant: "green" | "amber" | "red" | "gray" }> = {
@@ -49,16 +51,33 @@ export function PropertyDetailView({
               }}
             />
             <div className="detail-location">
-              <div className="eyebrow">Location reference</div>
+              <div className="eyebrow">Live Lot Location</div>
               <strong>{property.barangay}, {property.city}</strong>
               <p>
-                Coordinates: {property.latitude.toFixed(4)},{" "}
-                {property.longitude.toFixed(4)}
+                <Compass size={13} style={{ verticalAlign: "-2px", marginRight: 5 }} />
+                {property.latitude.toFixed(4)}° N, {property.longitude.toFixed(4)}° E
               </p>
+              <div className="detail-gmap-wrap">
+                <GoogleLandMap
+                  listings={[property]}
+                  selectedProperty={property}
+                  mode="detail"
+                  height={230}
+                />
+              </div>
               <small>
-                Coordinates and boundaries are approximate and do not replace an
-                official survey.
+                Approximate pin only. Always confirm with an official land survey.
               </small>
+              <div className="map-reference-actions">
+                <a
+                  className="map-reference-link"
+                  href={buildGoogleMapsPlaceUrl(property.latitude, property.longitude)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open in Google Maps <ExternalLink size={13} />
+                </a>
+              </div>
             </div>
           </div>
           <div className="detail-copy">
@@ -130,37 +149,27 @@ export function PropertyDetailView({
                 </p>
               )}
               <button className="btn btn-ghost" onClick={onSave}>
-                <Heart size={16} fill={saved ? "#d79c43" : "none"} />{" "}
+                <Heart size={16} fill={saved ? "#bc7046" : "none"} />{" "}
                 {saved ? "Saved" : "Save"}
               </button>
             </div>
 
             <div className="verification-box">
+              <div className="doc-sheet-eyebrow">
+                <FileText size={13} /> Before You Buy
+              </div>
               <h3>
                 <Users
                   size={18}
                   style={{ verticalAlign: "-4px", marginRight: 6 }}
                 />
-                Listing Information
+                Good to know
               </h3>
               <ul>
-                <li>
-                  Property details are provided by the seller and have not been
-                  independently verified by YuTara.
-                </li>
-                <li>
-                  Buyers should conduct appropriate legal and government due
-                  diligence before completing a purchase.
-                </li>
-                <li>
-                  YuTara does not establish legal ownership at the listing
-                  stage.
-                </li>
+                <li>Details come from the seller.</li>
+                <li>Always verify official land titles before buying.</li>
+                <li>Our partner agency handles transfer once booked.</li>
               </ul>
-              <p style={{ fontSize: ".74rem", marginBottom: 0, marginTop: 8 }}>
-                The affiliated agency coordinates the ownership transfer
-                process once a booking is approved by the seller.
-              </p>
             </div>
           </div>
         </div>

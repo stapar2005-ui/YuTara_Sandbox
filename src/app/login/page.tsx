@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -119,33 +119,33 @@ export default function LoginPage() {
     <main className="login-page">
       <div className="login-visual">
         <div className="login-visual-copy">
-          <div className="brand">
-            <YuTaraLogo priority />
-          </div>
           <div>
-            <div className="eyebrow">Start local. Build trust.</div>
+            <div className="eyebrow">Panabo City · Land Marketplace</div>
             <h1 className="display">
               Yuta ba?
               <br />
               <em>YuTara.</em>
             </h1>
             <p>
-              Verified land and trusted connections, starting in Panabo City.
+              Verified lots, direct owner chat, and guided title transfer.
             </p>
           </div>
         </div>
       </div>
       <section className="login-panel">
-        <Link className="login-back" href="/">
-          ← Back to YuTara
-        </Link>
-        <div className="login-form-wrap">
-          <div className="seal">
-            <ShieldCheck size={18} />
+        <div className="login-form-wrap login-card">
+          <div className="login-card-top">
+            <Link className="login-back" href="/">
+              <ArrowLeft size={14} /> Back to YuTara
+            </Link>
           </div>
-          <div className="eyebrow">Your property search, with context</div>
-          <h2 className="display">Log in</h2>
-          <p className="muted">Welcome back to YuTara.</p>
+          <div className="login-logo-header">
+            <Link href="/" className="login-logo-link" aria-label="YuTara home">
+              <YuTaraLogo priority size="lg" />
+            </Link>
+            <h2 className="display">Log in</h2>
+            <p className="muted">Welcome back to YuTara.</p>
+          </div>
           <form onSubmit={submit} className="form-grid">
             <label>
               Email
@@ -173,7 +173,7 @@ export default function LoginPage() {
                 }}
               />
             </label>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, fontSize: "0.875rem" }}>
+            <div className="login-aux-row">
               <button
                 type="button"
                 className="forgot-password-link"
@@ -190,7 +190,7 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
-            <button className="button button-primary" type="submit" disabled={submitting}>
+            <button className="button button-primary login-submit-btn" type="submit" disabled={submitting}>
               {submitting ? "Signing you in…" : "Log in"} <ArrowRight size={15} />
             </button>
           </form>

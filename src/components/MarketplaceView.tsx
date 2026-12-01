@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Filter, MapPin, Search } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Compass, Filter, MapPin, Search } from "lucide-react";
 import { getListingStatus, Property } from "@/lib/marketplace";
 import { PANABO_BARANGAYS } from "@/lib/yutara-config";
 import { PropertyCard } from "@/components/PropertyCard";
@@ -49,7 +50,13 @@ export function MarketplaceView({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const showSearchResults = hasSearched;
+  const showSearchResults =
+    hasSearched ||
+    Boolean(query.trim()) ||
+    type !== "All types" ||
+    barangay !== "All barangays" ||
+    Boolean(minPrice) ||
+    Boolean(maxPrice);
 
   const promoted = filtered.filter((property) => property.promoted);
   const nonPromoted = filtered.filter((property) => !property.promoted);
@@ -105,21 +112,54 @@ export function MarketplaceView({
   return (
     <div className="marketplace-page page">
       <div className="container">
-        <div className="market-search-trigger-row">
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={() => setFiltersOpen((open) => !open)}
-            aria-expanded={filtersOpen}
-            aria-controls="marketplace-search-panel"
-          >
-            <Filter size={16} /> Search Land
-          </button>
-          {session && (
-            <span className="market-saved-count">
-              {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
-            </span>
-          )}
+        <div className="market-top-bar">
+          <div className="quick-pills-row" style={{ marginBottom: 0 }}>
+            {["All types", "Residential", "Agricultural", "Commercial", "Industrial"].map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={`quick-pill ${type === option ? "active" : ""}`}
+                onClick={() => {
+                  setType(option);
+                  if (option === "All types" && !query.trim() && barangay === "All barangays" && !minPrice && !maxPrice) {
+                    setHasSearched(false);
+                  }
+                }}
+              >
+                {option === "All types" ? "All Lots" : option}
+              </button>
+            ))}
+          </div>
+          <div className="market-search-trigger-row" style={{ marginBottom: 0 }}>
+            <select
+              aria-label="Sort properties"
+              className="input market-sort-select"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+            >
+              <option>Recommended</option>
+              <option>Price: Low to High</option>
+              <option>Price: High to Low</option>
+              <option>Newest</option>
+            </select>
+            <Link href="/marketplace/map" className="btn btn-ghost">
+              <Compass size={16} /> Map View
+            </Link>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              aria-controls="marketplace-search-panel"
+            >
+              <Filter size={16} /> Search Land
+            </button>
+            {session && (
+              <span className="market-saved-count">
+                {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
+              </span>
+            )}
+          </div>
         </div>
 
         <form
@@ -219,11 +259,11 @@ export function MarketplaceView({
                 <section className="market-promoted-section">
                   <div className="market-section-heading">
                     <div>
-                      <div className="eyebrow">YuTara Promoted</div>
-                      <h2>Featured Promoted Lands</h2>
+                      <div className="eyebrow">Top Picks</div>
+                      <h2>Featured Lots</h2>
                     </div>
                     <p>
-                      Seller-promoted properties that remain open for offers.
+                      Open for offers right now.
                     </p>
                   </div>
                   <PromotedCarousel
@@ -238,7 +278,7 @@ export function MarketplaceView({
                 </section>
 
                 <div className="market-sections">
-                  {renderCards(nonPromoted, "All land for sale", "All Listings")}
+                  {renderCards(nonPromoted, "All lots for sale", "All Listings")}
                 </div>
               </>
             )}
@@ -252,16 +292,27 @@ export function MarketplaceView({
             {!showSearchResults && filtered.length === 0 && (
               <div className="empty-state">
                 <MapPin size={32} />
-                <h3>No properties available.</h3>
+                <h3>No lots available.</h3>
                 <p>
-                  There are no active listings at the moment.
+                  Check back soon for new listings.
                 </p>
               </div>
             )}
 
             <div className="market-sell-callout">
-              <button className="btn btn-outline" onClick={onSell}>
-                Have land to list? Sell with YuTara <ArrowRight size={15} />
+              <div>
+                <div className="eyebrow" style={{ marginBottom: "0.35rem" }}>
+                  Sell Your Land
+                </div>
+                <h3 style={{ margin: "0 0 0.25rem", fontSize: "1.15rem" }}>
+                  Own a lot in Panabo?
+                </h3>
+                <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--muted-color)" }}>
+                  Post for free. Our partner agency helps handle the transfer.
+                </p>
+              </div>
+              <button className="btn btn-primary" onClick={onSell}>
+                List Your Land <ArrowRight size={15} />
               </button>
             </div>
           </section>

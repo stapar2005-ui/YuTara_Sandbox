@@ -34,7 +34,7 @@ const METHODS: {
   { id: "gcash", label: "GCash", hint: "E-wallet · instant", brand: "#007dfe" },
   { id: "maya", label: "Maya", hint: "E-wallet · instant", brand: "#5fbf4d" },
   { id: "bank", label: "Bank Transfer", hint: "Online banking", brand: "#b8862f" },
-  { id: "card", label: "Credit / Debit Card", hint: "Visa · Mastercard", brand: "#123d32" },
+  { id: "card", label: "Credit / Debit Card", hint: "Visa · Mastercard", brand: "#704126" },
 ];
 
 const BANKS = [
@@ -205,6 +205,9 @@ export function PaymentPortal({
             <CircleCheckBig size={30} />
           </span>
           <div>
+            <div className="doc-sheet-eyebrow">
+              <Receipt size={13} /> Official Reservation Receipt
+            </div>
             <div className="eyebrow">Payment successful</div>
             <h2 className="display">Reservation confirmed</h2>
             <p className="muted">

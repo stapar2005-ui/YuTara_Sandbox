@@ -51,20 +51,20 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 const STAGE_COLOR: Record<string, string> = {
-  AGREEMENT_CONFIRMED: "#166534",
-  AGENCY_INTAKE: "#166534",
-  DOCUMENT_COLLECTION: "#d97706",
-  DOCUMENT_REVIEW: "#d97706",
-  DOCUMENT_COMPLETION: "#d97706",
-  DEED_PREPARATION: "#15803d",
-  DEED_EXECUTION: "#15803d",
-  BIR_PROCESSING: "#15803d",
-  LOCAL_GOVERNMENT_PROCESSING: "#15803d",
-  REGISTRY_OF_DEEDS_PROCESSING: "#15803d",
-  NEW_TITLE_ISSUANCE: "#166534",
-  TAX_DECLARATION_UPDATE: "#16653d",
-  COMPLETED: "#166534",
-  ON_HOLD: "#d97706",
+  AGREEMENT_CONFIRMED: "#586610",
+  AGENCY_INTAKE: "#586610",
+  DOCUMENT_COLLECTION: "#bc7046",
+  DOCUMENT_REVIEW: "#bc7046",
+  DOCUMENT_COMPLETION: "#bc7046",
+  DEED_PREPARATION: "#687813",
+  DEED_EXECUTION: "#687813",
+  BIR_PROCESSING: "#687813",
+  LOCAL_GOVERNMENT_PROCESSING: "#687813",
+  REGISTRY_OF_DEEDS_PROCESSING: "#687813",
+  NEW_TITLE_ISSUANCE: "#586610",
+  TAX_DECLARATION_UPDATE: "#586610",
+  COMPLETED: "#586610",
+  ON_HOLD: "#704126",
   CANCELLED: "#b91c1c",
   TERMINATED: "#b91c1c",
 };
@@ -536,7 +536,7 @@ function AllTransactions({ transactions, formatMoney, router }: AllTransactionsP
                     className="badge badge-status"
                     style={{
                       backgroundColor:
-                        STAGE_COLOR[tx.stage] || "#166534",
+                        STAGE_COLOR[tx.stage] || "#586610",
                       color: "#ffffff",
                     }}
                   >
@@ -557,7 +557,7 @@ function AllTransactions({ transactions, formatMoney, router }: AllTransactionsP
                     </button>
                   )}
                   {notice?.id === tx.id && (
-                    <p role="status" style={{ color: notice.error ? "#b91c1c" : "#166534", margin: "6px 0" }}>
+                    <p role="status" style={{ color: notice.error ? "#b91c1c" : "#586610", margin: "6px 0" }}>
                       {notice.text}
                     </p>
                   )}
@@ -788,13 +788,16 @@ function DocumentManagement({ documentRequirements, properties, formatMoney, set
   return (
     <div className="container">
       <div className="agency-page-header">
+        <div className="doc-sheet-eyebrow">
+          <FileText size={13} /> Document Registry · Transfer Requirements
+        </div>
         <h1 className="display">Document Management</h1>
         <p className="muted">
           Manage document requirements and submissions for all transactions.
         </p>
       </div>
 
-      <div className="table-wrap">
+      <div className="table-wrap agency-doc-surface">
         <table className="table">
           <thead>
             <tr>
@@ -824,13 +827,13 @@ function DocumentManagement({ documentRequirements, properties, formatMoney, set
                     style={{
                       backgroundColor:
                         doc.status === "ACCEPTED"
-                          ? "#166534"
+                          ? "#586610"
                           : doc.status === "REJECTED"
                             ? "#b91c1c"
                             : doc.status === "SUBMITTED" ||
                               doc.status === "UNDER_REVIEW"
-                              ? "#d97706"
-                              : "#6b7280",
+                              ? "#bc7046"
+                              : "#6b6157",
                       color: "#ffffff",
                     }}
                   >
@@ -881,6 +884,9 @@ function DocumentReview({ documentRequirements, formatMoney }: DocumentReviewPro
   return (
     <div className="container">
       <div className="agency-page-header">
+        <div className="doc-sheet-eyebrow">
+          <FileText size={13} /> Document Verification Queue
+        </div>
         <h1 className="display">Document Review</h1>
         <p className="muted">
           Review submitted documents and make accept/reject decisions.
@@ -888,7 +894,7 @@ function DocumentReview({ documentRequirements, formatMoney }: DocumentReviewPro
       </div>
 
       {pendingReview.length > 0 ? (
-        <div className="table-wrap">
+        <div className="table-wrap agency-doc-surface">
           <table className="table">
             <thead>
               <tr>
@@ -988,7 +994,7 @@ function ProcessingQueue({ transactions, formatMoney }: ProcessingQueueProps) {
                   <span
                     className="badge badge-status"
                     style={{
-                      backgroundColor: STAGE_COLOR[tx.stage] || "#166534",
+                      backgroundColor: STAGE_COLOR[tx.stage] || "#586610",
                       color: "#ffffff",
                     }}
                   >
@@ -1251,7 +1257,7 @@ function AwardIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <circle cx="12" y1="8" r="7" />
+      <circle cx="12" cy="8" r="7" />
       <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.89" />
     </svg>
   );

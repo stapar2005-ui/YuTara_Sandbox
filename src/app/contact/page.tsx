@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Compass, FileText, Mail, MapPin, Phone } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { Reveal } from "@/components/Reveal";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
 export default function ContactPage() {
@@ -22,36 +24,54 @@ export default function ContactPage() {
     <div className="app-shell">
       <AppNav session={session} />
 
-      <section className="section fade-up">
+      <div className="carto-header-band fade-up">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" style={{ marginBottom: 0 }}>
             <div>
               <div className="eyebrow">Contact Us</div>
               <h2>Get in Touch</h2>
               <p>
-                Have questions about YuTara or need assistance with a property
-                listing? We&apos;re here to help.
+                Need help with a lot or transfer? Message our Panabo team.
               </p>
             </div>
+            <span className="carto-coord-tag">
+              <Compass size={14} /> Panabo Desk · Davao del Norte
+            </span>
           </div>
+        </div>
+      </div>
 
-          <div className="contact-grid">
+      <section className="section fade-up">
+        <div className="container">
+          <Reveal className="contact-grid">
             <div>
-              <h3>Contact Information</h3>
-              <p style={{ margin: "0.5rem 0 1.5rem" }}>
-                Reach out to us using the contact details below.
+              <h3>Panabo Desk</h3>
+              <p style={{ margin: "0.5rem 0 1.25rem" }}>
+                Support for buyers, sellers, and transfers.
               </p>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.5rem" }}>
-                <span style={{ color: "var(--action-green)", fontSize: "20px" }}>📍</span>
-                <div>
-                  <strong>Office Address</strong>
-                  <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
-                    Panabo City, Davao del Norte, Philippines
-                  </p>
+
+              <div className="carto-office-blueprint">
+                <div className="eyebrow" style={{ marginBottom: "0.65rem" }}>
+                  Local Operations Desk
                 </div>
+                <div className="carto-contact-row" style={{ marginBottom: "0.75rem" }}>
+                  <span className="carto-contact-icon">
+                    <MapPin size={17} />
+                  </span>
+                  <div>
+                    <strong>Office Address</strong>
+                    <p style={{ margin: "0.2rem 0 0", color: "var(--muted-color)" }}>
+                      Panabo City, Davao del Norte, Philippines
+                    </p>
+                  </div>
+                </div>
+                <span className="map-coord-tag">7.3080° N · 125.6840° E</span>
               </div>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.5rem" }}>
-                <span style={{ color: "var(--action-green)", fontSize: "20px" }}>✉️</span>
+
+              <div className="carto-contact-row">
+                <span className="carto-contact-icon">
+                  <Mail size={17} />
+                </span>
                 <div>
                   <strong>Email</strong>
                   <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
@@ -59,8 +79,10 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.5rem" }}>
-                <span style={{ color: "var(--action-green)", fontSize: "20px" }}>📞</span>
+              <div className="carto-contact-row">
+                <span className="carto-contact-icon">
+                  <Phone size={17} />
+                </span>
                 <div>
                   <strong>Mobile</strong>
                   <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
@@ -68,19 +90,18 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
-              <div style={{ display: "flex", gap: "1rem" }}>
-                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none" }}>facebook</Link>
-                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none" }}>twitter</Link>
-                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none" }}>instagram</Link>
+              <div style={{ display: "flex", gap: "1rem", marginTop: "1.25rem" }}>
+                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none", fontWeight: 600 }}>facebook</Link>
+                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none", fontWeight: 600 }}>twitter</Link>
+                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none", fontWeight: 600 }}>instagram</Link>
               </div>
             </div>
 
             <div className="card">
               <div className="card-body">
-                <h3>Send us a message</h3>
+                <h3>Send a message</h3>
                 <p style={{ color: "var(--muted-color)", marginBottom: "1.5rem" }}>
-                  Fill out the form below and we will get back to you as soon
-                  as possible.
+                  Drop a quick note and we&apos;ll reply soon.
                 </p>
                 <form onSubmit={handleContactSubmit}>
                   {contactSubmitted && (
@@ -115,16 +136,20 @@ export default function ContactPage() {
                 </form>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div style={{ marginTop: "3rem", background: "var(--background-green)", padding: "2.5rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--green-border)" }}>
-            <h3 style={{ marginTop: 0 }}>Important Notice</h3>
-            <p style={{ margin: "0.5rem 0 0" }}>
-              YuTara does not guarantee legal ownership or perform official
-              government verification. Buyers should conduct appropriate legal
-              and government due diligence before completing a purchase.
-            </p>
-          </div>
+          <Reveal delay={100}>
+            <div className="carto-notice-paper">
+              <div className="doc-sheet-eyebrow">
+                <FileText size={13} /> Good to Know
+              </div>
+              <h3>Before You Buy</h3>
+              <p>
+                YuTara does not replace official government title checks. Always
+                verify ownership before closing a purchase.
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -134,8 +159,7 @@ export default function ContactPage() {
             <div className="footer-brand-text">YuTara</div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              A trusted Philippine land marketplace helping people discover
-              land, connect with sellers, and transact with confidence.
+              Buy and sell land in Panabo City with clear listings and guided title transfer.
             </p>
           </div>
           <div>

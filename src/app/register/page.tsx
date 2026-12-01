@@ -152,28 +152,33 @@ export default function RegisterPage() {
     <main className="login-page">
       <div className="login-visual">
         <div className="login-visual-copy">
-          <div className="brand">
-            <YuTaraLogo priority />
-          </div>
           <div>
-            <div className="eyebrow">Join YuTara Marketplace</div>
+            <div className="eyebrow">Join YuTara</div>
             <h1 className="display">
-              Register as a
+              Buy or sell
               <br />
-              <em>land buyer or seller.</em>
+              <em>Panabo land.</em>
             </h1>
             <p>
-              Submit your details and valid ID(s) for administrator approval.
-              You will be notified once your account is reviewed.
+              Submit your details and valid ID for quick account approval.
             </p>
           </div>
         </div>
       </div>
       <section className="login-panel">
-        <Link className="login-back" href="/login">
-          ← Back to sign in
-        </Link>
-        <div className="login-form-wrap">
+        <div className="login-form-wrap login-card login-card-wide">
+          <div className="login-card-top">
+            <Link className="login-back" href="/login">
+              <ArrowLeft size={14} /> Back to sign in
+            </Link>
+          </div>
+          <div className="login-logo-header">
+            <Link href="/" className="login-logo-link" aria-label="YuTara home">
+              <YuTaraLogo priority size="lg" />
+            </Link>
+            <h2 className="display">Create account</h2>
+            <p className="muted">Quick 4-step registration.</p>
+          </div>
           {submitted ? (
             <div className="verification-box">
               <h3>Application submitted</h3>
@@ -374,7 +379,7 @@ export default function RegisterPage() {
                           {uploads[uploadKey] ? (
                             <>
                               <FileCheck2 size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
-                              <strong style={{ color: "#d79c43" }}>{uploads[uploadKey]}</strong>
+                              <strong style={{ color: "#bc7046" }}>{uploads[uploadKey]}</strong>
                             </>
                           ) : (
                             <button

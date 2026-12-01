@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Check, Compass, FileText } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { Reveal } from "@/components/Reveal";
 import { DemoUser, getStoredSession } from "@/lib/demo-auth";
 
 export default function AboutPage() {
@@ -17,69 +19,114 @@ export default function AboutPage() {
     <div className="app-shell">
       <AppNav session={session} />
 
-      <section className="section fade-up">
+      <div className="carto-header-band fade-up">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" style={{ marginBottom: 0 }}>
             <div>
               <div className="eyebrow">About YuTara</div>
               <h2>Our Story</h2>
               <p>
-                YuTara is a property technology platform built to make land
-                discovery and transactions simple, transparent, and accessible.
-                Starting in Panabo City, Davao del Norte, we connect buyers
-                directly with property owners through a modern digital
-                marketplace.
+                A simpler way to buy and sell land in Panabo City.
               </p>
             </div>
+            <span className="carto-coord-tag">
+              <Compass size={14} /> Panabo City · Davao del Norte
+            </span>
           </div>
+        </div>
+      </div>
 
-          <div className="about-content-grid">
+      <section className="section fade-up">
+        <div className="container">
+          <Reveal className="carto-kpi-strip">
+            <div className="carto-kpi-card">
+              <strong>Panabo City</strong>
+              <span>Local land marketplace</span>
+            </div>
+            <div className="carto-kpi-card">
+              <strong>₱0 Fee</strong>
+              <span>Free to list any lot</span>
+            </div>
+            <div className="carto-kpi-card">
+              <strong>Guided Transfer</strong>
+              <span>Escrow, signing, and title help</span>
+            </div>
+          </Reveal>
+
+          <Reveal delay={60}>
+            <div className="carto-editorial-banner">
+              <div
+                className="carto-editorial-banner-bg"
+                style={{
+                  backgroundImage: `url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85")`,
+                }}
+              />
+              <div className="carto-editorial-caption">
+                <div className="hero-eyebrow" style={{ marginBottom: "0.35rem" }}>
+                  Local First · Davao del Norte
+                </div>
+                <h3>Real land. Clear process.</h3>
+                <p>
+                  Direct owner chat and guided paperwork in one place.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={110} className="about-content-grid">
             <div>
               <h3>Our Mission</h3>
               <p>
-                To create a trusted digital land marketplace where property
-                buyers and sellers can connect with confidence, supported by
-                professional agency-assisted transfer processing.
+                Connect land buyers and owners directly with clear info and safe transfers.
               </p>
               <h3 style={{ marginTop: "1.5rem" }}>Our Vision</h3>
               <p>
-                To become the leading property technology platform in the
-                Philippines, making land transactions accessible to everyone.
+                Make buying land in the Philippines simple and trustworthy.
               </p>
             </div>
             <div>
               <h3>Our Values</h3>
-              <ul style={{ listStyle: "none", padding: 0, gap: "1rem" }}>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Trust</strong> — Transparent processes and clear communication
+              <ul className="carto-values-list">
+                <li className="carto-value-item">
+                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <span>
+                    <strong>Trust</strong> — Clear prices and real updates
+                  </span>
                 </li>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Accessibility</strong> — Land ownership made simpler for everyone
+                <li className="carto-value-item">
+                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <span>
+                    <strong>Simple</strong> — Easy for first-time buyers
+                  </span>
                 </li>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Professionalism</strong> — Agency-assisted, organized transactions
+                <li className="carto-value-item">
+                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <span>
+                    <strong>Safe</strong> — Partner agency handles paperwork
+                  </span>
                 </li>
-                <li style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                  <span style={{ color: "var(--action-green)" }}>●</span>
-                  <strong>Convenience</strong> — Digital discovery and booking from anywhere
+                <li className="carto-value-item">
+                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <span>
+                    <strong>Fast</strong> — Browse, visit, and track online
+                  </span>
                 </li>
               </ul>
             </div>
-          </div>
+          </Reveal>
 
-          <div style={{ marginTop: "3rem", background: "var(--background-green)", padding: "2.5rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--green-border)" }}>
-            <h3 style={{ marginTop: 0 }}>Important Notice</h3>
-            <p style={{ margin: "0.5rem 0 0" }}>
-              YuTara does not guarantee legal ownership or perform official
-              government verification. Buyers should conduct appropriate legal
-              and government due diligence before completing a purchase. The
-              affiliated agency coordinates the land-transfer process, but does
-              not replace independent legal advice.
-            </p>
-          </div>
+          <Reveal delay={140}>
+            <div className="carto-notice-paper">
+              <div className="doc-sheet-eyebrow">
+                <FileText size={13} /> Good to Know
+              </div>
+              <h3>Before You Buy</h3>
+              <p>
+                YuTara does not replace official government title checks. Always
+                verify ownership before closing a purchase.
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -89,8 +136,7 @@ export default function AboutPage() {
             <div className="footer-brand-text">YuTara</div>
             <div className="footer-slogan">Yuta ba? YuTara!</div>
             <p className="footer-description">
-              A trusted Philippine land marketplace helping people discover
-              land, connect with sellers, and transact with confidence.
+              Buy and sell land in Panabo City with clear listings and guided title transfer.
             </p>
           </div>
           <div>
