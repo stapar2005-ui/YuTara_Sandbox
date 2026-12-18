@@ -1,23 +1,14 @@
 "use client";
 
 import { ArrowRight, Heart, MapPin } from "lucide-react";
-import { getListingStatus, money, Property, roadAccessLabel } from "@/lib/marketplace";
-
-const STATUS_CONFIG: Record<string, { label: string; variant: "green" | "amber" | "red" | "gray" }> = {
-  OPEN_FOR_OFFERS: { label: "Open for Offers", variant: "green" },
-  BOOKING_REQUESTED: { label: "Booking Requested", variant: "amber" },
-  RESERVED: { label: "Reserved", variant: "amber" },
-  CLOSED: { label: "Closed", variant: "gray" },
-  SOLD: { label: "Sold", variant: "red" },
-  TERMINATED: { label: "Terminated", variant: "red" },
-};
+import { getWorkflowStatus, money, Property, roadAccessLabel } from "@/lib/marketplace";
+import { StatusBadge } from "@/components/StatusBadge";
 
 export function PropertyCard({
   property,
   saved,
   onSave,
   onOpen,
-  onRequestBooking,
 }: {
   property: Property;
   saved: boolean;
@@ -25,82 +16,76 @@ export function PropertyCard({
   onOpen: () => void;
   onRequestBooking?: () => void;
 }) {
-  const status = getListingStatus(property);
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.OPEN_FOR_OFFERS;
-  const isBookable = status === "OPEN_FOR_OFFERS";
+  const wf = getWorkflowStatus(property);
   const pricePerSqm = property.area > 0 ? Math.round(property.price / property.area) : 0;
 
   return (
     <article className="property-card group fade-up">
       <div
         className="property-image"
+        role="img"
+        aria-label={`${property.title} in Barangay ${property.barangay}, Panabo City (illustrative demo image)`}
         style={{
           backgroundImage: `url(${property.image})`,
           backgroundPosition: property.imagePosition || "center",
         }}
       >
-        <span className={`badge badge-${config.variant}`}>
-          {config.label}
-        </span>
-        {property.promoted && (
-          <span className="badge badge-gray">Promoted</span>
-        )}
+        <div className="property-card-badges">
+          <StatusBadge
+            status={wf}
+            customLabel={wf === "PUBLISHED" ? "Demo · Doc Reviewed" : undefined}
+          />
+          {property.promoted && wf === "PUBLISHED" && (
+            <span className="badge badge-gray">Featured (Demo)</span>
+          )}
+        </div>
         <button
+          type="button"
           className="save-float"
           aria-label={saved ? "Remove saved property" : "Save property"}
           onClick={onSave}
         >
           <Heart
             size={16}
-            fill={saved ? "#bc7046" : "none"}
-            color={saved ? "#bc7046" : "currentColor"}
+            fill={saved ? "#8B4A20" : "none"}
+            color={saved ? "#8B4A20" : "currentColor"}
           />
         </button>
-        {isBookable && onRequestBooking && (
-          <button
-            className="book-request-float"
-            aria-label="Request booking"
-            onClick={onRequestBooking}
-          >
-            <ArrowRight size={14} />
-          </button>
-        )}
       </div>
       <div className="property-body">
         <div className="property-type">
           {property.type || property.propertyType} lot
+          {property.isSyntheticDemo !== false && " · Sample listing"}
         </div>
         <h3 className="property-title">{property.title}</h3>
         <div className="property-location">
-          <MapPin size={14} /> {property.barangay}, {property.city}
+          <MapPin size={14} aria-hidden="true" /> Barangay {property.barangay}, {property.city}
         </div>
-        <div className="property-meta" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "8px" }}>
+        <div
+          className="property-meta"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            flexWrap: "wrap",
+            gap: "8px",
+          }}
+        >
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
             <span className="price">{money(property.price)}</span>
-            <span className="price-per-sqm" style={{ fontSize: "0.74rem", color: "#666" }}>
-              ₱{pricePerSqm.toLocaleString()}/sqm
+            <span className="price-per-sqm" style={{ fontSize: "0.74rem", color: "var(--muted-color)" }}>
+              ₱{pricePerSqm.toLocaleString()}/sqm (seller asking)
             </span>
           </div>
-          <span className="area" style={{ whiteSpace: "nowrap", marginLeft: "auto" }}>{property.area.toLocaleString()} sqm</span>
+          <span className="area" style={{ whiteSpace: "nowrap", marginLeft: "auto" }}>
+            {property.area.toLocaleString()} sqm
+          </span>
         </div>
         <div className="property-road-access">
-          <MapPin size={12} />
+          <MapPin size={12} aria-hidden="true" />
           <span>{roadAccessLabel[property.roadAccess]}</span>
         </div>
-        {!isBookable && (
-          <p className="status-note muted" style={{ marginTop: 8, fontSize: ".75rem" }}>
-            {status === "BOOKING_REQUESTED"
-              ? "A booking request is pending seller review."
-              : status === "RESERVED"
-                ? "This property is currently reserved."
-                : status === "CLOSED"
-                  ? "This listing is closed."
-                  : status === "SOLD"
-                    ? "This property has been sold."
-                    : "This listing is no longer available."}
-          </p>
-        )}
-        <button className="btn btn-ghost card-action" onClick={onOpen}>
+        <button type="button" className="btn btn-ghost card-action" onClick={onOpen}>
           View property <ArrowRight size={15} />
         </button>
       </div>

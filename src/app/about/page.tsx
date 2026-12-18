@@ -2,17 +2,23 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Compass, FileText } from "lucide-react";
+import { Check, Compass, ShieldCheck } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { Reveal } from "@/components/Reveal";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+import { SITE_IDENTITY } from "@/lib/site-config";
+import { PANABO_BARANGAYS } from "@/lib/yutara-config";
+import { readProperties } from "@/lib/property-store";
 
 export default function AboutPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
+  const [publishedCount, setPublishedCount] = useState<number>(17);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSession(getStoredSession()), 0);
-    return () => window.clearTimeout(timer);
+    void syncServerSession().then(setSession);
+    void readProperties().then((list) => setPublishedCount(list.length));
   }, []);
 
   return (
@@ -24,10 +30,8 @@ export default function AboutPage() {
           <div className="section-heading" style={{ marginBottom: 0 }}>
             <div>
               <div className="eyebrow">About YuTara</div>
-              <h2>Our Story</h2>
-              <p>
-                A simpler way to buy and sell land in Panabo City.
-              </p>
+              <h1>Focused on clear land discovery in Panabo City.</h1>
+              <p>{SITE_IDENTITY.serviceDescription}</p>
             </div>
             <span className="carto-coord-tag">
               <Compass size={14} /> Panabo City · Davao del Norte
@@ -40,16 +44,16 @@ export default function AboutPage() {
         <div className="container">
           <Reveal className="carto-kpi-strip">
             <div className="carto-kpi-card">
-              <strong>Panabo City</strong>
-              <span>Local land marketplace</span>
+              <strong>{PANABO_BARANGAYS.length} Barangays</strong>
+              <span>Official Panabo City filter coverage</span>
             </div>
             <div className="carto-kpi-card">
-              <strong>₱0 Fee</strong>
-              <span>Free to list any lot</span>
+              <strong>{publishedCount} Sample Lots</strong>
+              <span>Synthetic seeded listings currently published in Demo</span>
             </div>
             <div className="carto-kpi-card">
-              <strong>Guided Transfer</strong>
-              <span>Escrow, signing, and title help</span>
+              <strong>₱0 Basic Listing</strong>
+              <span>No commissions or real payment collection in Demo</span>
             </div>
           </Reveal>
 
@@ -63,11 +67,13 @@ export default function AboutPage() {
               />
               <div className="carto-editorial-caption">
                 <div className="hero-eyebrow" style={{ marginBottom: "0.35rem" }}>
-                  Local First · Davao del Norte
+                  Early-Stage Proof-of-Concept · Panabo City
                 </div>
-                <h3>Real land. Clear process.</h3>
+                <h3>{SITE_IDENTITY.tagline}</h3>
                 <p>
-                  Direct owner chat and guided paperwork in one place.
+                  Structured property information, pre-publication document
+                  completeness review, and direct connections with sellers or
+                  qualified professionals.
                 </p>
               </div>
             </div>
@@ -75,110 +81,79 @@ export default function AboutPage() {
 
           <Reveal delay={110} className="about-content-grid">
             <div>
-              <h3>Our Mission</h3>
+              <h3>What YuTara Is</h3>
+              <p>{SITE_IDENTITY.shortScopeNotice}</p>
+              <h3 style={{ marginTop: "1.5rem" }}>Prospective Reviewer Collaboration</h3>
               <p>
-                Connect land buyers and owners directly with clear info and safe transfers.
-              </p>
-              <h3 style={{ marginTop: "1.5rem" }}>Our Vision</h3>
-              <p>
-                Make buying land in the Philippines simple and trustworthy.
+                YuTara includes a clearly labeled{" "}
+                <strong>simulated reviewer workspace</strong> designed for a
+                proposed collaboration with qualified real estate professionals (
+                {SITE_IDENTITY.proposedCollaborationLabel}). Production
+                reviewer labels and broker referrals stay disabled server-side
+                until written agreements, PRC broker credentials, scope rules,
+                and legal review are formally confirmed.
               </p>
             </div>
             <div>
-              <h3>Our Values</h3>
+              <h3>Core Guardrails</h3>
               <ul className="carto-values-list">
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
-                    <strong>Trust</strong> — Clear prices and real updates
+                    <strong>Pre-publication review gate</strong> — New or edited
+                    listings stay private until required checklist records pass
+                    review.
                   </span>
                 </li>
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
-                    <strong>Simple</strong> — Easy for first-time buyers
+                    <strong>Clear legal boundaries</strong> — YuTara does not
+                    negotiate prices, collect buyer funds, hold escrow, or
+                    certify land titles.
                   </span>
                 </li>
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
-                    <strong>Safe</strong> — Partner agency handles paperwork
+                    <strong>Privacy by default</strong> — Real National ID and
+                    biometric capture are disabled in Demo mode.
                   </span>
                 </li>
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--action-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
-                    <strong>Fast</strong> — Browse, visit, and track online
+                    <strong>Official verification first</strong> — Buyers are
+                    directed to confirm records with Registry of Deeds / LRA,
+                    Panabo City Assessor/Treasurer, BIR, and PRC-licensed
+                    professionals.
                   </span>
                 </li>
               </ul>
             </div>
           </Reveal>
 
-          <Reveal delay={140}>
-            <div className="carto-notice-paper">
-              <div className="doc-sheet-eyebrow">
-                <FileText size={13} /> Good to Know
-              </div>
-              <h3>Before You Buy</h3>
-              <p>
-                YuTara does not replace official government title checks. Always
-                verify ownership before closing a purchase.
-              </p>
-            </div>
-          </Reveal>
+          <div style={{ marginTop: "2rem" }}>
+            <Reveal delay={140}>
+              <DocumentDisclaimer />
+            </Reveal>
+          </div>
+
+          <div style={{ marginTop: "1.5rem", display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <Link href="/marketplace" className="btn btn-primary">
+              <ShieldCheck size={16} /> Explore Sample Listings
+            </Link>
+            <Link href="/services" className="btn btn-ghost">
+              View Services &amp; Proposed Pricing
+            </Link>
+            <Link href="/privacy" className="btn btn-ghost">
+              Read Privacy Notice
+            </Link>
+          </div>
         </div>
       </section>
 
-      <footer className="public-footer">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="footer-brand-text">YuTara</div>
-            <div className="footer-slogan">Yuta ba? YuTara!</div>
-            <p className="footer-description">
-              Buy and sell land in Panabo City with clear listings and guided title transfer.
-            </p>
-          </div>
-          <div>
-            <div className="footer-heading">Quick Links</div>
-            <ul className="footer-links">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/marketplace">Marketplace</Link></li>
-              <li><Link href="/about">About Us</Link></li>
-              <li><Link href="/services">Services Offered</Link></li>
-              <li><Link href="/contact">Contact Us</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="footer-heading">Services</div>
-            <ul className="footer-links">
-              <li><Link href="/">Digital Land Marketplace</Link></li>
-              <li><Link href="/">Property Discovery</Link></li>
-              <li><Link href="/">Buyer-Seller Connection</Link></li>
-              <li><Link href="/">Digital Reservation</Link></li>
-              <li><Link href="/">Transaction Tracking</Link></li>
-              <li><Link href="/">Agency-Assisted Transfer</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="footer-heading">Contact</div>
-            <ul className="footer-links">
-              <li><Link href="/">Panabo City, Davao del Norte</Link></li>
-              <li><Link href="/">support@yutara.com</Link></li>
-              <li><Link href="/">+63 917 123 4567</Link></li>
-            </ul>
-            <div className="footer-social">
-              <Link href="/">facebook</Link>
-              <Link href="/">twitter</Link>
-              <Link href="/">instagram</Link>
-            </div>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2024 YuTara Marketplace. All rights reserved.</span>
-          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

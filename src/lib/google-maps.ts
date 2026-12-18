@@ -1,10 +1,11 @@
 import type { MarketplaceProperty } from "./marketplace";
 
-export const PANABO_CENTER = { lat: 7.308, lng: 125.684 } as const;
+export const PANABO_CENTER = { lat: 7.3004, lng: 125.6826 } as const;
 export const DEFAULT_MAP_ZOOM = 13;
-export const DETAIL_MAP_ZOOM = 16;
+export const DETAIL_MAP_ZOOM = 17;
+export const STREET_LEVEL_ZOOM = 18;
 
-export type GoogleMapTypeId = "hybrid" | "satellite" | "roadmap";
+export type GoogleMapTypeId = "street" | "hybrid" | "satellite";
 
 export interface LatLngLiteral {
   lat: number;
@@ -41,6 +42,10 @@ export function isValidCoordinate(lat: number, lng: number): boolean {
   );
 }
 
+export function toGoogleMapTypeId(layer: GoogleMapTypeId): "roadmap" | "hybrid" | "satellite" {
+  return layer === "street" ? "roadmap" : layer;
+}
+
 export function formatCompactPrice(price: number): string {
   if (!Number.isFinite(price) || price < 0) return "₱0";
   if (price >= 1_000_000) {
@@ -54,6 +59,30 @@ export function formatCompactPrice(price: number): string {
     return `₱${Math.round(price / 1_000)}K`;
   }
   return `₱${Math.round(price)}`;
+}
+
+export function haversineDistanceKm(a: LatLngLiteral, b: LatLngLiteral): number {
+  if (!isValidCoordinate(a.lat, a.lng) || !isValidCoordinate(b.lat, b.lng)) {
+    return 0;
+  }
+  const earthRadiusKm = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h =
+    sinLat * sinLat +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  return 2 * earthRadiusKm * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export function formatDistanceKm(km: number): string {
+  if (!Number.isFinite(km) || km < 0) return "";
+  if (km < 1) {
+    return `${Math.max(10, Math.round(km * 1000))} m away`;
+  }
+  return `${km.toFixed(1)} km away`;
 }
 
 export function buildGoogleMapsPlaceUrl(lat: number, lng: number): string {
@@ -74,7 +103,30 @@ export function buildGoogleMapsStreetViewUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${safeLat.toFixed(6)},${safeLng.toFixed(6)}`;
 }
 
+export function buildGoogleMapsEmbedUrl(
+  lat: number,
+  lng: number,
+  mapType: GoogleMapTypeId = "hybrid",
+  zoom: number = DETAIL_MAP_ZOOM,
+): string {
+  const safeLat = isValidCoordinate(lat, lng) ? lat : PANABO_CENTER.lat;
+  const safeLng = isValidCoordinate(lat, lng) ? lng : PANABO_CENTER.lng;
+  const safeZoom = Math.max(10, Math.min(20, Math.round(zoom)));
+  const tParam = mapType === "street" ? "m" : mapType === "satellite" ? "k" : "h";
+  return `https://maps.google.com/maps?q=${safeLat.toFixed(6)},${safeLng.toFixed(6)}&t=${tParam}&z=${safeZoom}&ie=UTF8&iwloc=&output=embed`;
+}
+
 export const LIVE_TILE_LAYERS = {
+  street: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: "© OpenStreetMap contributors",
+    maxZoom: 19,
+  },
+  streetFallback: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Map data © Esri, HERE, Garmin, OpenStreetMap contributors",
+    maxZoom: 19,
+  },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
@@ -90,25 +142,7 @@ export const LIVE_TILE_LAYERS = {
     attribution: "",
     maxZoom: 19,
   },
-  roadmap: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Map data © Esri, HERE, Garmin, OpenStreetMap contributors",
-    maxZoom: 19,
-  },
 } as const;
-
-export function buildGoogleMapsEmbedUrl(
-  lat: number,
-  lng: number,
-  mapType: GoogleMapTypeId = "hybrid",
-  zoom: number = DETAIL_MAP_ZOOM,
-): string {
-  const safeLat = isValidCoordinate(lat, lng) ? lat : PANABO_CENTER.lat;
-  const safeLng = isValidCoordinate(lat, lng) ? lng : PANABO_CENTER.lng;
-  const safeZoom = Math.max(10, Math.min(20, Math.round(zoom)));
-  const tParam = mapType === "roadmap" ? "m" : mapType === "satellite" ? "k" : "h";
-  return `https://maps.google.com/maps?q=${safeLat.toFixed(6)},${safeLng.toFixed(6)}&t=${tParam}&z=${safeZoom}&ie=UTF8&iwloc=&output=embed`;
-}
 
 export function computeCoordinateBounds(
   points: ReadonlyArray<LatLngLiteral>,
@@ -147,8 +181,7 @@ export function clusterPropertiesByDistance(
 ): GeoCluster[] {
   const valid = properties.filter((p) => isValidCoordinate(p.latitude, p.longitude));
   const clampedZoom = Math.max(8, Math.min(20, zoom));
-  // Degree threshold scales inversely with zoom (approx ~0.008 deg at z=13, ~0.001 deg at z=16).
-  const threshold = clampedZoom >= 16 ? 0.0005 : 0.008 * Math.pow(2, 13 - clampedZoom);
+  const threshold = clampedZoom >= 16 ? 0.0004 : 0.01 * Math.pow(2, 13 - clampedZoom);
 
   const clusters: GeoCluster[] = [];
   for (const property of valid) {
@@ -173,6 +206,54 @@ export function clusterPropertiesByDistance(
     }
   }
   return clusters;
+}
+
+// Lightweight session cache for live reverse-geocoded street names
+const reverseGeocodeCache = new Map<string, string>();
+
+export async function reverseGeocodeStreet(
+  lat: number,
+  lng: number,
+  signal?: AbortSignal,
+): Promise<string | null> {
+  if (!isValidCoordinate(lat, lng)) return null;
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+  const cached = reverseGeocodeCache.get(key);
+  if (cached) return cached;
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&zoom=17&addressdetails=1&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}`;
+    const res = await fetch(url, {
+      signal: signal ?? AbortSignal.timeout(4500),
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      address?: {
+        road?: string;
+        neighbourhood?: string;
+        quarter?: string;
+        suburb?: string;
+        village?: string;
+        city?: string;
+        town?: string;
+      };
+    };
+    const addr = data.address;
+    if (!addr) return null;
+    const parts = [
+      addr.road,
+      addr.quarter || addr.neighbourhood,
+      addr.suburb || addr.village,
+      addr.city || addr.town,
+    ].filter((part, idx, arr): part is string => Boolean(part) && arr.indexOf(part) === idx);
+    if (parts.length === 0) return null;
+    const formatted = parts.slice(0, 3).join(", ");
+    reverseGeocodeCache.set(key, formatted);
+    return formatted;
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -1,25 +1,56 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Compass, FileText, Mail, MapPin, Phone } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import { Compass, Info, Mail, MapPin, Phone } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { Reveal } from "@/components/Reveal";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+import { apiSubmitContact } from "@/lib/api-client";
+import { SITE_CONTACT } from "@/lib/site-config";
 
 export default function ContactPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
-  const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSession(getStoredSession()), 0);
-    return () => window.clearTimeout(timer);
+    void syncServerSession().then(setSession);
   }, []);
 
-  function handleContactSubmit(event: React.FormEvent) {
+  async function handleContactSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setContactSubmitted(true);
+    setSubmitting(true);
+    setError("");
+    setSubmittedNotice("");
+
+    const res = await apiSubmitContact({ name, email, subject, message });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setError(res.error || "Unable to submit message. Please check your inputs.");
+      return;
+    }
+
+    setSubmittedNotice(
+      res.data?.message || "Message recorded in the isolated Demo sandbox.",
+    );
+    setName("");
+    setEmail("");
+    setSubject("");
+    setMessage("");
   }
+
+  const hasDirectContact = Boolean(
+    SITE_CONTACT.email || SITE_CONTACT.phone || SITE_CONTACT.address,
+  );
+
   return (
     <div className="app-shell">
       <AppNav session={session} />
@@ -29,13 +60,14 @@ export default function ContactPage() {
           <div className="section-heading" style={{ marginBottom: 0 }}>
             <div>
               <div className="eyebrow">Contact Us</div>
-              <h2>Get in Touch</h2>
+              <h1>Reach the YuTara Sandbox Team</h1>
               <p>
-                Need help with a lot or transfer? Message our Panabo team.
+                Ask about the Panabo City proof-of-concept, report an issue, or
+                request review information.
               </p>
             </div>
             <span className="carto-coord-tag">
-              <Compass size={14} /> Panabo Desk · Davao del Norte
+              <Compass size={14} /> {SITE_CONTACT.serviceArea}
             </span>
           </div>
         </div>
@@ -45,163 +77,165 @@ export default function ContactPage() {
         <div className="container">
           <Reveal className="contact-grid">
             <div>
-              <h3>Panabo Desk</h3>
+              <h3>Service Area &amp; Desk Status</h3>
               <p style={{ margin: "0.5rem 0 1.25rem" }}>
-                Support for buyers, sellers, and transfers.
+                YuTara focuses on Panabo City, Davao del Norte. Do not submit
+                sensitive personal IDs or real title documents through this
+                public demo form.
               </p>
 
               <div className="carto-office-blueprint">
                 <div className="eyebrow" style={{ marginBottom: "0.65rem" }}>
-                  Local Operations Desk
+                  Focused Service Area
                 </div>
                 <div className="carto-contact-row" style={{ marginBottom: "0.75rem" }}>
                   <span className="carto-contact-icon">
                     <MapPin size={17} />
                   </span>
                   <div>
-                    <strong>Office Address</strong>
+                    <strong>Coverage</strong>
                     <p style={{ margin: "0.2rem 0 0", color: "var(--muted-color)" }}>
-                      Panabo City, Davao del Norte, Philippines
+                      {SITE_CONTACT.address || SITE_CONTACT.serviceArea}
                     </p>
                   </div>
                 </div>
-                <span className="map-coord-tag">7.3080° N · 125.6840° E</span>
               </div>
 
-              <div className="carto-contact-row">
-                <span className="carto-contact-icon">
-                  <Mail size={17} />
-                </span>
-                <div>
-                  <strong>Email</strong>
-                  <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
-                    support@yutara.com
-                  </p>
+              {SITE_CONTACT.email && (
+                <div className="carto-contact-row">
+                  <span className="carto-contact-icon">
+                    <Mail size={17} />
+                  </span>
+                  <div>
+                    <strong>Official Email</strong>
+                    <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
+                      <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a>
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="carto-contact-row">
-                <span className="carto-contact-icon">
-                  <Phone size={17} />
-                </span>
-                <div>
-                  <strong>Mobile</strong>
-                  <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
-                    +63 917 123 4567 (Panabo Desk)
-                  </p>
+              )}
+
+              {SITE_CONTACT.phone && (
+                <div className="carto-contact-row">
+                  <span className="carto-contact-icon">
+                    <Phone size={17} />
+                  </span>
+                  <div>
+                    <strong>Official Phone</strong>
+                    <p style={{ margin: "0.25rem 0 0", color: "var(--muted-color)" }}>
+                      {SITE_CONTACT.phone}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div style={{ display: "flex", gap: "1rem", marginTop: "1.25rem" }}>
-                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none", fontWeight: 600 }}>facebook</Link>
-                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none", fontWeight: 600 }}>twitter</Link>
-                <Link href="/" style={{ color: "var(--action-green)", textDecoration: "none", fontWeight: 600 }}>instagram</Link>
-              </div>
+              )}
+
+              {!hasDirectContact && (
+                <div className="yt-disclaimer-box" style={{ marginTop: "1rem" }}>
+                  <div className="yt-disclaimer-lead">
+                    <Info size={15} aria-hidden="true" />
+                    <p>{SITE_CONTACT.pendingNotice}</p>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="card">
               <div className="card-body">
-                <h3>Send a message</h3>
-                <p style={{ color: "var(--muted-color)", marginBottom: "1.5rem" }}>
-                  Drop a quick note and we&apos;ll reply soon.
+                <h3>Send a sandbox message</h3>
+                <p style={{ color: "var(--muted-color)", marginBottom: "1.25rem" }}>
+                  Messages submitted here are stored in the isolated demo
+                  sandbox only; no external emails are dispatched.
                 </p>
+                {submittedNotice && (
+                  <div
+                    role="status"
+                    style={{
+                      padding: "1rem 1.25rem",
+                      background: "var(--background-green)",
+                      border: "1px solid var(--green-border)",
+                      borderRadius: "var(--radius-sm)",
+                      color: "var(--deep-green)",
+                      marginBottom: "1rem",
+                    }}
+                  >
+                    <strong>Message recorded.</strong>
+                    <p style={{ margin: "0.35rem 0 0" }}>{submittedNotice}</p>
+                  </div>
+                )}
+                {error && (
+                  <p className="form-error" role="alert" style={{ marginBottom: "1rem" }}>
+                    {error}
+                  </p>
+                )}
                 <form onSubmit={handleContactSubmit}>
-                  {contactSubmitted && (
-                    <div style={{ padding: "1.5rem", background: "var(--background-green)", border: "1px solid var(--green-border)", borderRadius: "var(--radius)", color: "var(--deep-green)" }}>
-                      <strong>Message sent.</strong>
-                      <p style={{ margin: "0.5rem 0 0" }}>Thank you for contacting YuTara. We will get back to you as soon as possible.</p>
-                    </div>
-                  )}
-                  {!contactSubmitted && (
-                    <>
-                    <div className="form-field">
-                    <label>Full name</label>
-                    <input className="input" type="text" placeholder="Your full name" required />
+                  <div className="form-field">
+                    <label htmlFor="contact-name">Full name</label>
+                    <input
+                      id="contact-name"
+                      className="input"
+                      type="text"
+                      placeholder="Your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="form-field">
-                    <label>Email address</label>
-                    <input className="input" type="email" placeholder="Enter your email" required />
+                    <label htmlFor="contact-email">Email address</label>
+                    <input
+                      id="contact-email"
+                      className="input"
+                      type="email"
+                      placeholder="name@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="form-field">
-                    <label>Subject</label>
-                    <input className="input" type="text" placeholder="What is this about?" required />
+                    <label htmlFor="contact-subject">Subject</label>
+                    <input
+                      id="contact-subject"
+                      className="input"
+                      type="text"
+                      placeholder="How can we help?"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="form-field" style={{ gridColumn: "1 / -1" }}>
-                    <label>Message</label>
-                    <textarea className="input textarea" placeholder="How can we help you?" required />
+                    <label htmlFor="contact-message">Message</label>
+                    <textarea
+                      id="contact-message"
+                      className="input textarea"
+                      placeholder="Share your inquiry or feedback (at least 10 characters)"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      required
+                    />
                   </div>
-                  <button className="button button-primary" type="submit">
-                    Send Message
+                  <button
+                    className="button button-primary"
+                    type="submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? "Sending…" : "Send Message"}
                   </button>
-                    </>
-                  )}
                 </form>
               </div>
             </div>
           </Reveal>
 
-          <Reveal delay={100}>
-            <div className="carto-notice-paper">
-              <div className="doc-sheet-eyebrow">
-                <FileText size={13} /> Good to Know
-              </div>
-              <h3>Before You Buy</h3>
-              <p>
-                YuTara does not replace official government title checks. Always
-                verify ownership before closing a purchase.
-              </p>
-            </div>
-          </Reveal>
+          <div style={{ marginTop: "2rem" }}>
+            <Reveal delay={100}>
+              <DocumentDisclaimer />
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      <footer className="public-footer">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="footer-brand-text">YuTara</div>
-            <div className="footer-slogan">Yuta ba? YuTara!</div>
-            <p className="footer-description">
-              Buy and sell land in Panabo City with clear listings and guided title transfer.
-            </p>
-          </div>
-          <div>
-            <div className="footer-heading">Quick Links</div>
-            <ul className="footer-links">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/marketplace">Marketplace</Link></li>
-              <li><Link href="/about">About Us</Link></li>
-              <li><Link href="/services">Services Offered</Link></li>
-              <li><Link href="/contact">Contact Us</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="footer-heading">Services</div>
-            <ul className="footer-links">
-              <li><Link href="/">Digital Land Marketplace</Link></li>
-              <li><Link href="/">Property Discovery</Link></li>
-              <li><Link href="/">Buyer-Seller Connection</Link></li>
-              <li><Link href="/">Digital Reservation</Link></li>
-              <li><Link href="/">Transaction Tracking</Link></li>
-              <li><Link href="/">Agency-Assisted Transfer</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="footer-heading">Contact</div>
-            <ul className="footer-links">
-              <li><Link href="/">Panabo City, Davao del Norte</Link></li>
-              <li><Link href="/">support@yutara.com</Link></li>
-              <li><Link href="/">+63 917 123 4567</Link></li>
-            </ul>
-            <div className="footer-social">
-              <Link href="/">facebook</Link>
-              <Link href="/">twitter</Link>
-              <Link href="/">instagram</Link>
-            </div>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2024 YuTara Marketplace. All rights reserved.</span>
-          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -4,12 +4,10 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  authenticate,
-  readPendingUsers,
-  setStoredSession,
-} from "@/lib/demo-auth";
+import { setStoredSession } from "@/lib/demo-auth";
+import { apiLogin } from "@/lib/api-client";
 import { isAgencyRole } from "@/lib/agency-service";
+import { SITE_IDENTITY } from "@/lib/site-config";
 import { YuTaraLogo } from "@/components/YuTaraLogo";
 import { Modal } from "@/components/Modal";
 
@@ -21,9 +19,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
-  const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotMessage, setForgotMessage] = useState("");
-  const [forgotMessageType, setForgotMessageType] = useState<"info" | "error" | "success">("info");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,25 +40,21 @@ export default function LoginPage() {
       setError("Password is required.");
       return;
     }
-    const session = authenticate(email, password);
-    if (!session) {
-      setSubmitting(false);
-      const pending = readPendingUsers().find(
-        (user) => user.email === email.trim().toLowerCase(),
-      );
-      setError(
-        pending?.status === "PENDING"
-          ? "Your application is still pending administrator approval. You can sign in after it is approved."
-          : pending?.status === "DENIED"
-            ? "Your application was not approved. Please contact YuTara support for next steps."
-            : "Invalid email or password.",
-      );
+
+    const res = await apiLogin(email, password);
+    setSubmitting(false);
+
+    if (!res.ok || !res.data?.user) {
+      setError(res.error || "Invalid email or password.");
       return;
     }
+
+    const session = res.data.user;
     setStoredSession(session);
     const next = new URLSearchParams(window.location.search).get("next");
     const safeNext =
       next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+
     router.push(
       safeNext ??
         (session.role === "ADMIN"
@@ -73,46 +65,15 @@ export default function LoginPage() {
     );
   }
 
-  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+  function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setForgotSubmitting(true);
-    setForgotMessage("");
-    if (!forgotEmail.trim()) {
-      setForgotSubmitting(false);
-      setForgotMessage("Please enter your email address.");
-      setForgotMessageType("error");
-      return;
-    }
-    if (!forgotEmail.includes("@")) {
-      setForgotSubmitting(false);
+    if (!forgotEmail.trim() || !forgotEmail.includes("@")) {
       setForgotMessage("Enter a valid email address.");
-      setForgotMessageType("error");
       return;
     }
-
-    // Check if email exists in demo accounts or pending users
-    const pending = readPendingUsers().find(
-      (u) => u.email === forgotEmail.trim().toLowerCase(),
+    setForgotMessage(
+      "Password reset emails are disabled in the isolated Demo sandbox. Contact your sandbox administrator or refer to the evaluation README.",
     );
-    const accountExists =
-      Object.prototype.hasOwnProperty.call(
-        (await import("@/lib/demo-auth")).DEMO_ACCOUNTS,
-        forgotEmail.trim().toLowerCase(),
-      ) || (pending && pending.status === "APPROVED");
-
-    setForgotSubmitting(false);
-    if (accountExists) {
-      setForgotMessage(
-        "If an account exists for this email, a password reset link has been sent.",
-      );
-      setForgotMessageType("success");
-    } else {
-      // Do not reveal whether the email exists or not (security best practice)
-      setForgotMessage(
-        "If an account exists for this email, a password reset link has been sent.",
-      );
-      setForgotMessageType("success");
-    }
   }
 
   return (
@@ -120,15 +81,13 @@ export default function LoginPage() {
       <div className="login-visual">
         <div className="login-visual-copy">
           <div>
-            <div className="eyebrow">Panabo City · Land Marketplace</div>
+            <div className="eyebrow">Panabo City · Demo Sandbox</div>
             <h1 className="display">
               Yuta ba?
               <br />
-              <em>YuTara.</em>
+              <em>YuTara!</em>
             </h1>
-            <p>
-              Verified lots, direct owner chat, and guided title transfer.
-            </p>
+            <p>{SITE_IDENTITY.serviceDescription}</p>
           </div>
         </div>
       </div>
@@ -144,7 +103,7 @@ export default function LoginPage() {
               <YuTaraLogo priority size="lg" />
             </Link>
             <h2 className="display">Log in</h2>
-            <p className="muted">Welcome back to YuTara.</p>
+            <p className="muted">Sign in with your YuTara sandbox account.</p>
           </div>
           <form onSubmit={submit} className="form-grid">
             <label>
@@ -152,6 +111,7 @@ export default function LoginPage() {
               <input
                 className="form-input"
                 type="email"
+                autoComplete="email"
                 placeholder="Enter your email"
                 value={email}
                 onChange={(event) => {
@@ -165,6 +125,7 @@ export default function LoginPage() {
               <input
                 className="form-input"
                 type="password"
+                autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(event) => {
@@ -179,6 +140,7 @@ export default function LoginPage() {
                 className="forgot-password-link"
                 onClick={() => {
                   setForgotEmail(email);
+                  setForgotMessage("");
                   setForgotOpen(true);
                 }}
               >
@@ -190,7 +152,11 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
-            <button className="button button-primary login-submit-btn" type="submit" disabled={submitting}>
+            <button
+              className="button button-primary login-submit-btn"
+              type="submit"
+              disabled={submitting}
+            >
               {submitting ? "Signing you in…" : "Log in"} <ArrowRight size={15} />
             </button>
           </form>
@@ -200,15 +166,19 @@ export default function LoginPage() {
               Register here
             </Link>
           </p>
+          <p className="muted" style={{ fontSize: "0.75rem", textAlign: "center", marginTop: 12, marginBottom: 0 }}>
+            By signing in you acknowledge our{" "}
+            <Link href="/privacy" className="button-link">Privacy Notice</Link> and{" "}
+            <Link href="/terms" className="button-link">Terms of Use</Link>.
+          </p>
         </div>
       </section>
 
       {forgotOpen && (
-        <Modal title="Forgot Password" onClose={() => setForgotOpen(false)}>
+        <Modal title="Password Recovery" onClose={() => setForgotOpen(false)}>
           <form onSubmit={handleForgotPassword} className="form-grid">
-            <p className="muted">
-              Enter your email address and we will send instructions to reset
-              your password.
+            <p className="muted" style={{ marginTop: 0 }}>
+              Enter your email address to check sandbox recovery guidance.
             </p>
             <label>
               Email address
@@ -221,54 +191,22 @@ export default function LoginPage() {
               />
             </label>
             {forgotMessage && (
-              <p
-                className={`form-message ${forgotMessageType}`}
-                role="alert"
-                style={{
-                  marginTop: 10,
-                  padding: 10,
-                  borderRadius: "6px",
-                  background:
-                    forgotMessageType === "success"
-                      ? "var(--background-green)"
-                      : "#fef2f2",
-                  color:
-                    forgotMessageType === "success"
-                      ? "var(--deep-green)"
-                      : "var(--danger)",
-                  fontSize: "0.875rem",
-                }}
-              >
+              <p className="status-message" role="status">
                 {forgotMessage}
               </p>
             )}
-            {forgotMessageType !== "success" && (
-              <div className="modal-foot" style={{ justifyContent: "space-between" }}>
-                <button
-                  className="button button-ghost"
-                  onClick={() => setForgotOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="button button-primary"
-                  type="submit"
-                  disabled={forgotSubmitting}
-                >
-                  {forgotSubmitting ? "Sending…" : "Send reset link"}
-                </button>
-              </div>
-            )}
-            {forgotMessageType === "success" && (
-              <div className="modal-foot" style={{ justifyContent: "center" }}>
-                <button
-                  className="button button-primary"
-                  onClick={() => setForgotOpen(false)}
-                >
-                  Done
-                </button>
-              </div>
-            )}
+            <div className="modal-foot" style={{ justifyContent: "space-between" }}>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => setForgotOpen(false)}
+              >
+                Close
+              </button>
+              <button className="button button-primary" type="submit">
+                Check status
+              </button>
+            </div>
           </form>
         </Modal>
       )}

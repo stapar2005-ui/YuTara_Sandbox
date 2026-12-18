@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, Menu, X, ChevronRight } from "lucide-react";
 import { YuTaraLogo } from "./YuTaraLogo";
-import { clearStoredSession, DemoUser } from "@/lib/demo-auth";
+import { DemoUser, logoutSession } from "@/lib/demo-auth";
 import { setStoredTheme } from "@/lib/theme";
 import {
   readNotifications,
@@ -46,7 +46,11 @@ export function AppNav({ session }: { session: DemoUser | null }) {
   const isAgency = session?.role.startsWith("AGENCY") ?? false;
   const isAdmin = session?.role === "ADMIN";
   const workspaceHref = isAdmin ? "/?view=admin#land-listings" : isAgency ? "/agency" : "/marketplace";
-  const workspaceLabel = isAdmin ? "Land Listings" : isAgency ? "Agency Portal" : "My YuTara";
+  const workspaceLabel = isAdmin
+    ? "Admin Console"
+    : isAgency
+      ? "Reviewer Workspace (Demo)"
+      : "My YuTara";
 
   async function handleMarkRead(id: string) {
     await markNotificationRead(id);
@@ -54,8 +58,8 @@ export function AppNav({ session }: { session: DemoUser | null }) {
     setCount((c) => Math.max(0, c - 1));
   }
 
-  function logout() {
-    clearStoredSession();
+  async function logout() {
+    await logoutSession();
     setStoredTheme("light");
     window.location.replace("/");
   }

@@ -177,7 +177,7 @@ describe("UI Design Consistency — Home Page", () => {
     });
 
     it("has a footer section", () => {
-      assert.ok(pageTsx.includes("public-footer"));
+      assert.ok(pageTsx.includes("<SiteFooter") || pageTsx.includes("public-footer"));
     });
   });
 
@@ -303,7 +303,7 @@ describe("UI Design Consistency — Home Page", () => {
 
     it("shows filtered promoted and non-promoted properties in search results", () => {
       assert.ok(marketplaceViewTsx.includes("hasSearched ||"));
-      assert.ok(marketplaceViewTsx.includes('renderCards(filtered, "Matching properties", "Search Results")'));
+      assert.ok(marketplaceViewTsx.includes('renderCards(areaFiltered, "Matching properties", "Search Results")'));
     });
 
     it("keeps mobile navigation connected to the public information pages", () => {
@@ -336,8 +336,8 @@ describe("UI Design Consistency — Home Page", () => {
 
     it("routes property details to a persistent URL and supports site-visit requests", () => {
       assert.ok(pageTsx.includes("router.push(`/marketplace/${property.id}`)"));
-      assert.ok(propertyRouteTsx.includes("createBookingRequest"));
-      assert.ok(propertyRouteTsx.includes('"Request site visit"'));
+      assert.ok(propertyRouteTsx.includes("apiRequestSiteVisit"));
+      assert.ok(propertyRouteTsx.includes("Request site visit"));
     });
 
     it("groups overlapping map markers and keeps every nearby listing selectable", () => {
@@ -347,19 +347,20 @@ describe("UI Design Consistency — Home Page", () => {
       assert.ok(css.includes(".map-nearby-listings"));
     });
 
-    it("lets the agency advance paid transactions through document signing and escrow", () => {
-      for (const action of ["Approve transaction", "Record escrow", "Prepare transfer documents", "Release escrow", "Complete transfer"]) {
-        assert.ok(agencyPageTsx.includes(action));
-      }
-      for (const serviceAction of ["agencyReview(", "holdPayment(", "prepareDocuments(", "releaseFunds(", "completeTransaction("]) {
-        assert.ok(agencyPageTsx.includes(serviceAction));
-      }
+    it("restricts reviewer workspace to document inspection and server-gated publication approval", () => {
+      assert.ok(agencyPageTsx.includes("Document Review &amp; Publication Gate"));
+      assert.ok(agencyPageTsx.includes("apiReviewListing"));
+      assert.ok(agencyPageTsx.includes("approve_for_publication"));
+      assert.ok(agencyPageTsx.includes("ReviewDialog"));
+      assert.ok(!agencyPageTsx.includes("Record escrow"));
+      assert.ok(!agencyPageTsx.includes("Release escrow"));
     });
 
-    it("lets buyers and sellers sign and open the property from Transactions", () => {
-      assert.ok(transactionsPageTsx.includes("Sign transfer documents"));
-      assert.ok(transactionsPageTsx.includes("recordSigning(transaction.id, party, party)"));
-      assert.ok(transactionsPageTsx.includes("href={`/marketplace/${tx.propertyId}`}"));
+    it("uses the 5-stage reported progress tracker without escrow or payment collection", () => {
+      assert.ok(transactionsPageTsx.includes("PROGRESS_STAGE_ORDER"));
+      assert.ok(transactionsPageTsx.includes("PROGRESS_COMPLETION_DISCLAIMER"));
+      assert.ok(transactionsPageTsx.includes("href={`/marketplace/${rec.propertyId}`}"));
+      assert.ok(!transactionsPageTsx.includes("Escrow held"));
     });
   });
 });

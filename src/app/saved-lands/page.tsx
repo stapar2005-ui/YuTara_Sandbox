@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { PropertyCard } from "@/components/PropertyCard";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
 import { readProperties } from "@/lib/property-store";
-import { Property } from "@/lib/marketplace";
+import { isActiveListing, Property } from "@/lib/marketplace";
 
 export default function SavedLandsPage() {
   const router = useRouter();
@@ -19,10 +19,13 @@ export default function SavedLandsPage() {
 
   useEffect(() => {
     const load = async () => {
-      const current = getStoredSession();
+      const [current, data] = await Promise.all([
+        syncServerSession(),
+        readProperties(),
+      ]);
       setSession(current);
-      const data = await readProperties();
-      setProperties(data);
+      // Only published eligible properties may appear in Saved Lands
+      setProperties(data.filter(isActiveListing));
       try {
         const raw = window.localStorage.getItem("yutara-saved");
         const parsed = raw ? JSON.parse(raw) : [];
@@ -32,7 +35,7 @@ export default function SavedLandsPage() {
       }
       setLoaded(true);
     };
-    load();
+    void load();
   }, []);
 
   const toggleSave = (id: number) => {
@@ -42,7 +45,9 @@ export default function SavedLandsPage() {
     setSaved(next);
     try {
       window.localStorage.setItem("yutara-saved", JSON.stringify(next));
-    } catch {}
+    } catch {
+      // ignore
+    }
   };
 
   const savedProperties = useMemo(
@@ -55,8 +60,6 @@ export default function SavedLandsPage() {
       <div className="app-shell">
         <main className="workspace">
           <div className="container">
-            <div className="eyebrow">Saved Lands</div>
-            <h1 className="display">Your Saved Lands</h1>
             <div className="empty-state">
               <span className="spinner" />
             </div>
@@ -74,11 +77,12 @@ export default function SavedLandsPage() {
             <div className="eyebrow">Saved Lands</div>
             <h1 className="display">Your Saved Lands</h1>
             <div className="empty-state">
-              <MapPin size={48} />
-              <h3>Please sign in to view your saved lands.</h3>
-              <p>
-                Sign in to see the properties you have bookmarked.
-              </p>
+              <MapPin size={40} />
+              <h3>Sign in to view your saved lands.</h3>
+              <p>Sign in to manage bookmarked Panabo City sample listings.</p>
+              <Link href="/login?next=/saved-lands" className="btn btn-primary">
+                Log In
+              </Link>
             </div>
           </div>
         </main>
@@ -88,30 +92,26 @@ export default function SavedLandsPage() {
 
   return (
     <div className="app-shell">
-      <AppLayout
-        session={session}
-        pageTitle="Your Saved Lands"
-        showSearch={false}
-      >
+      <AppLayout session={session} pageTitle="Your Saved Lands" showSearch={false}>
         <div className="container">
           <div className="section-heading">
             <div>
-              <div className="eyebrow">Your Saved Lands</div>
+              <div className="eyebrow">Saved Properties</div>
               <h1>Your Saved Lands</h1>
-              <p>
-                Keep track of properties you are interested in. You can view
-                details or remove them at any time.
+              <p className="muted">
+                Bookmarked published listings appear here. Any suspended or
+                unpublished listing is automatically removed.
               </p>
             </div>
           </div>
 
           {savedProperties.length === 0 ? (
             <div className="empty-state">
-              <MapPin size={48} />
+              <MapPin size={40} />
               <h3>No saved lands yet.</h3>
               <p>
-                Bookmark properties you are interested in from the marketplace,
-                and they will appear here.
+                Bookmark published listings from the marketplace to compare them
+                here.
               </p>
               <Link href="/marketplace" className="btn btn-primary">
                 Browse Marketplace

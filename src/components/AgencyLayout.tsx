@@ -2,24 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { YuTaraLogo } from "@/components/YuTaraLogo";
-import { clearStoredSession, DemoUser } from "@/lib/demo-auth";
+import { ClipboardCheck, FileText, History, LogOut, Menu, ShieldAlert, X } from "lucide-react";
+import { DemoUser, logoutSession } from "@/lib/demo-auth";
 import { isAgencyRole } from "@/lib/agency-service";
+import { SITE_IDENTITY } from "@/lib/site-config";
 import { setStoredTheme } from "@/lib/theme";
-import { useAutoHideHeader } from "@/lib/use-auto-hide-header";
 
-const AGENCY_SECTIONS = [
-  { key: "overview", label: "Overview", icon: "layout" },
-  { key: "transactions", label: "All Transactions", icon: "list" },
-  { key: "intake", label: "New Transaction Intake", icon: "plus-circle" },
-  { key: "documents", label: "Document Management", icon: "file-text" },
-  { key: "review", label: "Document Review", icon: "check-circle" },
-  { key: "queue", label: "Processing Queue", icon: "clock" },
-  { key: "clients", label: "Client Management", icon: "users" },
-  { key: "completed", label: "Completed Transfers", icon: "award" },
-  { key: "reports", label: "Reports", icon: "bar-chart-3" },
-  { key: "settings", label: "Agency Settings", icon: "settings" },
-];
+const REVIEWER_SECTIONS = [
+  { key: "queue", label: "Review Queue", icon: ClipboardCheck },
+  { key: "published", label: "Published Listings", icon: FileText },
+  { key: "audit", label: "Audit & Gates", icon: History },
+] as const;
 
 export function AgencyLayout({
   session,
@@ -33,168 +26,89 @@ export function AgencyLayout({
   setActiveSection?: (key: string) => void;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [section, setSection] = useState(activeSection || "overview");
-  const headerHidden = useAutoHideHeader();
-  const currentSection = activeSection ?? section;
+  const currentSection = activeSection ?? "queue";
+  const isReviewer = Boolean(session && isAgencyRole(session.role));
 
-  const isAgency = session && isAgencyRole(session.role);
+  if (!isReviewer || !session) return null;
 
-  if (!isAgency) {
-    return null;
+  async function logout() {
+    await logoutSession();
+    setStoredTheme("light");
+    window.location.replace("/");
   }
 
-  const handleSelectSection = (key: string) => {
-    setSection(key);
-    if (setActiveSection) setActiveSection(key);
-    setMobileNavOpen(false);
-  };
-
   return (
-    <div className="agency-shell">
-      <header className={`topbar ${headerHidden ? "topbar-hidden" : ""}`}>
-        <div className="container nav">
-          <Link className="brand" href="/agency">
-            <YuTaraLogo priority />
-          </Link>
-          <span className="checkout-badge">Agency Portal</span>
-          <div className="nav-actions">
-            <span className="nav-auth">
-              <span className="muted">Signed in as {session.name}</span>
-              <button className="button button-primary" onClick={logout}>
-                Log out
-              </button>
+    <div className="reviewer-workspace">
+      <header className="rw-topbar">
+        <div className="rw-topbar-inner">
+          <div className="rw-brand-group">
+            <Link href="/agency" className="rw-brand-title">
+              <strong>Proposed Reviewer Workspace</strong>
+              <span>Simulated Demo · Lucky Seven Palette Preview</span>
+            </Link>
+            <span className="rw-proposed-pill">
+              <ShieldAlert size={13} aria-hidden="true" />
+              {SITE_IDENTITY.proposedCollaborationLabel}
             </span>
+          </div>
+
+          <div className="rw-topbar-actions">
+            <Link href="/" className="rw-nav-link">
+              Public Site
+            </Link>
+            <span className="rw-user-meta">
+              {session.name} ({session.role.replaceAll("_", " ")})
+            </span>
+            <button type="button" className="rw-btn-gold" onClick={() => void logout()}>
+              <LogOut size={14} /> Log out
+            </button>
             <button
               type="button"
-              className="icon-button nav-toggle"
-              aria-label="Open menu"
-              aria-expanded={mobileNavOpen}
-              onClick={() => setMobileNavOpen((open) => !open)}
+              className="rw-mobile-toggle"
+              aria-label="Toggle workspace menu"
+              onClick={() => setMobileNavOpen((o) => !o)}
             >
-              <Menu />
+              {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
       </header>
 
-      {mobileNavOpen && (
-        <div
-          className="header-mobile-backdrop"
-          aria-hidden="true"
-          onClick={() => setMobileNavOpen(false)}
-        />
-      )}
-      {mobileNavOpen && (
-        <div className="header-mobile-drawer" role="dialog" aria-label="Agency navigation">
-          <div className="header-mobile-drawer-header">
-            <div className="header-mobile-brand-group">
-              <div className="header-mobile-brand">Agency Portal</div>
-              <div className="header-mobile-user">{session.name}</div>
-            </div>
-            <button
-              type="button"
-              className="header-mobile-drawer-close"
-              aria-label="Close menu"
-              onClick={() => setMobileNavOpen(false)}
-            >
-              <X />
-            </button>
-          </div>
-          <nav className="header-mobile-drawer-nav">
-            {AGENCY_SECTIONS.map((item) => {
-              const isActive = currentSection === item.key;
+      <div className="rw-shell">
+        <aside className={`rw-sidebar ${mobileNavOpen ? "open" : ""}`} aria-label="Reviewer navigation">
+          <div className="rw-sidebar-title">Document Review</div>
+          <nav className="rw-sidebar-nav">
+            {REVIEWER_SECTIONS.map((item) => {
+              const Icon = item.icon;
               return (
                 <button
                   key={item.key}
                   type="button"
-                  className={isActive ? "drawer-nav-active" : undefined}
-                  onClick={() => handleSelectSection(item.key)}
+                  className={currentSection === item.key ? "active" : ""}
+                  onClick={() => {
+                    setActiveSection?.(item.key);
+                    setMobileNavOpen(false);
+                  }}
                 >
-                  {item.label}
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
-          <div className="header-mobile-drawer-footer">
-            <button
-              type="button"
-              className="header-mobile-drawer-logout"
-              onClick={logout}
-            >
-              Log out
-            </button>
-          </div>
-        </div>
-      )}
 
-      <div className="agency-body">
-        <aside className="agency-sidebar">
-          <div className="sidebar-section">
-            <h3>Agency Workspace</h3>
-            <nav>
-              {AGENCY_SECTIONS.map((item) => {
-                const isActive = currentSection === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    className={isActive ? "active" : ""}
-                    onClick={() => handleSelectSection(item.key)}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </nav>
+          <div className="rw-sidebar-note">
+            <strong>Scope Reminder</strong>
+            <p>
+              Simulated decisions are labeled <em>Demo document review</em>{" "}
+              until written agreement, PRC broker credentials, and legal review
+              are confirmed.
+            </p>
           </div>
         </aside>
 
-        <main className="agency-main">
-          {children}
-        </main>
+        <main className="rw-main">{children}</main>
       </div>
     </div>
   );
-
-  function X() {
-    return (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <line x1="18" y1="6" x2="6" y2="18" />
-        <line x1="6" y1="6" x2="18" y2="18" />
-      </svg>
-    );
-  }
-
-  function Menu() {
-    return (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <line x1="3" y1="12" x2="21" y2="12" />
-        <line x1="3" y1="6" x2="21" y2="6" />
-        <line x1="3" y1="18" x2="21" y2="18" />
-      </svg>
-    );
-  }
-
-  function logout() {
-    clearStoredSession();
-    setStoredTheme("light");
-    window.location.replace("/");
-  }
 }

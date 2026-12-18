@@ -80,8 +80,13 @@ export class LocalStorageAdapter implements StorageAdapter {
 export class SupabaseAdapter implements StorageAdapter {
   private readonly local = new LocalStorageAdapter();
   private readonly useLocal = isDemoMode;
+  private readonly supabaseClient: SupabaseClient;
+  private readonly table: string;
 
-  constructor(private supabaseClient: SupabaseClient, private table: string) {}
+  constructor(supabaseClient: SupabaseClient, table: string) {
+    this.supabaseClient = supabaseClient;
+    this.table = table;
+  }
 
   async getItem<T>(key: string): Promise<T | null> {
     if (this.useLocal) return this.local.getItem<T>(key);
@@ -154,12 +159,19 @@ export class SupabaseAdapter implements StorageAdapter {
 export class ProfileAdapter implements StorageAdapter {
   private readonly local = new LocalStorageAdapter();
   private readonly useLocal = isDemoMode;
+  private readonly supabaseClient: SupabaseClient;
+  private readonly table: string;
+  private readonly email: string;
 
   constructor(
-    private supabaseClient: SupabaseClient,
-    private table: string,
-    private email: string,
-  ) {}
+    supabaseClient: SupabaseClient,
+    table: string,
+    email: string,
+  ) {
+    this.supabaseClient = supabaseClient;
+    this.table = table;
+    this.email = email;
+  }
 
   private get key(): string {
     return `profile:${this.email.toLowerCase()}`;

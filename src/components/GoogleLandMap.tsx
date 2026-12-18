@@ -6,11 +6,15 @@ import type * as LeafletNS from "leaflet";
 import {
   Compass,
   Crosshair,
+  Expand,
   ExternalLink,
   Eye,
   Layers,
+  MapPin,
   Maximize2,
+  Minimize2,
   Navigation,
+  ZoomIn,
 } from "lucide-react";
 import type { MarketplaceProperty } from "@/lib/marketplace";
 import {
@@ -22,6 +26,7 @@ import {
   DEFAULT_MAP_ZOOM,
   DETAIL_MAP_ZOOM,
   formatCompactPrice,
+  formatDistanceKm,
   getGoogleMapsApiKey,
   GoogleMapsListener,
   GoogleMapsMapInstance,
@@ -30,11 +35,16 @@ import {
   GoogleMapsPolygonInstance,
   GoogleMapTypeId,
   hasGoogleMapsAuthFailed,
+  haversineDistanceKm,
   isValidCoordinate,
+  LatLngLiteral,
   LIVE_TILE_LAYERS,
   loadGoogleMapsApi,
   PANABO_CENTER,
+  reverseGeocodeStreet,
+  STREET_LEVEL_ZOOM,
   subscribeGoogleMapsAuthFailure,
+  toGoogleMapTypeId,
 } from "@/lib/google-maps";
 
 type MapEngine = "google-js" | "leaflet";
@@ -45,6 +55,7 @@ interface GoogleLandMapProps {
   onSelectProperty?: (id: number) => void;
   mode?: "marketplace" | "detail";
   height?: number;
+  streetFocusTrigger?: number;
 }
 
 export function GoogleLandMap({
@@ -53,18 +64,21 @@ export function GoogleLandMap({
   onSelectProperty,
   mode = "marketplace",
   height,
+  streetFocusTrigger = 0,
 }: GoogleLandMapProps) {
   const apiKey = getGoogleMapsApiKey();
   const [engine, setEngine] = useState<MapEngine>(() =>
     apiKey && !hasGoogleMapsAuthFailed() ? "google-js" : "leaflet",
   );
   const [ready, setReady] = useState(false);
-  const [mapType, setMapType] = useState<GoogleMapTypeId>("hybrid");
+  const [mapType, setMapType] = useState<GoogleMapTypeId>(mode === "detail" ? "hybrid" : "street");
   const [zoom, setZoom] = useState<number>(mode === "detail" ? DETAIL_MAP_ZOOM : DEFAULT_MAP_ZOOM);
   const [locating, setLocating] = useState(false);
-  const [gpsStatus, setGpsStatus] = useState<string>("");
+  const [userGps, setUserGps] = useState<LatLngLiteral | null>(null);
+  const [gpsError, setGpsError] = useState<string>("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [liveStreetLabel, setLiveStreetLabel] = useState<string>("");
 
-  // Shared refs
   const containerRef = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelectProperty);
 
@@ -81,11 +95,30 @@ export function GoogleLandMap({
   const leafletTileGroupRef = useRef<LeafletNS.LayerGroup | null>(null);
   const leafletMarkerGroupRef = useRef<LeafletNS.LayerGroup | null>(null);
   const leafletPolygonGroupRef = useRef<LeafletNS.LayerGroup | null>(null);
-  const leafletGpsMarkerRef = useRef<LeafletNS.CircleMarker | null>(null);
+  const leafletGpsGroupRef = useRef<LeafletNS.LayerGroup | null>(null);
 
   useEffect(() => {
     onSelectRef.current = onSelectProperty;
   }, [onSelectProperty]);
+
+  // Close fullscreen cleanly on Escape
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen]);
+
+  // Trigger Leaflet invalidateSize when fullscreen toggles
+  useEffect(() => {
+    if (!ready || engine !== "leaflet" || !leafletMapRef.current) return;
+    const timer = window.setTimeout(() => {
+      leafletMapRef.current?.invalidateSize();
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [isFullscreen, ready, engine]);
 
   const validListings = useMemo(
     () => listings.filter((item) => isValidCoordinate(item.latitude, item.longitude)),
@@ -101,6 +134,7 @@ export function GoogleLandMap({
         lat: selectedProperty.latitude,
         lng: selectedProperty.longitude,
         title: selectedProperty.title,
+        address: selectedProperty.generalAddress || `${selectedProperty.barangay}, Panabo City`,
       };
     }
     const bounds = computeCoordinateBounds(
@@ -111,16 +145,36 @@ export function GoogleLandMap({
         lat: bounds.center.lat,
         lng: bounds.center.lng,
         title: "Panabo City, Davao del Norte",
+        address: "Panabo City, Davao del Norte",
       };
     }
     return {
       lat: PANABO_CENTER.lat,
       lng: PANABO_CENTER.lng,
       title: "Panabo City, Davao del Norte",
+      address: "Panabo City, Davao del Norte",
     };
   }, [selectedProperty, validListings]);
 
-  // Subscribe to Google Maps auth failures -> seamlessly switch to live Leaflet map
+  // Live reverse-geocode active lot street address cleanly (with instant fallback)
+  useEffect(() => {
+    const controller = new AbortController();
+    setLiveStreetLabel("");
+    reverseGeocodeStreet(focusTarget.lat, focusTarget.lng, controller.signal).then((street) => {
+      if (!controller.signal.aborted && street) {
+        setLiveStreetLabel(street);
+      }
+    });
+    return () => controller.abort();
+  }, [focusTarget.lat, focusTarget.lng]);
+
+  const distanceLabel = useMemo(() => {
+    if (!userGps) return "";
+    const km = haversineDistanceKm(userGps, { lat: focusTarget.lat, lng: focusTarget.lng });
+    return formatDistanceKm(km);
+  }, [userGps, focusTarget.lat, focusTarget.lng]);
+
+  // Subscribe to Google Maps auth failures -> switch seamlessly to live Leaflet engine
   useEffect(() => {
     return subscribeGoogleMapsAuthFailure(() => {
       setReady(false);
@@ -143,10 +197,10 @@ export function GoogleLandMap({
         const map = new gmaps.Map(containerRef.current, {
           center: { lat: focusTarget.lat, lng: focusTarget.lng },
           zoom: mode === "detail" ? DETAIL_MAP_ZOOM : DEFAULT_MAP_ZOOM,
-          mapTypeId: mapType,
+          mapTypeId: toGoogleMapTypeId(mapType),
           mapTypeControl: false,
-          streetViewControl: mode === "marketplace",
-          fullscreenControl: true,
+          streetViewControl: true,
+          fullscreenControl: false,
           zoomControl: true,
           gestureHandling: "cooperative",
           clickableIcons: true,
@@ -180,7 +234,7 @@ export function GoogleLandMap({
   }, [engine, apiKey, mode]);
 
   // =========================================================================
-  // ENGINE B: Live Interactive Leaflet Satellite + Hybrid + Road Map (zero API key)
+  // ENGINE B: Live Street & Satellite Leaflet Map (OpenStreetMap + Esri tiles)
   // =========================================================================
   useEffect(() => {
     if (engine !== "leaflet") return;
@@ -191,8 +245,6 @@ export function GoogleLandMap({
         const L = (mod.default ?? mod) as typeof LeafletNS;
         if (cancelled || !containerRef.current) return;
         leafletNsRef.current = L;
-
-        // Clear any stale DOM from an aborted Google Maps attempt
         containerRef.current.innerHTML = "";
 
         const map = L.map(containerRef.current, {
@@ -200,23 +252,35 @@ export function GoogleLandMap({
           zoom: mode === "detail" ? DETAIL_MAP_ZOOM : DEFAULT_MAP_ZOOM,
           minZoom: 10,
           maxZoom: 19,
-          zoomControl: true,
+          zoomControl: false,
           scrollWheelZoom: mode === "marketplace",
           attributionControl: true,
         });
 
+        L.control.zoom({ position: "bottomright" }).addTo(map);
+
         const tileGroup = L.layerGroup().addTo(map);
         const polygonGroup = L.layerGroup().addTo(map);
+        const gpsGroup = L.layerGroup().addTo(map);
         const markerGroup = L.layerGroup().addTo(map);
 
         leafletMapRef.current = map;
         leafletTileGroupRef.current = tileGroup;
         leafletPolygonGroupRef.current = polygonGroup;
+        leafletGpsGroupRef.current = gpsGroup;
         leafletMarkerGroupRef.current = markerGroup;
 
         map.on("zoomend", () => {
           setZoom(map.getZoom());
         });
+
+        // On marketplace initial view, frame all Panabo listings cleanly
+        if (mode === "marketplace" && validListings.length > 1) {
+          const bounds = L.latLngBounds(
+            validListings.map((p) => [p.latitude, p.longitude] as [number, number]),
+          );
+          map.fitBounds(bounds, { padding: [52, 52], maxZoom: 14 });
+        }
 
         setReady(true);
       })
@@ -233,19 +297,19 @@ export function GoogleLandMap({
       leafletTileGroupRef.current = null;
       leafletPolygonGroupRef.current = null;
       leafletMarkerGroupRef.current = null;
-      leafletGpsMarkerRef.current = null;
+      leafletGpsGroupRef.current = null;
       setReady(false);
     };
     // Intentionally initializes once per engine/mode mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, mode]);
 
-  // Sync map layer (Hybrid / Satellite / Road) across both engines
+  // Sync Street / Hybrid / Satellite tile layers cleanly
   useEffect(() => {
     if (!ready) return;
 
     if (engine === "google-js" && gmapInstanceRef.current) {
-      gmapInstanceRef.current.setMapTypeId(mapType);
+      gmapInstanceRef.current.setMapTypeId(toGoogleMapTypeId(mapType));
       return;
     }
 
@@ -254,25 +318,37 @@ export function GoogleLandMap({
       const group = leafletTileGroupRef.current;
       group.clearLayers();
 
-      if (mapType === "roadmap") {
-        L.tileLayer(LIVE_TILE_LAYERS.roadmap.url, {
-          attribution: LIVE_TILE_LAYERS.roadmap.attribution,
-          maxZoom: LIVE_TILE_LAYERS.roadmap.maxZoom,
-        }).addTo(group);
+      if (mapType === "street") {
+        // High-detail OpenStreetMap live street tiles with Esri Street automatic fallback on tile error
+        let fallbackAdded = false;
+        const osmLayer = L.tileLayer(LIVE_TILE_LAYERS.street.url, {
+          attribution: LIVE_TILE_LAYERS.street.attribution,
+          maxZoom: LIVE_TILE_LAYERS.street.maxZoom,
+        });
+        osmLayer.on("tileerror", () => {
+          if (fallbackAdded) return;
+          fallbackAdded = true;
+          group.clearLayers();
+          L.tileLayer(LIVE_TILE_LAYERS.streetFallback.url, {
+            attribution: LIVE_TILE_LAYERS.streetFallback.attribution,
+            maxZoom: LIVE_TILE_LAYERS.streetFallback.maxZoom,
+          }).addTo(group);
+        });
+        osmLayer.addTo(group);
       } else if (mapType === "satellite") {
         L.tileLayer(LIVE_TILE_LAYERS.satellite.url, {
           attribution: LIVE_TILE_LAYERS.satellite.attribution,
           maxZoom: LIVE_TILE_LAYERS.satellite.maxZoom,
         }).addTo(group);
       } else {
-        // Hybrid: live aerial satellite imagery + roads + barangay/city labels
+        // Hybrid: live aerial satellite + road network + barangay & landmark labels
         L.tileLayer(LIVE_TILE_LAYERS.satellite.url, {
           attribution: LIVE_TILE_LAYERS.satellite.attribution,
           maxZoom: LIVE_TILE_LAYERS.satellite.maxZoom,
         }).addTo(group);
         L.tileLayer(LIVE_TILE_LAYERS.hybridRoads.url, {
           maxZoom: LIVE_TILE_LAYERS.hybridRoads.maxZoom,
-          opacity: 0.85,
+          opacity: 0.9,
         }).addTo(group);
         L.tileLayer(LIVE_TILE_LAYERS.hybridLabels.url, {
           maxZoom: LIVE_TILE_LAYERS.hybridLabels.maxZoom,
@@ -282,9 +358,12 @@ export function GoogleLandMap({
     }
   }, [engine, mapType, ready]);
 
-  // Smoothly pan/fly to selected property when changed from list or sidebar
+  // Smoothly fly to selected property when user changes selection
+  const prevSelectedIdRef = useRef<number | undefined>(selectedProperty?.id);
   useEffect(() => {
     if (!ready || !selectedProperty) return;
+    if (prevSelectedIdRef.current === selectedProperty.id) return;
+    prevSelectedIdRef.current = selectedProperty.id;
     if (!isValidCoordinate(selectedProperty.latitude, selectedProperty.longitude)) return;
 
     if (engine === "google-js" && gmapInstanceRef.current) {
@@ -292,12 +371,15 @@ export function GoogleLandMap({
         lat: selectedProperty.latitude,
         lng: selectedProperty.longitude,
       });
+      if ((gmapInstanceRef.current.getZoom() ?? DEFAULT_MAP_ZOOM) < 15) {
+        gmapInstanceRef.current.setZoom(15);
+      }
       return;
     }
 
     if (engine === "leaflet" && leafletMapRef.current) {
       const currentZoom = leafletMapRef.current.getZoom();
-      const targetZoom = mode === "detail" ? DETAIL_MAP_ZOOM : Math.max(currentZoom, 14);
+      const targetZoom = mode === "detail" ? DETAIL_MAP_ZOOM : Math.max(currentZoom, 15);
       leafletMapRef.current.flyTo(
         [selectedProperty.latitude, selectedProperty.longitude],
         targetZoom,
@@ -306,7 +388,63 @@ export function GoogleLandMap({
     }
   }, [engine, ready, selectedProperty, mode]);
 
-  // Render YuTara price markers + parcelBoundary polygons on the active engine
+  // Zoom straight to street level (z=18) when user clicks "Zoom to street" in parent or toolbar
+  const zoomToStreetLevel = useCallback(() => {
+    if (!ready) return;
+    if (engine === "google-js" && gmapInstanceRef.current) {
+      gmapInstanceRef.current.panTo({ lat: focusTarget.lat, lng: focusTarget.lng });
+      gmapInstanceRef.current.setZoom(STREET_LEVEL_ZOOM);
+      return;
+    }
+    if (engine === "leaflet" && leafletMapRef.current) {
+      leafletMapRef.current.flyTo(
+        [focusTarget.lat, focusTarget.lng],
+        STREET_LEVEL_ZOOM,
+        { duration: 0.5 },
+      );
+    }
+  }, [engine, ready, focusTarget.lat, focusTarget.lng]);
+
+  useEffect(() => {
+    if (streetFocusTrigger > 0) {
+      zoomToStreetLevel();
+    }
+  }, [streetFocusTrigger, zoomToStreetLevel]);
+
+  // Render live GPS dot + dashed distance vector when userGps is active
+  useEffect(() => {
+    if (!ready || engine !== "leaflet") return;
+    const L = leafletNsRef.current;
+    const gpsGroup = leafletGpsGroupRef.current;
+    if (!L || !gpsGroup) return;
+    gpsGroup.clearLayers();
+    if (!userGps) return;
+
+    L.polyline(
+      [
+        [userGps.lat, userGps.lng],
+        [focusTarget.lat, focusTarget.lng],
+      ],
+      {
+        color: "#2563eb",
+        weight: 2,
+        opacity: 0.65,
+        dashArray: "6 6",
+      },
+    ).addTo(gpsGroup);
+
+    L.circleMarker([userGps.lat, userGps.lng], {
+      radius: 8,
+      color: "#ffffff",
+      weight: 3,
+      fillColor: "#2563eb",
+      fillOpacity: 1,
+    })
+      .bindTooltip("Your live location", { direction: "top" })
+      .addTo(gpsGroup);
+  }, [engine, ready, userGps, focusTarget.lat, focusTarget.lng]);
+
+  // Render YuTara price pins + true-to-scale parcelBoundary polygons
   useEffect(() => {
     if (!ready) return;
 
@@ -318,7 +456,6 @@ export function GoogleLandMap({
         }))
       : clusterPropertiesByDistance(validListings, zoom);
 
-    // --- Google Maps JS API overlays & polygons ---
     if (engine === "google-js") {
       const map = gmapInstanceRef.current;
       const mapsApi = gmapsNsRef.current;
@@ -343,7 +480,7 @@ export function GoogleLandMap({
           strokeOpacity: 0.95,
           strokeWeight: isSelected ? 3 : 2,
           fillColor: isSelected ? "#b5c954" : "#718215",
-          fillOpacity: isSelected ? 0.34 : 0.22,
+          fillOpacity: isSelected ? 0.36 : 0.22,
           map,
           clickable: false,
         });
@@ -352,7 +489,7 @@ export function GoogleLandMap({
 
       class YuTaraPinOverlay extends gmaps.OverlayView {
         private div: HTMLButtonElement | null = null;
-        private readonly position: { lat: number; lng: number };
+        private readonly position: LatLngLiteral;
         private readonly label: string;
         private readonly isCluster: boolean;
         private readonly isSelected: boolean;
@@ -360,7 +497,7 @@ export function GoogleLandMap({
         private readonly onClick: () => void;
 
         constructor(opts: {
-          position: { lat: number; lng: number };
+          position: LatLngLiteral;
           label: string;
           isCluster: boolean;
           isSelected: boolean;
@@ -430,12 +567,12 @@ export function GoogleLandMap({
           isSelected,
           title: isCluster
             ? `${cluster.properties.length} nearby lots — click to zoom in`
-            : `${primary.title} (${formatCompactPrice(primary.price)})`,
+            : `${primary.title} · ${primary.barangay} (${formatCompactPrice(primary.price)})`,
           onClick: () => {
             if (isCluster) {
               const currentZoom = map.getZoom() ?? DEFAULT_MAP_ZOOM;
               map.panTo(cluster.center);
-              map.setZoom(Math.min(18, currentZoom + 2));
+              map.setZoom(Math.min(STREET_LEVEL_ZOOM, currentZoom + 2));
               const nextIndex = selectedIdx < 0 ? 0 : (selectedIdx + 1) % cluster.properties.length;
               onSelectRef.current?.(cluster.properties[nextIndex].id);
             } else {
@@ -449,7 +586,7 @@ export function GoogleLandMap({
       return;
     }
 
-    // --- Leaflet live markers & parcel polygons ---
+    // Leaflet markers & true-to-scale parcel footprints
     const L = leafletNsRef.current;
     const map = leafletMapRef.current;
     const markerGroup = leafletMarkerGroupRef.current;
@@ -464,13 +601,18 @@ export function GoogleLandMap({
       const latlngs = property.parcelBoundary.filter(([lat, lng]) => isValidCoordinate(lat, lng));
       if (latlngs.length < 3) continue;
       const isSelected = selectedProperty?.id === property.id;
-      L.polygon(latlngs, {
+      const poly = L.polygon(latlngs, {
         color: isSelected ? "#bc7046" : "#704126",
         weight: isSelected ? 3 : 2,
         opacity: 0.95,
         fillColor: isSelected ? "#b5c954" : "#718215",
-        fillOpacity: isSelected ? 0.34 : 0.22,
-      }).addTo(polygonGroup);
+        fillOpacity: isSelected ? 0.38 : 0.22,
+      })
+        .bindTooltip(`${property.barangay} · ${property.area.toLocaleString()} sqm`, {
+          sticky: true,
+        })
+        .addTo(polygonGroup);
+      poly.on("click", () => onSelectRef.current?.(property.id));
     }
 
     for (const cluster of clusters) {
@@ -492,8 +634,8 @@ export function GoogleLandMap({
         .join(" ");
 
       const safeTitle = (isCluster
-        ? `${cluster.properties.length} nearby lots — click to zoom in`
-        : `${primary.title} (${formatCompactPrice(primary.price)})`
+        ? `${cluster.properties.length} lots near ${primary.barangay} — click to zoom in`
+        : `${primary.title} · ${primary.barangay} (${formatCompactPrice(primary.price)})`
       ).replace(/"/g, "&quot;");
 
       const icon = L.divIcon({
@@ -510,7 +652,7 @@ export function GoogleLandMap({
 
       marker.on("click", () => {
         if (isCluster) {
-          const nextZoom = Math.min(18, map.getZoom() + 2);
+          const nextZoom = Math.min(STREET_LEVEL_ZOOM, map.getZoom() + 2);
           map.flyTo([cluster.center.lat, cluster.center.lng], nextZoom, { duration: 0.45 });
           const nextIndex = selectedIdx < 0 ? 0 : (selectedIdx + 1) % cluster.properties.length;
           onSelectRef.current?.(cluster.properties[nextIndex].id);
@@ -555,50 +697,36 @@ export function GoogleLandMap({
         return;
       }
       const bounds = L.latLngBounds(validListings.map((p) => [p.latitude, p.longitude] as [number, number]));
-      map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 16, duration: 0.45 });
+      map.flyToBounds(bounds, { padding: [48, 48], maxZoom: 15, duration: 0.45 });
     }
   }, [engine, ready, mode, selectedProperty, validListings, focusTarget]);
 
   const locateMe = useCallback(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGpsStatus("GPS unavailable in this browser.");
+      setGpsError("GPS unavailable");
       return;
     }
     setLocating(true);
-    setGpsStatus("");
+    setGpsError("");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
         const { latitude, longitude } = pos.coords;
         if (!isValidCoordinate(latitude, longitude)) return;
-        setGpsStatus(`Live GPS: ${latitude.toFixed(4)}° N, ${longitude.toFixed(4)}° E`);
+        setUserGps({ lat: latitude, lng: longitude });
 
         if (engine === "google-js" && gmapInstanceRef.current) {
           gmapInstanceRef.current.panTo({ lat: latitude, lng: longitude });
           gmapInstanceRef.current.setZoom(15);
           return;
         }
-        if (engine === "leaflet" && leafletMapRef.current && leafletNsRef.current) {
-          const L = leafletNsRef.current;
-          const map = leafletMapRef.current;
-          if (leafletGpsMarkerRef.current) {
-            leafletGpsMarkerRef.current.remove();
-          }
-          leafletGpsMarkerRef.current = L.circleMarker([latitude, longitude], {
-            radius: 8,
-            color: "#ffffff",
-            weight: 3,
-            fillColor: "#2563eb",
-            fillOpacity: 1,
-          })
-            .bindTooltip("Your live location", { direction: "top" })
-            .addTo(map);
-          map.flyTo([latitude, longitude], 15, { duration: 0.5 });
+        if (engine === "leaflet" && leafletMapRef.current) {
+          leafletMapRef.current.flyTo([latitude, longitude], 15, { duration: 0.5 });
         }
       },
       () => {
         setLocating(false);
-        setGpsStatus("Location permission denied.");
+        setGpsError("Location permission denied");
       },
       { enableHighAccuracy: true, timeout: 8000 },
     );
@@ -607,15 +735,28 @@ export function GoogleLandMap({
   const placeUrl = buildGoogleMapsPlaceUrl(focusTarget.lat, focusTarget.lng);
   const directionsUrl = buildGoogleMapsDirectionsUrl(focusTarget.lat, focusTarget.lng);
   const streetViewUrl = buildGoogleMapsStreetViewUrl(focusTarget.lat, focusTarget.lng);
+  const zoomDescriptor = zoom >= 17 ? "Street level" : zoom >= 14 ? "Barangay view" : "City view";
 
   return (
-    <div className={`gmap-shell ${mode === "detail" ? "gmap-shell-detail" : ""}`}>
-      <div className="gmap-toolbar" role="toolbar" aria-label="Live map view controls">
-        <div className="gmap-type-group" role="group" aria-label="Map layer">
+    <div
+      className={`gmap-shell ${mode === "detail" ? "gmap-shell-detail" : ""} ${isFullscreen ? "gmap-shell-fullscreen" : ""}`}
+    >
+      <div
+        className="gmap-viewport"
+        style={!isFullscreen && height ? { height } : undefined}
+      >
+        <div
+          ref={containerRef}
+          className="gmap-canvas"
+          aria-label="Live interactive street and satellite map of Panabo City properties"
+        />
+
+        {/* Floating Top-Left Layer Switcher HUD */}
+        <div className="gmap-hud-top-left" role="group" aria-label="Map layer">
           <span className="gmap-type-icon" aria-hidden="true">
             <Layers size={13} />
           </span>
-          {(["hybrid", "satellite", "roadmap"] as const).map((layer) => (
+          {(["street", "hybrid", "satellite"] as const).map((layer) => (
             <button
               key={layer}
               type="button"
@@ -623,42 +764,113 @@ export function GoogleLandMap({
               aria-pressed={mapType === layer}
               onClick={() => setMapType(layer)}
             >
-              {layer === "hybrid" ? "Hybrid" : layer === "satellite" ? "Satellite" : "Road"}
+              {layer === "street" ? "Street" : layer === "hybrid" ? "Hybrid" : "Satellite"}
             </button>
           ))}
         </div>
 
-        <div className="gmap-toolbar-actions">
+        {/* Floating Top-Right Quick Map Controls HUD */}
+        <div className="gmap-hud-top-right" role="toolbar" aria-label="Map navigation controls">
           <button
             type="button"
-            className="gmap-action-btn"
+            className={`gmap-hud-btn ${zoom >= 17 ? "active" : ""}`}
+            onClick={zoomToStreetLevel}
+            title="Zoom straight to live street level (z18)"
+          >
+            <ZoomIn size={14} />
+            <span>Street level</span>
+          </button>
+          <button
+            type="button"
+            className="gmap-hud-btn"
             onClick={fitAllListings}
             title={mode === "detail" ? "Recenter on lot" : "Fit all Panabo lots"}
           >
-            <Maximize2 size={13} />
+            <Maximize2 size={14} />
             <span>{mode === "detail" ? "Recenter" : "Fit all"}</span>
           </button>
           {mode === "marketplace" && (
             <button
               type="button"
-              className={`gmap-action-btn ${locating ? "active" : ""}`}
+              className={`gmap-hud-btn ${locating || userGps ? "active" : ""}`}
               onClick={locateMe}
               disabled={locating}
-              title="Center on your live GPS location"
+              title="Show your live GPS location & distance"
+              aria-label="Locate me"
             >
-              <Crosshair size={13} />
-              <span>{locating ? "Locating…" : "My location"}</span>
+              <Crosshair size={14} />
             </button>
           )}
+          {mode === "marketplace" && (
+            <button
+              type="button"
+              className="gmap-hud-btn"
+              onClick={() => setIsFullscreen((open) => !open)}
+              title={isFullscreen ? "Exit fullscreen" : "Expand map fullscreen"}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Expand map fullscreen"}
+            >
+              {isFullscreen ? <Minimize2 size={14} /> : <Expand size={14} />}
+            </button>
+          )}
+        </div>
+
+        {!ready && (
+          <div className="gmap-loading" role="status">
+            <span className="spinner" />
+            <span>Loading live street map…</span>
+          </div>
+        )}
+      </div>
+
+      {/* Live Street & External Google Maps Action Footer */}
+      <div className="gmap-live-footer">
+        <div className="gmap-live-location">
+          <div className="gmap-live-street-row">
+            <span className="gmap-live-pill">
+              <span className="gmap-live-dot" aria-hidden="true" />
+              {engine === "google-js" ? "GOOGLE LIVE" : "LIVE STREET"}
+            </span>
+            <strong className="gmap-live-street-name">
+              <MapPin size={13} />
+              {liveStreetLabel || focusTarget.address}
+            </strong>
+          </div>
+          <div className="gmap-live-meta-row">
+            <span className="gmap-status-coords">
+              <Compass size={12} />
+              {focusTarget.lat.toFixed(5)}° N, {focusTarget.lng.toFixed(5)}° E
+            </span>
+            <span className="gmap-meta-sep" aria-hidden="true">·</span>
+            <span>z{Math.round(zoom)} {zoomDescriptor}</span>
+            <span className="gmap-meta-sep" aria-hidden="true">·</span>
+            <span>
+              {validListings.length} {validListings.length === 1 ? "lot" : "lots"}
+            </span>
+            {distanceLabel && (
+              <>
+                <span className="gmap-meta-sep" aria-hidden="true">·</span>
+                <span className="gmap-distance-tag">{distanceLabel}</span>
+              </>
+            )}
+            {gpsError && (
+              <>
+                <span className="gmap-meta-sep" aria-hidden="true">·</span>
+                <span className="gmap-gps-warn">{gpsError}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="gmap-footer-actions">
           <a
             className="gmap-action-btn"
             href={streetViewUrl}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open Google Street View near this lot"
+            title="Open 360° Google Street View at this exact spot"
           >
             <Eye size={13} />
-            <span>Street View</span>
+            <span>360° Street View</span>
           </a>
           <a
             className="gmap-action-btn"
@@ -681,35 +893,6 @@ export function GoogleLandMap({
             <span>Google Maps</span>
           </a>
         </div>
-      </div>
-
-      <div className="gmap-viewport" style={height ? { height } : undefined}>
-        <div
-          ref={containerRef}
-          className="gmap-canvas"
-          aria-label="Live interactive satellite and road map of Panabo City properties"
-        />
-
-        {!ready && (
-          <div className="gmap-loading" role="status">
-            <span className="spinner" />
-            <span>Loading live satellite map…</span>
-          </div>
-        )}
-      </div>
-
-      <div className="gmap-status-bar">
-        <span className="gmap-status-coords">
-          <Compass size={12} />
-          {focusTarget.lat.toFixed(4)}° N, {focusTarget.lng.toFixed(4)}° E
-          {selectedProperty ? ` · ${selectedProperty.barangay}, Panabo City` : " · Panabo City"}
-          {gpsStatus ? ` · ${gpsStatus}` : ""}
-        </span>
-        <span className="gmap-status-badge gmap-status-live">
-          <span className="gmap-live-dot" aria-hidden="true" />
-          {engine === "google-js" ? "Live Google Maps JS" : "Live Satellite Map"} ·{" "}
-          {validListings.length} {validListings.length === 1 ? "lot" : "lots"}
-        </span>
       </div>
     </div>
   );

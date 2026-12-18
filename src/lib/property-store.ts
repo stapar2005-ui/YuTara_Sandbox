@@ -1,54 +1,74 @@
-import { getInitialProperties, type Property } from "./marketplace";
-import { SupabaseAdapter } from "./storage-adapter";
-import { supabase } from "./supabase";
+import { activeProperties, type Property } from "./marketplace";
 
-const KEY = "yutara-properties";
 export const PROPERTIES_EVENT = "yutara-properties-change";
 
-const storage = new SupabaseAdapter(supabase, KEY);
-
-function emit(): void {
+export function emitPropertiesChange(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(PROPERTIES_EVENT));
 }
 
 /**
- * The full property list, seeded from the marketplace catalog and persisted in
- * Supabase so seller submissions and admin decisions are shared across users.
+ * Fetches publicly eligible PUBLISHED listings from the authoritative server API.
+ * Private drafts, unreviewed submissions, and suspended listings are excluded server-side.
  */
 export async function readProperties(): Promise<Property[]> {
-  if (typeof window === "undefined") return getInitialProperties();
+  if (typeof window === "undefined") {
+    return activeProperties;
+  }
   try {
-    const stored = await storage.getItem<Property[]>(KEY);
-    if (!stored || !Array.isArray(stored) || stored.length === 0) {
-      return getInitialProperties();
-    }
-    return stored as Property[];
+    const res = await fetch("/api/listings?scope=public", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) return activeProperties;
+    const data = (await res.json()) as { listings?: Property[] };
+    return Array.isArray(data.listings) ? data.listings : activeProperties;
   } catch {
-    return getInitialProperties();
+    return activeProperties;
   }
 }
 
-export async function writeProperties(list: Property[]): Promise<boolean> {
-  if (typeof window === "undefined") return false;
-  const saved = await storage.setItem(KEY, list);
-  emit();
-  return saved;
+/**
+ * Fetches listings owned by the authenticated seller (including private drafts
+ * and submissions awaiting review or correction).
+ */
+export async function readMyListings(): Promise<Property[]> {
+  if (typeof window === "undefined") return [];
+  try {
+    const res = await fetch("/api/listings?scope=mine", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { listings?: Property[] };
+    return Array.isArray(data.listings) ? data.listings : [];
+  } catch {
+    return [];
+  }
 }
 
-export async function updateProperty(
-  id: number,
-  patch: Partial<Property>,
-): Promise<boolean> {
-  const list = await readProperties();
-  const index = list.findIndex((property) => property.id === id);
-  if (index < 0) return false;
-  list[index] = { ...list[index], ...patch };
-  return writeProperties(list);
-}
-
-export async function resetProperties(): Promise<void> {
-  if (typeof window === "undefined") return;
-  await storage.removeItem(KEY);
-  emit();
+export async function readListingById(id: number | string): Promise<{
+  listing: Property | null;
+  status: number;
+  accessScope?: string;
+}> {
+  if (typeof window === "undefined") {
+    const found = activeProperties.find((p) => p.id === Number(id)) ?? null;
+    return { listing: found, status: found ? 200 : 404 };
+  }
+  try {
+    const res = await fetch(`/api/listings/${id}`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) return { listing: null, status: res.status };
+    const data = (await res.json()) as { listing?: Property; accessScope?: string };
+    return {
+      listing: data.listing ?? null,
+      status: res.status,
+      accessScope: data.accessScope,
+    };
+  } catch {
+    return { listing: null, status: 0 };
+  }
 }

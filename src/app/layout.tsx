@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { DemoBanner } from "@/components/DemoBanner";
+import { SITE_IDENTITY } from "@/lib/site-config";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "YuTara | Discover land with confidence",
-  description: "A trusted Philippine land marketplace for verified discovery and direct connection.",
+  title: "YuTara | Panabo City Land Discovery Sandbox",
+  description: SITE_IDENTITY.serviceDescription,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -18,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: `try{if(localStorage.getItem('yutara-theme')==='dark'){document.documentElement.dataset.theme='dark'}}catch(e){}`,
           }}
         />
+        <DemoBanner />
         {children}
       </body>
     </html>

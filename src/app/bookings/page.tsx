@@ -1,51 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Calendar, MapPin } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Calendar } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
 import {
-  readBookingRequests,
-  cancelBookingRequest,
-  type BookingRequest,
-} from "@/lib/booking-service";
-import { readProperties } from "@/lib/property-store";
-import type { MarketplaceProperty } from "@/lib/marketplace";
+  apiGetSiteVisits,
+  apiUpdateSiteVisit,
+  type ApiSiteVisit,
+} from "@/lib/api-client";
 
-export default function BookingsPage() {
+export default function SiteVisitsPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
-  const [bookings, setBookings] = useState<BookingRequest[]>([]);
-  const [properties, setProperties] = useState<MarketplaceProperty[]>([]);
+  const [visits, setVisits] = useState<ApiSiteVisit[]>([]);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
-    const load = async () => {
-      const current = getStoredSession();
-      setSession(current);
-      if (current) {
-        const [allBookings, props] = await Promise.all([
-          readBookingRequests(),
-          readProperties(),
-        ]);
-        const userBookings = allBookings.filter(
-          (b) => b.buyerId === current.email || b.sellerId === current.email,
-        );
-        setBookings(userBookings);
-        setProperties(props);
+  const loadVisits = useCallback(async () => {
+    const current = await syncServerSession();
+    setSession(current);
+    if (current) {
+      const res = await apiGetSiteVisits();
+      if (res.ok && res.data) {
+        setVisits(res.data.siteVisits);
       }
-      setLoaded(true);
-    };
-    load();
+    }
+    setLoaded(true);
   }, []);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      void loadVisits();
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [loadVisits]);
+
+  async function updateStatus(
+    id: string,
+    status: "CONFIRMED" | "DECLINED" | "CANCELLED",
+  ) {
+    const res = await apiUpdateSiteVisit(id, { status });
+    if (res.ok) {
+      await loadVisits();
+    }
+  }
 
   if (!loaded) {
     return (
       <div className="app-shell">
         <main className="workspace">
           <div className="container">
-            <div className="eyebrow">Bookings</div>
-            <h1 className="display">Bookings</h1>
             <div className="empty-state">
               <span className="spinner" />
             </div>
@@ -60,12 +64,18 @@ export default function BookingsPage() {
       <div className="app-shell">
         <main className="workspace">
           <div className="container">
-            <div className="eyebrow">Bookings</div>
-            <h1 className="display">Bookings</h1>
+            <div className="eyebrow">Property Site Visits</div>
+            <h1 className="display">Site Visits</h1>
             <div className="empty-state">
-              <Calendar size={48} />
-              <h3>Please sign in to view your bookings.</h3>
-              <p>Sign in to see your booking requests and reservations.</p>
+              <Calendar size={40} />
+              <h3>Sign in to view your site-visit requests.</h3>
+              <p>
+                Site-visit requests are non-binding appointments and require no
+                booking fee.
+              </p>
+              <Link href="/login?next=/bookings" className="btn btn-primary">
+                Log In
+              </Link>
             </div>
           </div>
         </main>
@@ -73,32 +83,28 @@ export default function BookingsPage() {
     );
   }
 
-  const propertyMap = new Map(properties.map((p: MarketplaceProperty) => [p.id, p]));
-
   return (
     <div className="app-shell">
-      <AppLayout
-        session={session}
-        pageTitle="Bookings"
-        showSearch={false}
-      >
+      <AppLayout session={session} pageTitle="Site Visits" showSearch={false}>
         <div className="container">
           <div className="section-heading">
             <div>
-              <div className="eyebrow">My Bookings</div>
-              <h1>Bookings</h1>
-              <p>
-                Track the site visit requests you send and receive.
+              <div className="eyebrow">Non-Binding Appointments</div>
+              <h1>Property Site Visits</h1>
+              <p className="muted">
+                Track site-visit requests you have sent or received. Site visits
+                communicate interest only — no booking fee or sale contract is
+                created.
               </p>
             </div>
           </div>
 
-          {bookings.length === 0 ? (
+          {visits.length === 0 ? (
             <div className="empty-state">
-              <Calendar size={48} />
-              <h3>No bookings yet.</h3>
+              <Calendar size={40} />
+              <h3>No site-visit requests yet.</h3>
               <p>
-                Request a site visit from a property listing to get started.
+                Open any published Panabo listing and choose Request site visit.
               </p>
               <Link href="/marketplace" className="btn btn-primary">
                 Browse Marketplace
@@ -110,66 +116,86 @@ export default function BookingsPage() {
                 <thead>
                   <tr>
                     <th>Property</th>
-                    <th>Location</th>
-                    <th>Price</th>
-                    <th>Date</th>
+                    <th>Parties</th>
+                    <th>Preferred Date / Note</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {bookings.map((booking) => {
-                    const property = propertyMap.get(booking.propertyId);
+                  {visits.map((visit) => {
+                    const isSeller =
+                      visit.sellerEmail.toLowerCase() ===
+                      session.email.toLowerCase();
                     return (
-                      <tr key={booking.id}>
+                      <tr key={visit.id}>
                         <td>
-                          <strong>{property?.title || "Unknown Property"}</strong>
+                          <Link
+                            href={`/marketplace/${visit.propertyId}`}
+                            className="button-link"
+                          >
+                            <strong>{visit.propertyTitle}</strong>
+                          </Link>
                         </td>
                         <td>
-                          {property ? (
-                            <>
-                              <MapPin size={12} />{" "}
-                              {property.barangay}, {property.city}
-                            </>
-                          ) : (
-                            <span className="muted">—</span>
+                          <div>Buyer: {visit.buyerName}</div>
+                          <div className="muted" style={{ fontSize: "0.8rem" }}>
+                            Seller: {visit.sellerName}
+                          </div>
+                        </td>
+                        <td>
+                          {visit.preferredDate && (
+                            <div>
+                              <strong>{visit.preferredDate}</strong>
+                            </div>
                           )}
-                        </td>
-                        <td>
-                          {property ? (
-                            <strong>₱{property.price.toLocaleString()}</strong>
-                          ) : (
-                            <span className="muted">—</span>
-                          )}
-                        </td>
-                        <td>
-                          {new Date(booking.createdAt).toLocaleDateString()}
+                          <div className="muted" style={{ fontSize: "0.82rem" }}>
+                            {visit.message}
+                          </div>
                         </td>
                         <td>
                           <span
                             className={`badge ${
-                              booking.status === "APPROVED"
+                              visit.status === "CONFIRMED"
                                 ? "badge-green"
-                                : booking.status === "REJECTED" ||
-                                  booking.status === "CANCELLED"
+                                : visit.status === "DECLINED" ||
+                                    visit.status === "CANCELLED"
                                   ? "badge-red"
                                   : "badge-amber"
                             }`}
                           >
-                            {booking.status}
+                            {visit.status}
                           </span>
                         </td>
                         <td>
-                          {booking.status === "PENDING" && (
-                            <button
-                              className="button button-ghost btn-sm"
-                              onClick={() => {
-                                cancelBookingRequest(booking.id, session.email);
-                                setBookings(bookings.filter((b) => b.id !== booking.id));
-                              }}
-                            >
-                              Cancel Visit
-                            </button>
+                          {visit.status === "PENDING" && (
+                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                              {isSeller && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="button button-primary"
+                                    onClick={() => void updateStatus(visit.id, "CONFIRMED")}
+                                  >
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="button button-ghost"
+                                    onClick={() => void updateStatus(visit.id, "DECLINED")}
+                                  >
+                                    Decline
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                className="button button-ghost"
+                                onClick={() => void updateStatus(visit.id, "CANCELLED")}
+                              >
+                                Cancel
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>

@@ -27,8 +27,6 @@ export function PromotedCarousel({
   const [imageFailedFor, setImageFailedFor] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
 
-  // Auto-advance the promoted carousel; paused on hover/focus/interaction and
-  // disabled when the visitor prefers reduced motion.
   useEffect(() => {
     if (paused || properties.length <= 1) return;
     if (
@@ -46,7 +44,7 @@ export function PromotedCarousel({
   if (!properties.length) {
     return (
       <div className="featured-empty">
-        Promoted properties will appear here after YuTara verification.
+        Featured sample listings appear here only after publication review approval.
       </div>
     );
   }
@@ -72,14 +70,14 @@ export function PromotedCarousel({
       : property.description;
 
   const imageFailed = imageFailedFor === property.id;
-  const imageAlt = `${property.title} in ${property.barangay}, Panabo City`;
+  const imageAlt = `${property.title} in Barangay ${property.barangay}, Panabo City (illustrative demo photo)`;
   const imageStyle = { objectPosition: property.imagePosition || "center" };
 
   const renderImage = (className: string) =>
     imageFailed ? (
       <div className={`${className} featured-image-fallback`}>
         <strong>YuTara</strong>
-        <span>Property image unavailable</span>
+        <span>Sample image unavailable</span>
       </div>
     ) : (
       <Image
@@ -96,12 +94,13 @@ export function PromotedCarousel({
 
   const badges = (
     <div className="featured-badges">
-      <span className="badge badge-promoted">Promoted</span>
+      <span className="badge badge-promoted">Featured Sample (Demo)</span>
     </div>
   );
 
   const saveButton = (
     <button
+      type="button"
       className="icon-button featured-save"
       aria-label={
         saved.includes(property.id) ? "Remove saved property" : "Save property"
@@ -110,13 +109,13 @@ export function PromotedCarousel({
     >
       <Heart
         size={17}
-        fill={saved.includes(property.id) ? "#bc7046" : "none"}
+        fill={saved.includes(property.id) ? "#8B4A20" : "none"}
       />
     </button>
   );
 
   const viewButton = (
-    <button className="button button-primary" onClick={() => onOpen(property)}>
+    <button type="button" className="button button-primary" onClick={() => onOpen(property)}>
       View property <ArrowRight size={15} />
     </button>
   );
@@ -125,8 +124,9 @@ export function PromotedCarousel({
     <div className="featured-dots">
       {properties.map((item, index) => (
         <button
+          type="button"
           key={item.id}
-          aria-label={`Show promoted property ${index + 1}`}
+          aria-label={`Show featured sample property ${index + 1}`}
           aria-current={index === active ? "true" : undefined}
           className={index === active ? "active" : ""}
           onClick={() => setActive(index)}
@@ -164,6 +164,7 @@ export function PromotedCarousel({
         {renderImage("featured-image")}
         <div className="featured-overlay" />
         <button
+          type="button"
           className="featured-save featured-save-desktop"
           aria-label={
             saved.includes(property.id) ? "Remove saved property" : "Save property"
@@ -172,27 +173,29 @@ export function PromotedCarousel({
         >
           <Heart
             size={17}
-            fill={saved.includes(property.id) ? "#bc7046" : "none"}
-            color={saved.includes(property.id) ? "#bc7046" : "currentColor"}
+            fill={saved.includes(property.id) ? "#8B4A20" : "none"}
+            color={saved.includes(property.id) ? "#8B4A20" : "currentColor"}
           />
         </button>
         <div className="featured-content">
           {badges}
-          <div className="property-type">{property.type || property.propertyType} lot</div>
+          <div className="property-type">
+            {property.type || property.propertyType} lot · Demo document review
+          </div>
           <h3 className="featured-title">{property.title}</h3>
           <p className="featured-location">
-            <MapPin size={15} /> {property.barangay}, {property.city},{" "}
+            <MapPin size={15} /> Barangay {property.barangay}, {property.city},{" "}
             {property.province}
           </p>
           <div className="featured-price">{money(property.price)}</div>
           <div className="featured-meta">
-            {property.area.toLocaleString()} sqm <span>•</span> {property.type || property.propertyType}
+            {property.area.toLocaleString()} sqm <span>•</span>{" "}
+            {property.type || property.propertyType}
           </div>
-          <div className="featured-actions">
-            {viewButton}
-          </div>
+          <div className="featured-actions">{viewButton}</div>
         </div>
       </div>
+
       <article key={`${property.id}-mobile`} className="featured-mobile-card">
         <div className="featured-mobile-image">
           {renderImage("featured-image")}
@@ -202,11 +205,12 @@ export function PromotedCarousel({
           <h3>{property.title}</h3>
           <p className="featured-mobile-description">{description}</p>
           <p className="featured-location">
-            <MapPin size={15} /> {property.barangay}, {property.city}
+            <MapPin size={15} /> Barangay {property.barangay}, {property.city}
           </p>
           <div className="featured-mobile-price">{money(property.price)}</div>
           <div className="featured-meta">
-            {property.area.toLocaleString()} sqm <span>•</span> {property.type || property.propertyType}
+            {property.area.toLocaleString()} sqm <span>•</span>{" "}
+            {property.type || property.propertyType}
           </div>
           <div className="featured-mobile-actions">
             {viewButton}
@@ -215,32 +219,37 @@ export function PromotedCarousel({
         </div>
         <div className="featured-mobile-controls">
           <button
+            type="button"
             className="featured-arrow"
-            aria-label="Previous promoted property"
+            aria-label="Previous featured property"
             onClick={() => move(-1)}
           >
             <ChevronLeft size={21} />
           </button>
           {dots}
           <button
+            type="button"
             className="featured-arrow"
-            aria-label="Next promoted property"
+            aria-label="Next featured property"
             onClick={() => move(1)}
           >
             <ChevronRight size={21} />
           </button>
         </div>
       </article>
+
       <button
+        type="button"
         className="featured-arrow featured-arrow-left"
-        aria-label="Previous promoted property"
+        aria-label="Previous featured property"
         onClick={() => move(-1)}
       >
         <ChevronLeft size={21} />
       </button>
       <button
+        type="button"
         className="featured-arrow featured-arrow-right"
-        aria-label="Next promoted property"
+        aria-label="Next featured property"
         onClick={() => move(1)}
       >
         <ChevronRight size={21} />
@@ -248,8 +257,9 @@ export function PromotedCarousel({
       <div className="featured-dots">
         {properties.map((item, index) => (
           <button
+            type="button"
             key={item.id}
-            aria-label={`Show promoted property ${index + 1}`}
+            aria-label={`Show featured property ${index + 1}`}
             className={index === active ? "active" : ""}
             onClick={() => setActive(index)}
           />

@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { YuTaraLogo } from "./YuTaraLogo";
-import { clearStoredSession, DemoUser } from "@/lib/demo-auth";
+import { DemoUser, logoutSession } from "@/lib/demo-auth";
 import { setStoredTheme } from "@/lib/theme";
 import { useAutoHideHeader } from "@/lib/use-auto-hide-header";
 
@@ -44,13 +44,13 @@ export function AppHeader({
       ? "/agency"
       : "/marketplace";
   const dashboardLabel = isAdmin
-    ? "Land Listings"
+    ? "Admin Console"
     : isAgency
-      ? "Agency Portal"
+      ? "Reviewer Workspace (Demo)"
       : "Marketplace";
 
-  const handleLogout = () => {
-    clearStoredSession();
+  const handleLogout = async () => {
+    await logoutSession();
     setStoredTheme("light");
     setMobileNavOpen(false);
     setAccountMenuOpen(false);
@@ -329,10 +329,10 @@ export function AppHeader({
                       Inquiries
                     </Link>
                     <Link href="/bookings" className={pathname === "/bookings" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
-                      Bookings
+                      Site Visits
                     </Link>
                     <Link href="/transactions" className={pathname === "/transactions" ? "drawer-nav-active" : undefined} onClick={() => setMobileNavOpen(false)}>
-                      Transactions
+                      Progress Tracker
                     </Link>
                   </>
                 )}

@@ -2,38 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { formatMoney } from "@/lib/marketplace";
-import {
-  readTransactions,
-  TRANSACTIONS_EVENT,
-  Transaction,
-} from "@/lib/transactions";
+import { apiGetProgress, type ApiProgressRecord } from "@/lib/api-client";
+import { getProgressStageLabel } from "@/lib/listing-workflow";
 
 export function AgencyTransactionDesk() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [records, setRecords] = useState<ApiProgressRecord[]>([]);
 
   useEffect(() => {
-    const sync = async () => {
-      const data = await readTransactions();
-      setTransactions(data);
-    };
-    sync();
-    window.addEventListener(TRANSACTIONS_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(TRANSACTIONS_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
+    void apiGetProgress().then((res) => {
+      if (res.ok && res.data) {
+        setRecords(res.data.records);
+      }
+    });
   }, []);
 
-  const agency = transactions.filter(
-    (tx) =>
-      tx.stage !== "COMPLETED" && tx.stage !== "CANCELLED",
+  const active = records.filter(
+    (rec) => rec.stage !== "RECORDED_COMPLETE" && rec.stage !== "CANCELLED",
   );
 
-  if (!agency.length) {
+  if (!active.length) {
     return (
       <p className="muted">
-        No transactions currently being handled by the agency.
+        No active progress records in the Demo review queue.
       </p>
     );
   }
@@ -43,35 +33,37 @@ export function AgencyTransactionDesk() {
       <table className="table">
         <thead>
           <tr>
-            <th>Transaction</th>
+            <th>Record</th>
             <th>Buyer / Seller</th>
             <th>Property</th>
-            <th>Stage</th>
-            <th>Sale price</th>
-            <th>Agency fee</th>
+            <th>Reported Stage</th>
+            <th>Seller Asking</th>
           </tr>
         </thead>
         <tbody>
-          {agency.map((tx) => (
-            <tr key={tx.id}>
+          {active.map((rec) => (
+            <tr key={rec.id}>
               <td>
-                <code className="tx-ref">{tx.id}</code>
+                <code className="tx-ref">{rec.id}</code>
               </td>
               <td>
-                <strong>{tx.buyerName}</strong>
+                <strong>{rec.buyerName}</strong>
                 <br />
-                <span className="muted">{tx.sellerName}</span>
+                <span className="muted">{rec.sellerName}</span>
               </td>
               <td>
-                <strong>{tx.propertyTitle}</strong>
+                <strong>{rec.propertyTitle}</strong>
                 <br />
-                <span className="muted">{tx.barangay}, {tx.city}</span>
+                <span className="muted">
+                  Barangay {rec.barangay}, {rec.city}
+                </span>
               </td>
               <td>
-                <span className="badge badge-status">{tx.stage.replaceAll("_", " ")}</span>
+                <span className="badge badge-status">
+                  {getProgressStageLabel(rec.stage, false)}
+                </span>
               </td>
-              <td>{formatMoney(tx.salePrice)}</td>
-              <td>{formatMoney(tx.agencyFee)}</td>
+              <td>{formatMoney(rec.askingPrice)}</td>
             </tr>
           ))}
         </tbody>

@@ -1,33 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageCircle, MapPin } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { AppLayout } from "@/components/AppLayout";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
-import { readInquiries, Inquiry } from "@/lib/inquiries";
-import { readProperties } from "@/lib/property-store";
-import type { Property } from "@/lib/marketplace";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+import { apiGetInquiries, type ApiInquiry } from "@/lib/api-client";
 
 export default function InquiriesPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
-  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
-  const [properties, setProperties] = useState<Property[]>([]);
+  const [inquiries, setInquiries] = useState<ApiInquiry[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const load = async () => {
-      const current = getStoredSession();
+      const current = await syncServerSession();
       setSession(current);
-      const [inqs, props] = await Promise.all([
-        readInquiries(),
-        readProperties(),
-      ]);
-      setInquiries(inqs);
-      setProperties(props);
+      if (current) {
+        const res = await apiGetInquiries();
+        if (res.ok && res.data) {
+          setInquiries(res.data.inquiries);
+        }
+      }
       setLoaded(true);
     };
-    load();
+    void load();
   }, []);
 
   if (!loaded) {
@@ -35,8 +32,6 @@ export default function InquiriesPage() {
       <div className="app-shell">
         <main className="workspace">
           <div className="container">
-            <div className="eyebrow">Inquiries</div>
-            <h1 className="display">Inquiries</h1>
             <div className="empty-state">
               <span className="spinner" />
             </div>
@@ -52,11 +47,14 @@ export default function InquiriesPage() {
         <main className="workspace">
           <div className="container">
             <div className="eyebrow">Inquiries</div>
-            <h1 className="display">Inquiries</h1>
+            <h1 className="display">My Inquiries</h1>
             <div className="empty-state">
-              <MessageCircle size={48} />
-              <h3>Please sign in to view your inquiries.</h3>
-              <p>Sign in to see messages from property sellers.</p>
+              <MessageCircle size={40} />
+              <h3>Sign in to view your inquiries.</h3>
+              <p>Inquiries are private to the buyer and listing seller.</p>
+              <Link href="/login?next=/inquiries" className="btn btn-primary">
+                Log In
+              </Link>
             </div>
           </div>
         </main>
@@ -64,33 +62,27 @@ export default function InquiriesPage() {
     );
   }
 
-  const propertyMap = new Map(properties.map((p) => [p.id, p]));
-
   return (
     <div className="app-shell">
-      <AppLayout
-        session={session}
-        pageTitle="Inquiries"
-        showSearch={false}
-      >
+      <AppLayout session={session} pageTitle="Inquiries" showSearch={false}>
         <div className="container">
           <div className="section-heading">
             <div>
-              <div className="eyebrow">My Inquiries</div>
+              <div className="eyebrow">Direct Messages</div>
               <h1>Inquiries</h1>
-              <p>
-                View and manage your messages to property sellers.
+              <p className="muted">
+                Inquiries communicate non-binding interest directly between
+                buyer and seller. No payment is processed.
               </p>
             </div>
           </div>
 
           {inquiries.length === 0 ? (
             <div className="empty-state">
-              <MessageCircle size={48} />
+              <MessageCircle size={40} />
               <h3>No inquiries yet.</h3>
               <p>
-                Send an inquiry from a property listing to start a conversation
-                with a seller.
+                Open any published Panabo listing to contact the seller directly.
               </p>
               <Link href="/marketplace" className="btn btn-primary">
                 Browse Marketplace
@@ -102,40 +94,45 @@ export default function InquiriesPage() {
                 <thead>
                   <tr>
                     <th>Property</th>
-                    <th>Location</th>
-                    <th>Message</th>
+                    <th>Counterparty</th>
+                    <th>Message &amp; Reply</th>
                     <th>Date</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {inquiries.map((inquiry) => {
-                    const property = propertyMap.get(inquiry.propertyId);
-                    return (
-                      <tr key={inquiry.id}>
-                        <td>
+                  {inquiries.map((inquiry) => (
+                    <tr key={inquiry.id}>
+                      <td>
+                        <Link
+                          href={`/marketplace/${inquiry.propertyId}`}
+                          className="button-link"
+                        >
                           <strong>{inquiry.propertyTitle}</strong>
-                        </td>
-                        <td>
-                          {property ? (
-                            <>
-                              <MapPin size={12} />{" "}
-                              {property.barangay}, {property.city}
-                            </>
-                          ) : (
-                            <span className="muted">—</span>
-                          )}
-                        </td>
-                        <td>{inquiry.message}</td>
-                        <td>{new Date(inquiry.createdAt).toLocaleDateString()}</td>
-                        <td>
-                          <span className="badge badge-green">
-                            {inquiry.status}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                        </Link>
+                      </td>
+                      <td>
+                        {inquiry.buyerEmail.toLowerCase() ===
+                        session.email.toLowerCase()
+                          ? `Seller: ${inquiry.sellerName}`
+                          : `Buyer: ${inquiry.buyerName}`}
+                      </td>
+                      <td>
+                        <div>{inquiry.message}</div>
+                        {inquiry.reply && (
+                          <div className="muted" style={{ fontSize: "0.82rem", marginTop: 4 }}>
+                            <strong>Reply:</strong> {inquiry.reply}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {new Date(inquiry.createdAt).toLocaleDateString("en-PH")}
+                      </td>
+                      <td>
+                        <span className="badge badge-green">{inquiry.status}</span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

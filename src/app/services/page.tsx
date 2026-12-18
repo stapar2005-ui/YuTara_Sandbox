@@ -1,27 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
-  ClipboardCheck,
+  CalendarDays,
+  Check,
   Compass,
-  Handshake,
-  Landmark,
+  FileCheck2,
+  Info,
   Map,
-  SlidersHorizontal,
+  Search,
+  UserCheck,
 } from "lucide-react";
 import { AppNav } from "@/components/AppNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { Reveal } from "@/components/Reveal";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+import { apiSubmitPricingInterest } from "@/lib/api-client";
+import {
+  CORE_SERVICES,
+  PROPOSED_PRICING_PLANS,
+  SITE_IDENTITY,
+  type ProposedPlanId,
+} from "@/lib/site-config";
+
+function ServiceIcon({ id }: { id: string }) {
+  switch (id) {
+    case "find-properties":
+      return <Search size={20} />;
+    case "document-review":
+      return <FileCheck2 size={20} />;
+    case "site-visits":
+      return <CalendarDays size={20} />;
+    case "progress-tracking":
+      return <Activity size={20} />;
+    case "account-setup":
+      return <UserCheck size={20} />;
+    default:
+      return <Map size={20} />;
+  }
+}
 
 export default function ServicesPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<ProposedPlanId>("featured");
+  const [roleType, setRoleType] = useState<"BUYER" | "SELLER" | "BROKER" | "EVALUATOR">("SELLER");
+  const [willingness, setWillingness] = useState<
+    "YES_AT_PROPOSED" | "YES_IF_LOWER" | "UNDECIDED" | "NO"
+  >("YES_AT_PROPOSED");
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackMsg, setFeedbackMsg] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSession(getStoredSession()), 0);
-    return () => window.clearTimeout(timer);
+    void syncServerSession().then(setSession);
   }, []);
+
+  async function handleInterestSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    setFeedbackError("");
+    setFeedbackMsg("");
+
+    const res = await apiSubmitPricingInterest({
+      planId: selectedPlan,
+      roleType,
+      willingnessToPay: willingness,
+      note: note.trim() || undefined,
+    });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setFeedbackError(res.error || "Could not record feedback.");
+      return;
+    }
+    setFeedbackMsg(
+      res.data?.message ||
+        "Non-binding willingness-to-pay feedback recorded in Demo mode. No payment was collected.",
+    );
+    setNote("");
+  }
 
   return (
     <div className="app-shell">
@@ -31,14 +92,12 @@ export default function ServicesPage() {
         <div className="container">
           <div className="section-heading" style={{ marginBottom: 0 }}>
             <div>
-              <div className="eyebrow">Services Offered</div>
-              <h2>How We Help</h2>
-              <p>
-                Simple tools to browse, book, and transfer land.
-              </p>
+              <div className="eyebrow">Services &amp; Proposed Pricing Experiment</div>
+              <h1>Tools for clear Panabo land discovery.</h1>
+              <p>{SITE_IDENTITY.serviceDescription}</p>
             </div>
             <span className="carto-coord-tag">
-              <Compass size={14} /> 6 Simple Services
+              <Compass size={14} /> 6 Core Services
             </span>
           </div>
         </div>
@@ -47,137 +106,189 @@ export default function ServicesPage() {
       <section className="section fade-up">
         <div className="container">
           <div className="services-grid">
-            <Reveal delay={40}>
-              <div className="card">
-                <div className="card-body">
-                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
-                    <Map size={20} />
+            {CORE_SERVICES.map((service, index) => (
+              <Reveal key={service.id} delay={index * 45}>
+                <div className="card" id={service.id}>
+                  <div className="card-body">
+                    <div className="feature-icon" style={{ marginBottom: "1rem" }}>
+                      <ServiceIcon id={service.id} />
+                    </div>
+                    <h3>{service.title}</h3>
+                    <p>{service.summary}</p>
+                    <Link href={service.href} className="button-link" style={{ fontSize: "0.875rem" }}>
+                      Open {service.title.toLowerCase()} →
+                    </Link>
                   </div>
-                  <h3>Land Listings</h3>
-                  <p>Real photos, lot sizes, and clear prices in Panabo.</p>
                 </div>
-              </div>
-            </Reveal>
-            <Reveal delay={90}>
-              <div className="card">
-                <div className="card-body">
-                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
-                    <SlidersHorizontal size={20} />
-                  </div>
-                  <h3>Quick Search</h3>
-                  <p>Filter fast by area, lot type, budget, or map.</p>
-                </div>
-              </div>
-            </Reveal>
-            <Reveal delay={140}>
-              <div className="card">
-                <div className="card-body">
-                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
-                    <Handshake size={20} />
-                  </div>
-                  <h3>Direct Chat</h3>
-                  <p>Message owners and book site visits online.</p>
-                </div>
-              </div>
-            </Reveal>
-            <Reveal delay={190}>
-              <div className="card">
-                <div className="card-body">
-                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
-                    <ClipboardCheck size={20} />
-                  </div>
-                  <h3>Online Booking</h3>
-                  <p>Reserve your chosen lot and check status anytime.</p>
-                </div>
-              </div>
-            </Reveal>
-            <Reveal delay={240}>
-              <div className="card">
-                <div className="card-body">
-                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
-                    <Activity size={20} />
-                  </div>
-                  <h3>Live Tracking</h3>
-                  <p>Follow every step from payment to title release.</p>
-                </div>
-              </div>
-            </Reveal>
-            <Reveal delay={290}>
-              <div className="card">
-                <div className="card-body">
-                  <div className="feature-icon" style={{ marginBottom: "1rem" }}>
-                    <Landmark size={20} />
-                  </div>
-                  <h3>Title Transfer</h3>
-                  <p>Our partner agency guides signing and documents.</p>
-                </div>
-              </div>
-            </Reveal>
+              </Reveal>
+            ))}
           </div>
 
-          <Reveal delay={100}>
-            <div className="carto-notice-grass">
-              <div className="eyebrow" style={{ marginBottom: "0.45rem" }}>
-                Free for Sellers
+          <div id="pricing-experiment" className="yt-pricing-section">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow">Proposed Pricing / Willingness-to-Pay Experiment</div>
+                <h2>Non-transactional pricing preview (No charges in Demo)</h2>
+                <p>
+                  YuTara does not charge percentage commissions, down payments,
+                  booking fees, or escrow fees. The proposed fixed software
+                  options below are non-transactional and subject to legal
+                  counsel review under RA 9646 before any commercial activation.
+                </p>
               </div>
-              <h3>List your land for ₱0.</h3>
-              <p>
-                No listing fees or subscriptions — you only pay when your lot sells.
-              </p>
             </div>
-          </Reveal>
+
+            <div className="yt-pricing-grid">
+              {PROPOSED_PRICING_PLANS.map((plan) => (
+                <article
+                  key={plan.id}
+                  className={`yt-pricing-card ${selectedPlan === plan.id ? "selected" : ""}`}
+                >
+                  <div className="yt-pricing-head">
+                    <span className="yt-pricing-badge">{plan.badge}</span>
+                    <h3>{plan.name}</h3>
+                    <div className="yt-pricing-amount">{plan.priceLabel}</div>
+                    <p className="yt-pricing-audience">{plan.audience}</p>
+                  </div>
+                  <p className="yt-pricing-summary">{plan.summary}</p>
+                  <ul className="yt-pricing-notes">
+                    {plan.notes.map((item) => (
+                      <li key={item}>
+                        <Check size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className={`btn ${selectedPlan === plan.id ? "btn-primary" : "btn-ghost"}`}
+                    onClick={() => {
+                      setSelectedPlan(plan.id);
+                      document
+                        .getElementById("wtp-form")
+                        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }}
+                  >
+                    {selectedPlan === plan.id ? "Selected for feedback" : "Express interest (No charge)"}
+                  </button>
+                </article>
+              ))}
+            </div>
+
+            <div id="wtp-form" className="yt-wtp-card">
+              <div className="yt-wtp-head">
+                <div className="eyebrow">Optional Non-Binding Feedback</div>
+                <h3>Share your willingness to pay</h3>
+                <p className="muted">
+                  {SITE_IDENTITY.simulationNoPaymentNotice}. Submitting this
+                  form records optional validation interest only and never bills
+                  you or creates a subscription.
+                </p>
+              </div>
+
+              <form onSubmit={handleInterestSubmit} className="yt-wtp-form">
+                <label className="form-label">
+                  Proposed option
+                  <select
+                    className="form-input"
+                    value={selectedPlan}
+                    onChange={(e) => setSelectedPlan(e.target.value as ProposedPlanId)}
+                  >
+                    {PROPOSED_PRICING_PLANS.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} — {plan.priceLabel}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="form-label">
+                  Your perspective
+                  <select
+                    className="form-input"
+                    value={roleType}
+                    onChange={(e) =>
+                      setRoleType(
+                        e.target.value as "BUYER" | "SELLER" | "BROKER" | "EVALUATOR",
+                      )
+                    }
+                  >
+                    <option value="SELLER">Landowner / Seller</option>
+                    <option value="BUYER">Prospective Buyer</option>
+                    <option value="BROKER">Licensed Real Estate Broker</option>
+                    <option value="EVALUATOR">Evaluator / Reviewer</option>
+                  </select>
+                </label>
+
+                <label className="form-label">
+                  Would you consider this proposed fixed rate in a future pilot?
+                  <select
+                    className="form-input"
+                    value={willingness}
+                    onChange={(e) =>
+                      setWillingness(
+                        e.target.value as
+                          | "YES_AT_PROPOSED"
+                          | "YES_IF_LOWER"
+                          | "UNDECIDED"
+                          | "NO",
+                      )
+                    }
+                  >
+                    <option value="YES_AT_PROPOSED">Yes, at the proposed rate</option>
+                    <option value="YES_IF_LOWER">Only at a lower rate</option>
+                    <option value="UNDECIDED">Undecided / need more detail</option>
+                    <option value="NO">No, prefer free tier only</option>
+                  </select>
+                </label>
+
+                <label className="form-label" style={{ gridColumn: "1 / -1" }}>
+                  Optional comment (do not include personal IDs or payment details)
+                  <textarea
+                    className="form-input form-textarea"
+                    rows={2}
+                    maxLength={500}
+                    placeholder="What software features or review transparency matter most to you?"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                </label>
+
+                <div style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={submitting}
+                  >
+                    {submitting ? "Recording feedback…" : "Submit Interest (₱0 Charged)"}
+                  </button>
+                  <span className="muted" style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Info size={14} aria-hidden="true" />
+                    No billing, checkout, or card input is active in Demo mode.
+                  </span>
+                </div>
+              </form>
+
+              {feedbackError && (
+                <p className="form-error" role="alert" style={{ marginTop: 12 }}>
+                  {feedbackError}
+                </p>
+              )}
+              {feedbackMsg && (
+                <p className="yt-success-banner" role="status" style={{ marginTop: 12 }}>
+                  {feedbackMsg}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div style={{ marginTop: "2rem" }}>
+            <DocumentDisclaimer />
+          </div>
         </div>
       </section>
 
-      <footer className="public-footer">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="footer-brand-text">YuTara</div>
-            <div className="footer-slogan">Yuta ba? YuTara!</div>
-            <p className="footer-description">
-              Buy and sell land in Panabo City with clear listings and guided title transfer.
-            </p>
-          </div>
-          <div>
-            <div className="footer-heading">Quick Links</div>
-            <ul className="footer-links">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/marketplace">Marketplace</Link></li>
-              <li><Link href="/about">About Us</Link></li>
-              <li><Link href="/services">Services Offered</Link></li>
-              <li><Link href="/contact">Contact Us</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="footer-heading">Services</div>
-            <ul className="footer-links">
-              <li><Link href="/">Digital Land Marketplace</Link></li>
-              <li><Link href="/">Property Discovery</Link></li>
-              <li><Link href="/">Buyer-Seller Connection</Link></li>
-              <li><Link href="/">Digital Reservation</Link></li>
-              <li><Link href="/">Transaction Tracking</Link></li>
-              <li><Link href="/">Agency-Assisted Transfer</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="footer-heading">Contact</div>
-            <ul className="footer-links">
-              <li><Link href="/">Panabo City, Davao del Norte</Link></li>
-              <li><Link href="/">support@yutara.com</Link></li>
-              <li><Link href="/">+63 917 123 4567</Link></li>
-            </ul>
-            <div className="footer-social">
-              <Link href="/">facebook</Link>
-              <Link href="/">twitter</Link>
-              <Link href="/">instagram</Link>
-            </div>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span className="footer-bottom-text">© 2024 YuTara Marketplace. All rights reserved.</span>
-          <span className="footer-bottom-text">Internal verification does not replace legal or government due diligence.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

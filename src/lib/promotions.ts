@@ -1,40 +1,60 @@
-import { updateProperty } from "./property-store";
+import { apiUpdateListing } from "./api-client";
+import { emitPropertiesChange } from "./property-store";
 
-export type PromoOption = { days: number; label: string; price: number };
+export type PromoOption = {
+  id: "basic" | "featured";
+  days: number;
+  label: string;
+  price: number;
+  description: string;
+  nonTransactional: true;
+};
 
-/** Simulated promotion packages. Longer windows cost more. */
+/**
+ * Proposed pricing experiment options (non-transactional in Demo mode).
+ * Zero payment is charged. Featured placement applies ONLY to already-published
+ * listings and never overrides document review.
+ */
 export const PROMO_OPTIONS: PromoOption[] = [
-  { days: 7, label: "1 week", price: 700 },
-  { days: 14, label: "2 weeks", price: 1200 },
-  { days: 30, label: "1 month", price: 1800 },
-  { days: 90, label: "3 months", price: 4500 },
+  {
+    id: "basic",
+    days: 0,
+    label: "Basic listing — Free (₱0)",
+    price: 0,
+    description: "Standard listing placement after document review approval.",
+    nonTransactional: true,
+  },
+  {
+    id: "featured",
+    days: 30,
+    label: "Featured listing — Proposed ₱299/month (Demo preview)",
+    price: 299,
+    description:
+      "Optional visibility highlight for eligible published listings. No charge in Demo.",
+    nonTransactional: true,
+  },
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Promote a listing for a number of days starting now. */
-export async function promoteLand(id: number, days: number): Promise<boolean> {
-  const until = new Date(Date.now() + days * DAY_MS).toISOString();
-  return updateProperty(id, {
-    promoted: true,
-    promotionUntil: until,
-    promotionDays: days,
-  });
+/**
+ * Toggle demo featured placement on an owner's already-published listing.
+ * Server rejects non-published listings and charges ₱0.
+ */
+export async function toggleDemoFeaturedListing(
+  id: number,
+  promoted: boolean,
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await apiUpdateListing(id, { promoted });
+  if (res.ok) {
+    emitPropertiesChange();
+    return { ok: true };
+  }
+  return { ok: false, error: res.error };
 }
 
-export async function endPromotion(id: number): Promise<boolean> {
-  return updateProperty(id, {
-    promoted: false,
-    promotionUntil: undefined,
-    promotionDays: undefined,
-  });
-}
-
-/** Format a promotion end date for display (pure — input only). */
 export function promotionEndLabel(iso?: string): string {
-  if (!iso) return "active";
+  if (!iso) return "Demo preview (no charge)";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "active";
+  if (Number.isNaN(date.getTime())) return "Demo preview (no charge)";
   return date.toLocaleDateString("en-PH", {
     month: "short",
     day: "numeric",

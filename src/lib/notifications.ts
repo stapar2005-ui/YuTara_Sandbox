@@ -1,6 +1,5 @@
-import { readInquiries } from "./inquiries";
-import { readTransactions } from "./transactions";
 import type { Property } from "./marketplace";
+import { apiGetInquiries, apiGetSiteVisits } from "./api-client";
 
 export type NotificationCounts = {
   inquiries: number;
@@ -9,24 +8,32 @@ export type NotificationCounts = {
 };
 
 /**
- * Notifications for a seller: new buyer inquiries and new booking requests on
- * the listings this account owns.
+ * Counts unread seller inquiries and pending site-visit requests via server APIs.
  */
 export async function notificationsFor(
   email: string | null | undefined,
-  properties: Property[],
+  _properties: Property[],
 ): Promise<NotificationCounts> {
-  if (!email) return { inquiries: 0, bookings: 0, total: 0 };
-  const myIds = new Set(
-    properties
-      .filter((property) => property.sellerEmail === email)
-      .map((property) => property.id),
-  );
-  const inquiries = (await readInquiries()).filter(
-    (inquiry) => inquiry.status === "NEW" && myIds.has(inquiry.propertyId),
-  ).length;
-  const bookings = (await readTransactions()).filter(
-    (tx) => tx.sellerId === email && tx.stage === "BOOKING_REQUESTED",
-  ).length;
+  void _properties;
+  if (!email || typeof window === "undefined") {
+    return { inquiries: 0, bookings: 0, total: 0 };
+  }
+  const lower = email.toLowerCase();
+  const [inqRes, visitRes] = await Promise.all([
+    apiGetInquiries(),
+    apiGetSiteVisits(),
+  ]);
+  const inquiries =
+    inqRes.ok && inqRes.data
+      ? inqRes.data.inquiries.filter(
+          (i) => i.status === "NEW" && i.sellerEmail.toLowerCase() === lower,
+        ).length
+      : 0;
+  const bookings =
+    visitRes.ok && visitRes.data
+      ? visitRes.data.siteVisits.filter(
+          (v) => v.status === "PENDING" && v.sellerEmail.toLowerCase() === lower,
+        ).length
+      : 0;
   return { inquiries, bookings, total: inquiries + bookings };
 }

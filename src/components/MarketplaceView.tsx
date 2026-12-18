@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Compass, Filter, MapPin, Search } from "lucide-react";
-import { getListingStatus, Property } from "@/lib/marketplace";
+import { isActiveListing, Property } from "@/lib/marketplace";
 import { PANABO_BARANGAYS } from "@/lib/yutara-config";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PromotedCarousel } from "@/components/PromotedCarousel";
+import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { DemoUser } from "@/lib/demo-auth";
 
 export function MarketplaceView({
@@ -50,25 +51,57 @@ export function MarketplaceView({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [minArea, setMinArea] = useState("");
+  const [maxArea, setMaxArea] = useState("");
+
+  const areaFiltered = useMemo(() => {
+    return filtered.filter((property) => {
+      if (minArea && property.area < Number(minArea)) return false;
+      if (maxArea && property.area > Number(maxArea)) return false;
+      return true;
+    });
+  }, [filtered, minArea, maxArea]);
+
   const showSearchResults =
     hasSearched ||
     Boolean(query.trim()) ||
     type !== "All types" ||
     barangay !== "All barangays" ||
     Boolean(minPrice) ||
-    Boolean(maxPrice);
+    Boolean(maxPrice) ||
+    Boolean(minArea) ||
+    Boolean(maxArea);
 
-  const promoted = filtered.filter((property) => property.promoted);
-  const nonPromoted = filtered.filter((property) => !property.promoted);
+  const promoted = areaFiltered.filter((property) => property.promoted);
+  const nonPromoted = areaFiltered.filter((property) => !property.promoted);
 
-  const renderCards = (items: Property[], heading: string, eyebrow: string, showWhenEmpty: boolean = true) => {
+  const clearAllFilters = () => {
+    setQuery("");
+    setType("All types");
+    setBarangay("All barangays");
+    setMinPrice("");
+    setMaxPrice("");
+    setMinArea("");
+    setMaxArea("");
+    setHasSearched(false);
+    setFiltersOpen(false);
+  };
+
+  const renderCards = (
+    items: Property[],
+    heading: string,
+    eyebrow: string,
+    showWhenEmpty = true,
+  ) => {
     if (items.length === 0 && !showWhenEmpty) return null;
     return (
       <section className="market-section">
         <div className="market-section-heading">
           <div>
             <div className="eyebrow">{eyebrow}</div>
-            <h2>{heading}</h2>
+            <h2>
+              {heading} ({items.length})
+            </h2>
           </div>
         </div>
         {items.length ? (
@@ -87,15 +120,8 @@ export function MarketplaceView({
           <div className="empty-state">
             <MapPin size={32} />
             <h3>No properties match your filters.</h3>
-            <p>Try adjusting your search criteria.</p>
-            <button className="btn btn-ghost" onClick={() => {
-              setQuery("");
-              setType("All types");
-              setBarangay("All barangays");
-              setMinPrice("");
-              setMaxPrice("");
-              setHasSearched(false);
-            }}>
+            <p>Try adjusting your barangay, category, price, or lot area range.</p>
+            <button type="button" className="btn btn-ghost" onClick={clearAllFilters}>
               Clear all filters
             </button>
           </div>
@@ -114,14 +140,22 @@ export function MarketplaceView({
       <div className="container">
         <div className="market-top-bar">
           <div className="quick-pills-row" style={{ marginBottom: 0 }}>
-            {["All types", "Residential", "Agricultural", "Commercial", "Industrial"].map((option) => (
+            {["All types", "Residential", "Agricultural", "Commercial"].map((option) => (
               <button
                 key={option}
                 type="button"
                 className={`quick-pill ${type === option ? "active" : ""}`}
                 onClick={() => {
                   setType(option);
-                  if (option === "All types" && !query.trim() && barangay === "All barangays" && !minPrice && !maxPrice) {
+                  if (
+                    option === "All types" &&
+                    !query.trim() &&
+                    barangay === "All barangays" &&
+                    !minPrice &&
+                    !maxPrice &&
+                    !minArea &&
+                    !maxArea
+                  ) {
                     setHasSearched(false);
                   }
                 }}
@@ -130,6 +164,7 @@ export function MarketplaceView({
               </button>
             ))}
           </div>
+
           <div className="market-search-trigger-row" style={{ marginBottom: 0 }}>
             <select
               aria-label="Sort properties"
@@ -140,6 +175,7 @@ export function MarketplaceView({
               <option>Recommended</option>
               <option>Price: Low to High</option>
               <option>Price: High to Low</option>
+              <option>Area: Largest First</option>
               <option>Newest</option>
             </select>
             <Link href="/marketplace/map" className="btn btn-ghost">
@@ -152,12 +188,12 @@ export function MarketplaceView({
               aria-expanded={filtersOpen}
               aria-controls="marketplace-search-panel"
             >
-              <Filter size={16} /> Search Land
+              <Filter size={16} /> Filter Land
             </button>
             {session && (
-              <span className="market-saved-count">
+              <Link href="/saved-lands" className="market-saved-count">
                 {saved.length} {saved.length === 1 ? "saved land" : "saved lands"}
-              </span>
+              </Link>
             )}
           </div>
         </div>
@@ -175,7 +211,7 @@ export function MarketplaceView({
             <input
               type="search"
               aria-label="Search land by name, location, or type"
-              placeholder="Search land by name, location, or type"
+              placeholder="Search Panabo land by title, barangay, or category"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -184,7 +220,7 @@ export function MarketplaceView({
             Search
           </button>
           <div className="filter-group">
-            <label htmlFor="marketplace-property-type">Property type</label>
+            <label htmlFor="marketplace-property-type">Category</label>
             <select
               id="marketplace-property-type"
               value={type}
@@ -195,12 +231,12 @@ export function MarketplaceView({
               <option>Residential</option>
               <option>Agricultural</option>
               <option>Commercial</option>
-              <option>Industrial</option>
-              <option>Other</option>
             </select>
           </div>
           <div className="filter-group">
-            <label htmlFor="marketplace-barangay">Barangay</label>
+            <label htmlFor="marketplace-barangay">
+              Panabo Barangay ({PANABO_BARANGAYS.length})
+            </label>
             <select
               id="marketplace-barangay"
               value={barangay}
@@ -214,7 +250,7 @@ export function MarketplaceView({
             </select>
           </div>
           <div className="filter-group">
-            <label>Price range</label>
+            <label>Asking price (PHP)</label>
             <div className="range-row">
               <input
                 placeholder="Min ₱"
@@ -234,42 +270,49 @@ export function MarketplaceView({
               />
             </div>
           </div>
-          <button
-            className="btn btn-ghost"
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setType("All types");
-              setBarangay("All barangays");
-              setMinPrice("");
-              setMaxPrice("");
-              setHasSearched(false);
-              setFiltersOpen(false);
-            }}
-          >
+          <div className="filter-group">
+            <label>Lot area (sqm)</label>
+            <div className="range-row">
+              <input
+                placeholder="Min sqm"
+                value={minArea}
+                onChange={(event) => setMinArea(event.target.value)}
+                inputMode="numeric"
+                className="input"
+                aria-label="Minimum lot area"
+              />
+              <input
+                placeholder="Max sqm"
+                value={maxArea}
+                onChange={(event) => setMaxArea(event.target.value)}
+                inputMode="numeric"
+                className="input"
+                aria-label="Maximum lot area"
+              />
+            </div>
+          </div>
+          <button className="btn btn-ghost" type="button" onClick={clearAllFilters}>
             Clear
           </button>
         </form>
 
         <div className="market-layout">
-
           <section className="market-results">
             {!showSearchResults && (
               <>
                 <section className="market-promoted-section">
                   <div className="market-section-heading">
                     <div>
-                      <div className="eyebrow">Top Picks</div>
-                      <h2>Featured Lots</h2>
+                      <div className="eyebrow">Featured Sample Listings (Demo)</div>
+                      <h2>Published Panabo Highlights</h2>
                     </div>
-                    <p>
-                      Open for offers right now.
+                    <p className="muted">
+                      Showing only published synthetic demo listings ({areaFiltered.length} total).
                     </p>
                   </div>
                   <PromotedCarousel
-                    properties={promoted.filter(
-                      (property) =>
-                        getListingStatus(property) === "OPEN_FOR_OFFERS",
+                    properties={promoted.filter((property) =>
+                      isActiveListing(property),
                     )}
                     saved={saved}
                     onSave={toggleSave}
@@ -278,41 +321,40 @@ export function MarketplaceView({
                 </section>
 
                 <div className="market-sections">
-                  {renderCards(nonPromoted, "All lots for sale", "All Listings")}
+                  {renderCards(
+                    nonPromoted,
+                    "Published sample listings",
+                    "All Published Listings",
+                  )}
                 </div>
               </>
             )}
 
             {showSearchResults && (
               <div className="market-sections">
-                {renderCards(filtered, "Matching properties", "Search Results")}
+                {renderCards(areaFiltered, "Matching properties", "Search Results")}
               </div>
             )}
 
-            {!showSearchResults && filtered.length === 0 && (
-              <div className="empty-state">
-                <MapPin size={32} />
-                <h3>No lots available.</h3>
-                <p>
-                  Check back soon for new listings.
-                </p>
-              </div>
-            )}
+            <div style={{ marginTop: 24 }}>
+              <DocumentDisclaimer compact />
+            </div>
 
             <div className="market-sell-callout">
               <div>
                 <div className="eyebrow" style={{ marginBottom: "0.35rem" }}>
-                  Sell Your Land
+                  Submit a Listing (Free Basic Option)
                 </div>
                 <h3 style={{ margin: "0 0 0.25rem", fontSize: "1.15rem" }}>
-                  Own a lot in Panabo?
+                  Listing land in Panabo City?
                 </h3>
                 <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--muted-color)" }}>
-                  Post for free. Our partner agency helps handle the transfer.
+                  Basic listing submission is ₱0. New listings stay private
+                  until required documents pass review.
                 </p>
               </div>
-              <button className="btn btn-primary" onClick={onSell}>
-                List Your Land <ArrowRight size={15} />
+              <button type="button" className="btn btn-primary" onClick={onSell}>
+                Submit Land <ArrowRight size={15} />
               </button>
             </div>
           </section>

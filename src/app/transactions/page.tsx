@@ -1,73 +1,89 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FileText, ArrowRight, Handshake } from "lucide-react";
-import { AppLayout } from "@/components/AppLayout";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
-import {
-  readTransactions,
-  STAGE_LABEL,
-  STAGE_ORDER,
-  stageIndex,
-  Transaction,
-  recordSigning,
-} from "@/lib/transactions";
-import { readProperties } from "@/lib/property-store";
-import type { MarketplaceProperty } from "@/lib/marketplace";
-import { formatMoney } from "@/lib/marketplace";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowRight, Check, Clock, FileText, Info, Undo2 } from "lucide-react";
+import { AppLayout } from "@/components/AppLayout";
+import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
+import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+import {
+  apiGetProgress,
+  apiUpdateProgress,
+  type ApiProgressRecord,
+} from "@/lib/api-client";
+import {
+  getProgressStageLabel,
+  PROGRESS_COMPLETION_DISCLAIMER,
+  PROGRESS_STAGE_ORDER,
+  type ProgressStage,
+} from "@/lib/listing-workflow";
+import { formatMoney } from "@/lib/marketplace";
+import { SITE_IDENTITY } from "@/lib/site-config";
 
-const STAGE_PROGRESS_MAP: Record<string, number> = {
-  AGREEMENT_CONFIRMED: 10,
-  BOOKING_REQUESTED: 10,
-  AGENCY_INTAKE: 20,
-  AGENCY_REVIEW: 20,
-  DOCUMENT_COLLECTION: 30,
-  DOCUMENT_REVIEW: 40,
-  PAYMENT_HELD: 40,
-  DOCUMENT_COMPLETION: 50,
-  DOCUMENTS_PREPARED: 50,
-  DEED_PREPARATION: 60,
-  DEED_EXECUTION: 70,
-  PARTIES_SIGNED: 70,
-  BIR_PROCESSING: 80,
-  LOCAL_GOVERNMENT_PROCESSING: 85,
-  REGISTRY_OF_DEEDS_PROCESSING: 90,
-  FUNDS_RELEASED: 90,
-  NEW_TITLE_ISSUANCE: 95,
-  TAX_DECLARATION_UPDATE: 98,
-  COMPLETED: 100,
-};
-
-export default function TransactionsPage() {
+export default function ProgressTrackerPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [properties, setProperties] = useState<MarketplaceProperty[]>([]);
+  const [records, setRecords] = useState<ApiProgressRecord[]>([]);
+  const [productionReviewerEnabled, setProductionReviewerEnabled] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [actionNotice, setActionNotice] = useState<{ id: string; message: string; error?: boolean } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ id: string; text: string; error?: boolean } | null>(
+    null,
+  );
+  const [cancelNotes, setCancelNotes] = useState<Record<string, string>>({});
+
+  const loadProgress = useCallback(async () => {
+    const user = await syncServerSession();
+    setSession(user);
+    if (user) {
+      const res = await apiGetProgress();
+      if (res.ok && res.data) {
+        setRecords(res.data.records);
+        setProductionReviewerEnabled(res.data.productionReviewerEnabled);
+      }
+    }
+    setLoaded(true);
+  }, []);
 
   useEffect(() => {
-    const load = async () => {
-      const current = getStoredSession();
-      setSession(current);
-      const [txs, props] = await Promise.all([
-        readTransactions(),
-        readProperties(),
-      ]);
-      setTransactions(txs);
-      setProperties(props);
-      setLoaded(true);
-    };
-    load();
-  }, []);
+    const t = window.setTimeout(() => {
+      void loadProgress();
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [loadProgress]);
+
+  async function updateStage(
+    record: ApiProgressRecord,
+    stage: ProgressStage,
+    note?: string,
+  ) {
+    setBusyId(record.id);
+    setNotice(null);
+    const res = await apiUpdateProgress(record.id, {
+      stage,
+      note,
+      cancellationReason: stage === "CANCELLED" ? note : undefined,
+    });
+    setBusyId(null);
+    if (!res.ok) {
+      setNotice({
+        id: record.id,
+        text: res.error || "Unable to update progress stage.",
+        error: true,
+      });
+      return;
+    }
+    await loadProgress();
+    setNotice({
+      id: record.id,
+      text: `Progress updated to "${getProgressStageLabel(stage, productionReviewerEnabled)}".`,
+    });
+  }
 
   if (!loaded) {
     return (
       <div className="app-shell">
         <main className="workspace">
           <div className="container">
-            <div className="eyebrow">My Transactions</div>
-            <h1 className="display">My Transactions</h1>
             <div className="empty-state">
               <span className="spinner" />
             </div>
@@ -82,12 +98,15 @@ export default function TransactionsPage() {
       <div className="app-shell">
         <main className="workspace">
           <div className="container">
-            <div className="eyebrow">My Transactions</div>
-            <h1 className="display">My Transactions</h1>
+            <div className="eyebrow">Progress Tracker</div>
+            <h1 className="display">Progress Tracking</h1>
             <div className="empty-state">
-              <FileText size={48} />
-              <h3>Please sign in to view your transactions.</h3>
-              <p>Sign in to track your land transfer progress.</p>
+              <FileText size={40} />
+              <h3>Sign in to view your progress records.</h3>
+              <p>Track reported inquiries, document requests, and review status.</p>
+              <Link href="/login?next=/transactions" className="btn btn-primary">
+                Log In
+              </Link>
             </div>
           </div>
         </main>
@@ -95,53 +114,36 @@ export default function TransactionsPage() {
     );
   }
 
-  const userTransactions = transactions.filter(
-    (tx) => tx.buyerId === session.email || tx.sellerId === session.email,
-  );
-
-  const propertyMap = new Map(properties.map((p: MarketplaceProperty) => [p.id, p]));
-
-  const signTransaction = async (transaction: Transaction, party: "BUYER" | "SELLER") => {
-    setActionNotice(null);
-    try {
-      const updated = await recordSigning(transaction.id, party, party);
-      if (!updated) throw new Error("The transfer documents could not be signed. Refresh and try again.");
-      setTransactions(await readTransactions());
-      setActionNotice({ id: transaction.id, message: "Your signature has been recorded." });
-    } catch (error) {
-      setActionNotice({
-        id: transaction.id,
-        message: error instanceof Error ? error.message : "The transfer documents could not be signed.",
-        error: true,
-      });
-    }
-  };
-
   return (
     <div className="app-shell">
-      <AppLayout
-        session={session}
-        pageTitle="My Transactions"
-        showSearch={false}
-      >
+      <AppLayout session={session} pageTitle="Progress Tracker" showSearch={false}>
         <div className="container">
           <div className="section-heading">
             <div>
-              <div className="eyebrow">My Transactions</div>
-              <h1>My Transactions</h1>
-              <p>
-                Track your land transactions and transfer progress.
+              <div className="eyebrow">5-Stage Progress Tracker</div>
+              <h1>Reported Transaction Progress</h1>
+              <p className="muted">
+                Follow reported milestones from buyer inquiry through document
+                review and completion notes. No money or escrow is processed
+                through YuTara.
               </p>
             </div>
           </div>
 
-          {userTransactions.length === 0 ? (
+          <div className="yt-disclaimer-box yt-disclaimer-compact" style={{ marginBottom: 20 }}>
+            <div className="yt-disclaimer-lead">
+              <Info size={15} aria-hidden="true" />
+              <p>{PROGRESS_COMPLETION_DISCLAIMER}</p>
+            </div>
+          </div>
+
+          {records.length === 0 ? (
             <div className="empty-state">
-              <FileText size={48} />
-              <h3>No transactions yet.</h3>
+              <FileText size={40} />
+              <h3>No active progress records yet.</h3>
               <p>
-                Your transactions will appear here once you have an active
-                booking or purchase.
+                Send an inquiry on a published Panabo City listing to start a
+                non-binding progress record.
               </p>
               <Link href="/marketplace" className="btn btn-primary">
                 Browse Marketplace
@@ -149,105 +151,212 @@ export default function TransactionsPage() {
             </div>
           ) : (
             <div className="tx-list">
-              {userTransactions.map((tx) => {
-                const property = propertyMap.get(tx.propertyId);
-                const party = tx.buyerId === session.email
-                  ? "BUYER"
-                  : tx.sellerId === session.email
-                    ? "SELLER"
-                    : null;
-                const signedByParty = party ? tx.signedBy.includes(party) : false;
-                const documentsReady = tx.stage === "DOCUMENT_COLLECTION" || tx.stage === "DOCUMENTS_PREPARED";
-                const currentStageIndex = stageIndex(tx.stage);
-                const progress =
-                  tx.stage === "CANCELLED" || tx.stage === "TERMINATED" || tx.stage === "ON_HOLD"
-                    ? STAGE_PROGRESS_MAP[tx.stage] || 0
-                    : STAGE_PROGRESS_MAP[tx.stage] ??
-                      ((currentStageIndex + 1) / STAGE_ORDER.length) * 100;
+              {records.map((rec) => {
+                const isCancelled = rec.stage === "CANCELLED";
+                const currentIdx = PROGRESS_STAGE_ORDER.indexOf(rec.stage);
+                const nextStageOptions: { stage: ProgressStage; label: string }[] = [
+                  { stage: "DOCUMENTS_REQUESTED", label: "Mark Documents Requested" },
+                  { stage: "DOCUMENTS_SUBMITTED", label: "Mark Documents Submitted" },
+                  { stage: "RECORDED_COMPLETE", label: "Record Complete (Reported)" },
+                ];
 
                 return (
-                  <div key={tx.id} className="tx-card fade-up">
-                    <div className="doc-sheet-eyebrow">
-                      <FileText size={12} /> Land Transfer Dossier
-                    </div>
+                  <article key={rec.id} className="tx-card fade-up">
                     <div className="tx-card-head">
-                      <div className="tx-card-image" style={{
-                        backgroundImage: `url(${property?.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80"})`,
-                        backgroundPosition: "center",
-                        backgroundSize: "cover",
-                      }} />
+                      <div
+                        className="tx-card-image"
+                        style={{
+                          backgroundImage: `url(${rec.image})`,
+                          backgroundPosition: "center",
+                          backgroundSize: "cover",
+                        }}
+                      />
                       <div className="tx-card-main">
-                        <h3>{tx.propertyTitle}</h3>
+                        <h3>{rec.propertyTitle}</h3>
                         <p className="tx-seller">
-                          {tx.buyerName} → {tx.sellerName}
+                          Buyer: {rec.buyerName} · Seller: {rec.sellerName}
                         </p>
                         <span className="tx-ref">
-                          Ref: {tx.id}
+                          Record {rec.id} · Barangay {rec.barangay}, {rec.city}
                         </span>
                         <span className="tx-ref">
-                          Current stage: {STAGE_LABEL[tx.stage]}
+                          Current status:{" "}
+                          <strong>
+                            {getProgressStageLabel(rec.stage, productionReviewerEnabled)}
+                          </strong>
                         </span>
                       </div>
                       <div className="tx-card-amount">
-                        <strong>{formatMoney(tx.salePrice || 0)}</strong>
-                        <span className="tx-escrow">
-                          Escrow held
+                        <span className="muted" style={{ fontSize: "0.75rem" }}>
+                          Seller asking
+                        </span>
+                        <strong>{formatMoney(rec.askingPrice)}</strong>
+                        <span className="muted" style={{ fontSize: "0.72rem" }}>
+                          No online payment / escrow
                         </span>
                       </div>
                     </div>
-                    <div className="tx-progress">
-                      <div style={{ width: `${progress}%` }}></div>
-                      {STAGE_ORDER.slice(0, 4).map((stageKey) => {
-                        const stage = STAGE_LABEL[stageKey];
-                        const isDone =
-                          STAGE_ORDER.indexOf(stageKey) < currentStageIndex;
-                        const isCurrent =
-                          STAGE_ORDER.indexOf(stageKey) === currentStageIndex &&
-                          tx.stage !== "CANCELLED" &&
-                          tx.stage !== "TERMINATED" &&
-                          tx.stage !== "ON_HOLD";
+
+                    <div className="tx-progress" aria-label="Five-stage progress timeline">
+                      {PROGRESS_STAGE_ORDER.map((stageKey, idx) => {
+                        const done = !isCancelled && currentIdx > idx;
+                        const active = !isCancelled && currentIdx === idx;
                         return (
                           <div
                             key={stageKey}
-                            className={`tx-step ${
-                              isDone ? "done" : isCurrent ? "active" : ""
-                            }`}
+                            className={`tx-step ${done ? "done" : active ? "active" : ""}`}
                           >
-                            <span className="tx-step-dot" />
-                            <span className="tx-step-label">{stage}</span>
+                            <span className="tx-step-dot">
+                              {done ? <Check size={12} /> : active ? <Clock size={12} /> : null}
+                            </span>
+                            <span className="tx-step-label">
+                              {getProgressStageLabel(stageKey, productionReviewerEnabled)}
+                            </span>
                           </div>
                         );
                       })}
+                      {isCancelled && (
+                        <div className="tx-step cancelled">
+                          <span className="tx-step-dot">
+                            <Undo2 size={12} />
+                          </span>
+                          <span className="tx-step-label">Cancelled</span>
+                        </div>
+                      )}
                     </div>
-                    <div className="tx-card-actions">
-                      {documentsReady && party && !signedByParty && (
+
+                    {!rec.brokerReferralAvailable && (
+                      <p className="muted" style={{ fontSize: "0.8rem", margin: "10px 0 4px" }}>
+                        <strong>Professional referral status:</strong>{" "}
+                        {SITE_IDENTITY.referralUnavailableNotice}. Consult an
+                        independent PRC-licensed broker or legal counsel for
+                        regulated brokerage and title transfer.
+                      </p>
+                    )}
+
+                    {rec.stage === "RECORDED_COMPLETE" && (
+                      <p className="muted" style={{ fontSize: "0.78rem", margin: "6px 0" }}>
+                        <em>{PROGRESS_COMPLETION_DISCLAIMER}</em>
+                      </p>
+                    )}
+
+                    {rec.events.length > 0 && (
+                      <ul className="tx-events" style={{ marginTop: 12 }}>
+                        {rec.events
+                          .slice()
+                          .reverse()
+                          .slice(0, 5)
+                          .map((ev) => (
+                            <li key={ev.id}>
+                              <span className="tx-actor">{ev.actorRole}</span>
+                              <div>
+                                <strong>
+                                  {getProgressStageLabel(
+                                    ev.stage,
+                                    productionReviewerEnabled,
+                                  )}
+                                </strong>
+                                <p>{ev.note}</p>
+                                <small>{new Date(ev.at).toLocaleString("en-PH")}</small>
+                              </div>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
+
+                    <div className="tx-card-actions" style={{ flexWrap: "wrap", gap: 8 }}>
+                      {!isCancelled &&
+                        nextStageOptions
+                          .filter((opt) => opt.stage !== rec.stage)
+                          .map((opt) => (
+                            <button
+                              key={opt.stage}
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              disabled={busyId === rec.id}
+                              onClick={() => void updateStage(rec, opt.stage)}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+
+                      {isCancelled && (
                         <button
-                          className="btn btn-primary btn-sm"
-                          data-transaction-action={`sign-${party.toLowerCase()}`}
-                          onClick={() => signTransaction(tx, party)}
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          disabled={busyId === rec.id}
+                          onClick={() =>
+                            void updateStage(
+                              rec,
+                              "INQUIRY_RECEIVED",
+                              "Reopened progress record after correction.",
+                            )
+                          }
                         >
-                          <Handshake size={14} /> Sign transfer documents
+                          Correct / Reopen Record
                         </button>
                       )}
-                      {documentsReady && signedByParty && (
-                        <span className="tx-note">
-                          You have signed. Awaiting the {party === "BUYER" ? "seller" : "buyer"}&apos;s signature.
-                        </span>
+
+                      {!isCancelled && (
+                        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                          <input
+                            type="text"
+                            className="form-input"
+                            style={{ maxWidth: 220, padding: "6px 10px", fontSize: "0.8rem" }}
+                            placeholder="Reason to cancel…"
+                            value={cancelNotes[rec.id] ?? ""}
+                            onChange={(e) =>
+                              setCancelNotes((prev) => ({
+                                ...prev,
+                                [rec.id]: e.target.value,
+                              }))
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="button button-danger"
+                            disabled={
+                              busyId === rec.id || !(cancelNotes[rec.id] ?? "").trim()
+                            }
+                            onClick={() =>
+                              void updateStage(
+                                rec,
+                                "CANCELLED",
+                                (cancelNotes[rec.id] ?? "").trim(),
+                              )
+                            }
+                          >
+                            Cancel
+                          </button>
+                        </div>
                       )}
-                      {actionNotice?.id === tx.id && (
-                        <span role="status" className={actionNotice.error ? "form-error" : "tx-note tx-note-ok"}>
-                          {actionNotice.message}
-                        </span>
-                      )}
-                      <Link className="btn btn-ghost btn-sm" href={`/marketplace/${tx.propertyId}`}>
-                        View Details <ArrowRight size={14} />
+
+                      <Link
+                        className="btn btn-primary btn-sm"
+                        href={`/marketplace/${rec.propertyId}`}
+                      >
+                        View Listing <ArrowRight size={14} />
                       </Link>
                     </div>
-                  </div>
+
+                    {notice?.id === rec.id && (
+                      <p
+                        role="status"
+                        className={notice.error ? "form-error" : "status-message"}
+                        style={{ marginTop: 10 }}
+                      >
+                        {notice.text}
+                      </p>
+                    )}
+                  </article>
                 );
               })}
             </div>
           )}
+
+          <div style={{ marginTop: 24 }}>
+            <DocumentDisclaimer />
+          </div>
         </div>
       </AppLayout>
     </div>

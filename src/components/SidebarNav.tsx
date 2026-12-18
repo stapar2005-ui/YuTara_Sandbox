@@ -14,7 +14,7 @@ import {
   Settings,
   User,
 } from "lucide-react";
-import { clearStoredSession, DemoUser } from "@/lib/demo-auth";
+import { DemoUser, logoutSession } from "@/lib/demo-auth";
 import { setStoredTheme } from "@/lib/theme";
 
 interface SidebarNavProps {
@@ -42,8 +42,8 @@ const USER_GROUPS: {
     label: "MY ACTIVITIES",
     items: [
       { key: "inquiries", label: "Inquiries", icon: List, href: "/inquiries" },
-      { key: "bookings", label: "Bookings", icon: FileText, href: "/bookings" },
-      { key: "transactions", label: "Transactions", icon: FileText, href: "/transactions" },
+      { key: "bookings", label: "Site Visits", icon: FileText, href: "/bookings" },
+      { key: "transactions", label: "Progress Tracker", icon: FileText, href: "/transactions" },
     ],
   },
   {
@@ -96,8 +96,8 @@ export function SidebarNav({
 }: SidebarNavProps) {
   const isAdmin = session?.role === "ADMIN";
 
-  const handleLogout = () => {
-    clearStoredSession();
+  const handleLogout = async () => {
+    await logoutSession();
     setStoredTheme("light");
     window.location.replace("/");
   };

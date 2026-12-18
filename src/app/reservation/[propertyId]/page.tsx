@@ -2,69 +2,26 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CheckoutNav } from "@/components/CheckoutNav";
-import { DemoUser, getStoredSession } from "@/lib/demo-auth";
-import { formatMoney, MarketplaceProperty } from "@/lib/marketplace";
-import { readProperties } from "@/lib/property-store";
 import { PaymentPortal } from "@/components/PaymentPortal";
-import {
-  Reservation,
-  RESERVATION_FEE,
-} from "@/lib/reservation-service";
+import type { MarketplaceProperty } from "@/lib/marketplace";
+import { readListingById } from "@/lib/property-store";
+import { SITE_IDENTITY } from "@/lib/site-config";
 
 export default function ReservationPage() {
   const params = useParams<{ propertyId: string }>();
   const router = useRouter();
-  const [property, setProperty] = useState<
-    MarketplaceProperty | null | undefined
-  >(undefined);
-  const [session, setSession] = useState<DemoUser | null>(null);
-  const [reservation, setReservation] = useState<Reservation | null>(null);
-  const [needsPayment, setNeedsPayment] = useState(false);
-  const [error, setError] = useState("");
+  const [property, setProperty] = useState<MarketplaceProperty | null | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
-    const timer = window.setTimeout(async () => {
-      const props = await readProperties();
-      const found =
-        props.find((item) => item.id === Number(params.propertyId)) ?? null;
-      setProperty(found);
-      const current = getStoredSession();
-      if (current) {
-        setSession(current);
-        if (found?.sellerEmail && found.sellerEmail === current.email) {
-          setError("You can't reserve your own listing.");
-        }
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
+    void readListingById(params.propertyId).then(({ listing }) => {
+      setProperty(listing);
+    });
   }, [params.propertyId]);
-
-  const startReservation = async () => {
-    if (!property) return;
-    const current = getStoredSession();
-    if (!current) {
-      router.replace(`/login?next=/reservation/${params.propertyId}`);
-      return;
-    }
-    setSession(current);
-    if (property.sellerEmail && property.sellerEmail === current.email) {
-      setError("You can't reserve your own listing.");
-      return;
-    }
-    const { createReservation } = await import("@/lib/reservation-service");
-    const result = await createReservation(property, current.email);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    if (result.reservation) {
-      setReservation(result.reservation);
-      setNeedsPayment(result.reservation.status === "PENDING_PAYMENT");
-    }
-  };
 
   if (property === undefined) {
     return (
@@ -73,8 +30,7 @@ export default function ReservationPage() {
         <main className="workspace">
           <div className="container">
             <div className="pay-loading">
-              <span className="pay-spinner" />
-              Loading property…
+              <span className="spinner" /> Loading property…
             </div>
           </div>
         </main>
@@ -88,11 +44,11 @@ export default function ReservationPage() {
         <CheckoutNav />
         <main className="workspace">
           <div className="container">
-            <h1>Property not found</h1>
+            <h1>Listing not available</h1>
             <p className="muted">
-              This listing may have been removed or is no longer available.
+              This listing is not currently published or could not be found.
             </p>
-            <Link className="button button-ghost" href="/marketplace/map">
+            <Link className="button button-ghost" href="/marketplace">
               Back to marketplace
             </Link>
           </div>
@@ -106,79 +62,22 @@ export default function ReservationPage() {
       <CheckoutNav />
       <main className="workspace">
         <div className="container reservation-shell">
-          <button className="back-button" onClick={() => router.push(`/marketplace/${property.id}`)}>
+          <button
+            className="back-button"
+            onClick={() => router.push(`/marketplace/${property.id}`)}
+          >
             <ArrowLeft size={16} /> Back to property
           </button>
-          <div className="eyebrow">Secure checkout</div>
-          <h1 className="display">Reserve with clarity.</h1>
-          <p className="muted">
-            Review your reservation and complete the reservation payment to hold
-            this property.
+          <div className="eyebrow">
+            <Info size={13} style={{ verticalAlign: "-2px", marginRight: 5 }} />
+            {SITE_IDENTITY.simulationNoPaymentNotice}
+          </div>
+          <h1 className="display">Online land payments are disabled</h1>
+          <p className="muted" style={{ maxWidth: 680 }}>
+            YuTara is a land discovery and document-review sandbox. It does not
+            hold reservation fees, process payments, or offer escrow services.
           </p>
-          <p className="muted" style={{ fontSize: ".72rem", color: "#666", marginTop: 8 }}>
-            <span style={{ color: "#bc7046", fontWeight: 700 }}>&gt;</span> MVP
-            demo: no real payment is processed. The ₱25,000 reservation fee
-            and 48-hour hold are simulated.
-          </p>
-          {error ? (
-            <div className="status-message reservation-error">
-              {error}
-              <br />
-              <Link href={`/marketplace/${property.id}`}>
-                Return to property
-              </Link>
-            </div>
-          ) : reservation && session ? (
-            needsPayment ? (
-              <PaymentPortal
-                property={property}
-                reservation={reservation}
-                buyerName={session.name}
-                buyerEmail={session.email}
-                onConfirmed={async (updated) => {
-                  setReservation(updated);
-                  const { markBookingPaid } = await import("@/lib/transactions");
-                  markBookingPaid(updated.id, updated.paymentMethod || "Card");
-                }}
-              />
-            ) : (
-              <section className="confirmation-panel">
-                <div className="seal">
-                  <Check size={22} />
-                </div>
-                <div className="eyebrow">Reservation active</div>
-                <h2 className="display">Payment already completed</h2>
-                <p className="muted">
-                  This property is already reserved under your account. Continue
-                  from your transaction records.
-                </p>
-                <div className="review-panel">
-                  <div className="review-row">
-                    <span>Reservation ID</span>
-                    <strong>{reservation.id}</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>Amount</span>
-                    <strong>{formatMoney(RESERVATION_FEE)}</strong>
-                  </div>
-                  <div className="review-row">
-                    <span>Status</span>
-                    <strong>{reservation.status}</strong>
-                  </div>
-                </div>
-                <Link className="button button-primary" href="/dashboard">
-                  View my transactions
-                </Link>
-              </section>
-            )
-          ) : (
-            <button
-              className="button button-primary"
-              onClick={startReservation}
-            >
-              {session ? "Reserve this property" : "Sign in to reserve"}
-            </button>
-          )}
+          <PaymentPortal property={property} />
         </div>
       </main>
     </div>

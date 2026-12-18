@@ -174,16 +174,9 @@ export async function getPendingBookingRequestsForProperty(
 }
 
 export async function hasActiveReservation(
-  propertyId: number,
+  _propertyId: number,
 ): Promise<boolean> {
-  // Check reservations via reservation-service
-  const { readReservations } = await import("./reservation-service");
-  const reservations = await readReservations();
-  return reservations.some(
-    (item) =>
-      item.propertyId === propertyId &&
-      (item.status === "PENDING_PAYMENT" ||
-        item.status === "RESERVED" ||
-        item.status === "COMPLETED"),
-  );
+  void _propertyId;
+  // Paid reservations and escrow holds are disabled in YuTara.
+  return false;
 }
