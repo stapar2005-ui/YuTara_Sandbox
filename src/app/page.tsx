@@ -60,14 +60,22 @@ type View = "home" | "marketplace" | "property" | "seller" | "admin";
 
 function ViewParamWatcher({
   onViewParam,
+  onQueryParam,
 }: {
   onViewParam: (param: string | null) => void;
+  onQueryParam: (param: string | null) => void;
 }) {
   const searchParams = useSearchParams();
   const viewParam = searchParams.get("view");
+  const queryParam = searchParams.get("q");
   useEffect(() => {
     onViewParam(viewParam);
   }, [viewParam, onViewParam]);
+  useEffect(() => {
+    if (queryParam !== null) {
+      onQueryParam(queryParam);
+    }
+  }, [queryParam, onQueryParam]);
   return null;
 }
 
@@ -358,7 +366,14 @@ export default function Home() {
   return (
     <div className="app-shell">
       <Suspense fallback={null}>
-        <ViewParamWatcher onViewParam={applyViewParam} />
+        <ViewParamWatcher
+          onViewParam={applyViewParam}
+          onQueryParam={(nextQuery) => {
+            if (nextQuery !== null) {
+              setQuery(nextQuery);
+            }
+          }}
+        />
       </Suspense>
 
       {(view === "home" || !session) && view !== "admin" && (
