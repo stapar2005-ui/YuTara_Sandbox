@@ -5,6 +5,21 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        userAgent: ["Googlebot-Image", "Google Favicon"],
+        allow: [
+          "/",
+          "/favicon.ico",
+          "/favicon-48x48.png",
+          "/favicon-96x96.png",
+          "/icon-192.png",
+          "/icon-512.png",
+          "/apple-touch-icon.png",
+          "/yutara-icon.svg",
+          "/yutara-logo.svg",
+          "/opengraph-image",
+        ],
+      },
+      {
         userAgent: "*",
         allow: [
           "/",

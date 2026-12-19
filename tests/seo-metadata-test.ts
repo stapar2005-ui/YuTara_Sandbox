@@ -71,10 +71,12 @@ describe("YuTara SEO & Search Discoverability", () => {
     const result = robots();
     assert.equal(result.sitemap, "https://yutara.xyz/sitemap.xml");
     assert.equal(result.host, "https://yutara.xyz");
-    const rules = Array.isArray(result.rules) ? result.rules[0] : result.rules;
-    const disallow = Array.isArray(rules.disallow)
-      ? rules.disallow
-      : [rules.disallow];
+    const ruleList = Array.isArray(result.rules) ? result.rules : [result.rules];
+    const wildcardRule = ruleList.find((r) => r.userAgent === "*");
+    assert.ok(wildcardRule);
+    const disallow = Array.isArray(wildcardRule.disallow)
+      ? wildcardRule.disallow
+      : [wildcardRule.disallow];
     assert.ok(disallow.includes("/api/"));
     assert.ok(disallow.includes("/agency"));
     assert.ok(disallow.includes("/dashboard"));
@@ -137,6 +139,21 @@ describe("YuTara SEO & Search Discoverability", () => {
     assert.ok(types.includes("BreadcrumbList"));
     assert.ok(types.includes("WebPage"));
     assert.ok(!types.includes("Offer"));
+  });
+
+  it("root metadata declares stable Google-compliant 48px/96px/192px YuTara favicons", () => {
+    const meta = buildRootMetadata();
+    const icons = meta.icons as {
+      icon?: Array<{ url: string; sizes?: string }>;
+      apple?: Array<{ url: string; sizes?: string }>;
+    };
+    assert.ok(Array.isArray(icons?.icon));
+    const urls = icons.icon.map((i) => i.url);
+    assert.ok(urls.includes("/favicon-48x48.png"));
+    assert.ok(urls.includes("/favicon-96x96.png"));
+    assert.ok(urls.includes("/icon-192.png"));
+    assert.ok(urls.includes("/favicon.ico"));
+    assert.ok(!icons.icon.some((i) => i.sizes === "16x16"));
   });
 
   it("web manifest exposes YuTara branding and square YuTara icons", () => {
