@@ -139,10 +139,15 @@ describe("YuTara SEO & Search Discoverability", () => {
     assert.ok(!types.includes("Offer"));
   });
 
-  it("web manifest exposes YuTara branding and icons", () => {
+  it("web manifest exposes YuTara branding and square YuTara icons", () => {
     const m = manifest();
     assert.equal(m.short_name, "YuTara");
     assert.equal(m.start_url, "/");
-    assert.ok(Array.isArray(m.icons) && m.icons.length >= 2);
+    assert.ok(Array.isArray(m.icons) && m.icons.length >= 4);
+    const srcs = m.icons.map((i) => i.src);
+    assert.ok(srcs.includes("/yutara-icon.svg"));
+    assert.ok(srcs.includes("/icon-192.png"));
+    assert.ok(srcs.includes("/icon-512.png"));
+    assert.ok(srcs.includes("/favicon.ico"));
   });
 });

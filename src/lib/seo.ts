@@ -127,14 +127,6 @@ export function buildRootMetadata(): Metadata {
       canonical: "/",
     },
     manifest: "/manifest.webmanifest",
-    icons: {
-      icon: [
-        { url: "/favicon.ico", sizes: "any" },
-        { url: "/yutara-logo.svg", type: "image/svg+xml" },
-      ],
-      shortcut: "/favicon.ico",
-      apple: "/yutara-logo.svg",
-    },
     openGraph: {
       type: "website",
       locale: "en_PH",
@@ -197,7 +189,9 @@ export function buildSiteJsonLd() {
         url: SITE_URL,
         logo: {
           "@type": "ImageObject",
-          url: absoluteUrl("/yutara-logo.svg"),
+          url: absoluteUrl("/icon-512.png"),
+          width: 512,
+          height: 512,
         },
         description: SITE_IDENTITY.serviceDescription,
         areaServed: {

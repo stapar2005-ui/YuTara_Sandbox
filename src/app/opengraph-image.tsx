@@ -42,17 +42,33 @@ export default function OpenGraphImage() {
               borderRadius: "18px",
             }}
           >
-            <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
-              <ellipse cx="22" cy="18" rx="9" ry="13" fill="#6d8c22" />
-              <ellipse
-                cx="31"
-                cy="24"
-                rx="8"
-                ry="10"
-                transform="rotate(24 31 24)"
-                fill="#557219"
-              />
-              <path d="M8 31 C12 41, 28 41, 32 31 Z" fill="#8b4d2b" />
+            <svg width="44" height="44" viewBox="0 0 200 200" fill="none">
+              <g transform="translate(100 102) scale(0.95) translate(-97 -91)">
+                <path
+                  fill="#718215"
+                  d="M93 119C49 116 17 96 18 66c1-23 22-35 42-26 27 12 35 40 33 79Z"
+                />
+                <path
+                  fill="#718215"
+                  d="M95 121C79 83 78 42 101 17c17-18 40-13 45 7 7 29-17 64-51 97Z"
+                />
+                <path
+                  fill="#718215"
+                  d="M93 120c20-32 37-48 58-55 18-6 28 4 24 19-7 27-39 39-82 36Z"
+                />
+                <path
+                  fill="#704126"
+                  d="M18 121c26 1 50 1 77 0 14 14 16 30 2 43-23 23-64 10-79-43Z"
+                />
+                <path
+                  fill="#bc7046"
+                  d="M18 121c27 2 51 0 77 0 9 8 16 16 19 25-29 14-71 7-96-25Z"
+                />
+                <path
+                  fill="#e1c8b7"
+                  d="M95 121c11-19 25-29 42-30 15-1 21 9 15 21-9 18-29 26-57 29Z"
+                />
+              </g>
             </svg>
             <span
               style={{
