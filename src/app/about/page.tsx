@@ -8,13 +8,14 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { Reveal } from "@/components/Reveal";
 import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+import { activeProperties } from "@/lib/marketplace";
 import { SITE_IDENTITY } from "@/lib/site-config";
 import { PANABO_BARANGAYS } from "@/lib/yutara-config";
 import { readProperties } from "@/lib/property-store";
 
 export default function AboutPage() {
   const [session, setSession] = useState<DemoUser | null>(null);
-  const [publishedCount, setPublishedCount] = useState<number>(17);
+  const [publishedCount, setPublishedCount] = useState<number>(() => activeProperties.length);
 
   useEffect(() => {
     void syncServerSession().then(setSession);
@@ -34,7 +35,7 @@ export default function AboutPage() {
               <p>{SITE_IDENTITY.serviceDescription}</p>
             </div>
             <span className="carto-coord-tag">
-              <Compass size={14} /> Panabo City · Davao del Norte
+              <Compass size={14} aria-hidden="true" /> Panabo City · Davao del Norte
             </span>
           </div>
         </div>
@@ -44,16 +45,20 @@ export default function AboutPage() {
         <div className="container">
           <Reveal className="carto-kpi-strip">
             <div className="carto-kpi-card">
-              <strong>{PANABO_BARANGAYS.length} Barangays</strong>
+              <strong style={{ fontVariantNumeric: "tabular-nums" }}>
+                {PANABO_BARANGAYS.length} Barangays
+              </strong>
               <span>Official Panabo City filter coverage</span>
             </div>
             <div className="carto-kpi-card">
-              <strong>{publishedCount} Sample Lots</strong>
+              <strong style={{ fontVariantNumeric: "tabular-nums" }}>
+                {publishedCount} Sample Lots
+              </strong>
               <span>Synthetic seeded listings currently published in Demo</span>
             </div>
             <div className="carto-kpi-card">
-              <strong>₱0 Basic Listing</strong>
-              <span>No commissions or real payment collection in Demo</span>
+              <strong style={{ fontVariantNumeric: "tabular-nums" }}>100% Free</strong>
+              <span>Zero listing fees, zero paid tiers, zero commissions</span>
             </div>
           </Reveal>
 
@@ -61,8 +66,10 @@ export default function AboutPage() {
             <div className="carto-editorial-banner">
               <div
                 className="carto-editorial-banner-bg"
+                role="img"
+                aria-label="Panabo City agricultural farmland"
                 style={{
-                  backgroundImage: `url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85")`,
+                  backgroundImage: 'url("/images/lots/agri-farmland.jpg")',
                 }}
               />
               <div className="carto-editorial-caption">
@@ -98,7 +105,7 @@ export default function AboutPage() {
               <h3>Core Guardrails</h3>
               <ul className="carto-values-list">
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} aria-hidden="true" style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
                     <strong>Pre-publication review gate</strong> — New or edited
                     listings stay private until required checklist records pass
@@ -106,7 +113,7 @@ export default function AboutPage() {
                   </span>
                 </li>
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} aria-hidden="true" style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
                     <strong>Clear legal boundaries</strong> — YuTara does not
                     negotiate prices, collect buyer funds, hold escrow, or
@@ -114,14 +121,14 @@ export default function AboutPage() {
                   </span>
                 </li>
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} aria-hidden="true" style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
                     <strong>Privacy by default</strong> — Real National ID and
                     biometric capture are disabled in Demo mode.
                   </span>
                 </li>
                 <li className="carto-value-item">
-                  <Check size={16} style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
+                  <Check size={16} aria-hidden="true" style={{ color: "var(--primary-green)", marginTop: 3, flexShrink: 0 }} />
                   <span>
                     <strong>Official verification first</strong> — Buyers are
                     directed to confirm records with Registry of Deeds / LRA,
@@ -141,10 +148,10 @@ export default function AboutPage() {
 
           <div style={{ marginTop: "1.5rem", display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link href="/marketplace" className="btn btn-primary">
-              <ShieldCheck size={16} /> Explore Sample Listings
+              <ShieldCheck size={16} aria-hidden="true" /> Explore Sample Listings
             </Link>
             <Link href="/services" className="btn btn-ghost">
-              View Services &amp; Proposed Pricing
+              View Services Offered
             </Link>
             <Link href="/privacy" className="btn btn-ghost">
               Read Privacy Notice

@@ -323,7 +323,7 @@ export default function PropertyRoute() {
                   }
                 />
                 {property.promoted && isPublished && (
-                  <span className="badge badge-gray">Featured Sample (Demo)</span>
+                  <span className="badge badge-gray">Panabo Highlight</span>
                 )}
               </div>
 

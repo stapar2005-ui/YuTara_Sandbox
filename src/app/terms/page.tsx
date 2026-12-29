@@ -81,17 +81,17 @@ export default function TermsPage() {
           </article>
 
           <article className="yt-policy-section">
-            <h2>4. Pricing Experiment &amp; Zero Payments in Demo</h2>
+            <h2>4. Free Listing Site &amp; Zero Payments</h2>
             <p>
-              Pricing shown on the{" "}
+              YuTara is a free listing site. Submitting properties, browsing
+              published Panabo City listings, using the interactive barangay
+              map, and sending inquiries or site-visit requests carry ₱0
+              platform fees and 0% commission. No money, checkout, or paid
+              listing tiers are active on{" "}
               <Link href="/services" className="button-link">
-                Services &amp; Pricing
+                Services Offered
               </Link>{" "}
-              page (Free Basic listing, Proposed ₱299/month Featured listing,
-              Proposed ₱999/month Broker software access) is a non-transactional
-              willingness-to-pay experiment. No money is collected in Demo mode,
-              and no percentage commissions apply. Any future fee activation is
-              subject to legal counsel review under RA 9646.
+              or anywhere on the platform.
             </p>
           </article>
 

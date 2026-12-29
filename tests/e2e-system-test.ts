@@ -267,16 +267,15 @@ describe("YuTara Marketplace Revised System Test Suite", () => {
     });
   });
 
-  describe("3. Non-Transactional Proposed Pricing & 5-Stage Progress Tracker", () => {
-    it("matches ₱0 / ₱299 / ₱999 proposed monthly options with zero real payments", () => {
+  describe("3. Free Listing Policy & 5-Stage Progress Tracker", () => {
+    it("enforces 100% free listing policy with ₱0 fees and zero paid tiers", () => {
       assert.deepStrictEqual(
         PROPOSED_PRICING_PLANS.map((p) => p.priceMonthlyPhp),
-        [0, 299, 999],
+        [0],
       );
       assert.strictEqual(RESERVATION_FEE, 0);
-      assert.ok(PROMO_OPTIONS.every((opt) => opt.nonTransactional === true));
-      assert.strictEqual(formatMoney(299), "₱299");
-      assert.strictEqual(formatMoney(999), "₱999");
+      assert.ok(PROMO_OPTIONS.every((opt) => opt.nonTransactional === true && opt.price === 0));
+      assert.strictEqual(formatMoney(0), "₱0");
     });
 
     it("uses the 5-stage progress tracker with Demo broker review label by default", () => {

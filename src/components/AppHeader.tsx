@@ -67,6 +67,7 @@ export function AppHeader({
           <div className="app-header-left">
             {!session && (
               <button
+                type="button"
                 className="header-brand"
                 onClick={() => router.push("/")}
               >
@@ -75,6 +76,7 @@ export function AppHeader({
             )}
             {session && (
               <button
+                type="button"
                 className="header-brand"
                 onClick={() => router.push(dashboardHref)}
               >
@@ -86,10 +88,11 @@ export function AppHeader({
           <div className="app-header-center">
             {showSearch && (
               <div className="header-search">
-                <Search size={16} />
+                <Search size={16} aria-hidden="true" />
                 <input
                   className="header-search-input"
                   type="text"
+                  aria-label="Search properties"
                   placeholder="Search properties…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -101,13 +104,15 @@ export function AppHeader({
                 />
                 {query && (
                   <button
+                    type="button"
                     className="header-search-clear"
+                    aria-label="Clear search"
                     onClick={() => {
                       setQuery("");
                       if (onSearch) onSearch("");
                     }}
                   >
-                    <X size={14} />
+                    <X size={14} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -161,11 +166,16 @@ export function AppHeader({
                 </div>
                 <div className="header-account-trigger">
                   <button
+                    type="button"
                     className="header-avatar-trigger"
                     aria-label="Account menu"
-                    onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+                    aria-expanded={accountMenuOpen}
+                    onClick={() => {
+                      setAccountMenuOpen((open) => !open);
+                      setNotifOpen(false);
+                    }}
                   >
-                    <CircleUserRound size={20} />
+                    <CircleUserRound size={20} aria-hidden="true" />
                   </button>
                   {accountMenuOpen && (
                     <div className="header-account-menu">
@@ -197,6 +207,7 @@ export function AppHeader({
                         </Link>
                       )}
                       <button
+                        type="button"
                         className="header-account-menu-item"
                         onClick={() => {
                           setAccountMenuOpen(false);
@@ -207,6 +218,7 @@ export function AppHeader({
                       </button>
                       <hr className="header-account-menu-divider" />
                       <button
+                        type="button"
                         className="header-account-menu-item header-account-menu-logout"
                         onClick={handleLogout}
                       >
@@ -244,7 +256,13 @@ export function AppHeader({
       </header>
 
       {mobileNavOpen && (
-        <div className="header-mobile-backdrop" onClick={() => setMobileNavOpen(false)} />
+        <button
+          type="button"
+          className="header-mobile-backdrop"
+          aria-label="Close navigation menu"
+          style={{ width: "100%", height: "100%", border: 0, padding: 0 }}
+          onClick={() => setMobileNavOpen(false)}
+        />
       )}
       {mobileNavOpen && (
         <div className="header-mobile-drawer" role="dialog" aria-label="Navigation menu">

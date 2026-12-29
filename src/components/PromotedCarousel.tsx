@@ -94,7 +94,7 @@ export function PromotedCarousel({
 
   const badges = (
     <div className="featured-badges">
-      <span className="badge badge-promoted">Featured Sample (Demo)</span>
+      <span className="badge badge-promoted">Panabo Highlight</span>
     </div>
   );
 

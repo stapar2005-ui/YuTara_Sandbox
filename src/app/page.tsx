@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -17,6 +18,7 @@ import {
   Menu,
   Moon,
   Search,
+  ShieldCheck,
   Sun,
   UserCheck,
   X,
@@ -51,12 +53,35 @@ import {
   activeProperties,
   isActiveListing,
   Property,
+  RoadAccess,
 } from "@/lib/marketplace";
 import { PANABO_BARANGAYS } from "@/lib/yutara-config";
 import { CORE_SERVICES, SITE_IDENTITY } from "@/lib/site-config";
 import { apiRequestSiteVisit, apiSendInquiry } from "@/lib/api-client";
 
 type View = "home" | "marketplace" | "property" | "seller" | "admin";
+
+const FEATURED_CATEGORIES = [
+  "All",
+  "Residential",
+  "Agricultural",
+  "Commercial",
+] as const;
+
+type FeaturedCategory = (typeof FEATURED_CATEGORIES)[number];
+
+function formatRoadAccessShort(roadAccess?: RoadAccess): string {
+  switch (roadAccess) {
+    case "NATIONAL_ROAD":
+      return "National Road";
+    case "BARANGAY_ROAD":
+      return "Barangay Road";
+    case "PRIVATE_ROAD":
+      return "Private Road";
+    default:
+      return "Access on Inquiry";
+  }
+}
 
 function ViewParamWatcher({
   onViewParam,
@@ -128,6 +153,8 @@ export default function Home() {
   const [barangay, setBarangay] = useState("All barangays");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [featuredCategory, setFeaturedCategory] =
+    useState<FeaturedCategory>("All");
   const [scrolled, setScrolled] = useState(false);
 
   const showToast = (msg: string) => {
@@ -238,6 +265,37 @@ export default function Home() {
     () => properties.filter((property) => isActiveListing(property)),
     [properties],
   );
+
+  const featuredCategoryCounts = useMemo(() => {
+    const counts: Record<FeaturedCategory, number> = {
+      All: publicProperties.length,
+      Residential: 0,
+      Agricultural: 0,
+      Commercial: 0,
+    };
+    for (const property of publicProperties) {
+      const cat = property.type || property.propertyType;
+      if (
+        cat === "Residential" ||
+        cat === "Agricultural" ||
+        cat === "Commercial"
+      ) {
+        counts[cat] += 1;
+      }
+    }
+    return counts;
+  }, [publicProperties]);
+
+  const featuredListings = useMemo(() => {
+    const matching =
+      featuredCategory === "All"
+        ? publicProperties
+        : publicProperties.filter(
+            (property) =>
+              (property.type || property.propertyType) === featuredCategory,
+          );
+    return matching.slice(0, 6);
+  }, [publicProperties, featuredCategory]);
 
   const filtered = useMemo(() => {
     const next = publicProperties.filter((property) => {
@@ -712,7 +770,7 @@ export default function Home() {
                 </div>
                 <div className="hero-stat-item">
                   <strong>₱0</strong>
-                  <span>Basic listing fee</span>
+                  <span>Free listing fee</span>
                 </div>
               </div>
             </div>
@@ -734,6 +792,7 @@ export default function Home() {
                             key={option}
                             type="button"
                             className={`quick-pill ${type === option ? "active" : ""}`}
+                            aria-pressed={type === option}
                             onClick={() => setType(option)}
                           >
                             {option === "All types" ? "All Lots" : option}
@@ -768,6 +827,7 @@ export default function Home() {
                     <input
                       className="search-preview-input"
                       placeholder="Min budget (₱)"
+                      aria-label="Minimum budget in pesos"
                       value={minPrice}
                       onChange={(e) => setMinPrice(e.target.value)}
                       inputMode="numeric"
@@ -775,6 +835,7 @@ export default function Home() {
                     <input
                       className="search-preview-input"
                       placeholder="Max budget (₱)"
+                      aria-label="Maximum budget in pesos"
                       value={maxPrice}
                       onChange={(e) => setMaxPrice(e.target.value)}
                       inputMode="numeric"
@@ -790,8 +851,10 @@ export default function Home() {
                 </div>
                 <div
                   className="search-preview-image"
+                  role="img"
+                  aria-label="Sunlit agricultural farmland in Panabo City (illustrative demo photo)"
                   style={{
-                    backgroundImage: `url("https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=80")`,
+                    backgroundImage: `url("/images/lots/agri-farmland.jpg")`,
                   }}
                 >
                   <div className="search-preview-coord">
@@ -813,16 +876,38 @@ export default function Home() {
                     direct connection in Panabo City.
                   </p>
                 </div>
+                <Link href="/services" className="btn btn-ghost btn-sm">
+                  View Services <ArrowRight size={15} />
+                </Link>
               </Reveal>
               <div className="features-grid">
                 {CORE_SERVICES.map((service, index) => (
                   <Reveal key={service.id} delay={index * 45}>
                     <Link href={service.href} className="feature-card">
-                      <div className="feature-icon">
-                        <ServiceCardIcon id={service.id} />
+                      <div className="feature-card-top">
+                        <div className="feature-icon">
+                          <ServiceCardIcon id={service.id} />
+                        </div>
+                        <span className="feature-index" aria-hidden="true">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
                       </div>
                       <h3 className="feature-heading">{service.title}</h3>
                       <p className="feature-text">{service.summary}</p>
+                      <span className="feature-card-link">
+                        {service.id === "find-properties"
+                          ? "Browse lots"
+                          : service.id === "document-review"
+                            ? "See checklist"
+                            : service.id === "site-visits"
+                              ? "Request a visit"
+                              : service.id === "progress-tracking"
+                                ? "View milestones"
+                                : service.id === "account-setup"
+                                  ? "Create free account"
+                                  : "Open map view"}
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </span>
                     </Link>
                   </Reveal>
                 ))}
@@ -844,7 +929,8 @@ export default function Home() {
               </Reveal>
               <div className="process-steps">
                 <Reveal delay={40} className="process-step">
-                  <div className="process-step-number">1</div>
+                  <div className="process-connector" aria-hidden="true" />
+                  <div className="process-step-number">01</div>
                   <h3 className="process-step-title">Submit Details</h3>
                   <p className="process-step-text">
                     Sellers enter Panabo lot details, ownership standing, and
@@ -852,8 +938,8 @@ export default function Home() {
                   </p>
                 </Reveal>
                 <Reveal delay={100} className="process-step">
-                  <div className="process-connector" />
-                  <div className="process-step-number">2</div>
+                  <div className="process-connector" aria-hidden="true" />
+                  <div className="process-step-number">02</div>
                   <h3 className="process-step-title">Document Review</h3>
                   <p className="process-step-text">
                     An assigned reviewer checks completeness and flags any
@@ -861,8 +947,8 @@ export default function Home() {
                   </p>
                 </Reveal>
                 <Reveal delay={160} className="process-step">
-                  <div className="process-connector" />
-                  <div className="process-step-number">3</div>
+                  <div className="process-connector" aria-hidden="true" />
+                  <div className="process-step-number">03</div>
                   <h3 className="process-step-title">Connect &amp; Visit</h3>
                   <p className="process-step-text">
                     Buyers compare published listings, message sellers, and
@@ -870,8 +956,8 @@ export default function Home() {
                   </p>
                 </Reveal>
                 <Reveal delay={220} className="process-step">
-                  <div className="process-connector" />
-                  <div className="process-step-number">4</div>
+                  <div className="process-connector" aria-hidden="true" />
+                  <div className="process-step-number">04</div>
                   <h3 className="process-step-title">Confirm Officially</h3>
                   <p className="process-step-text">
                     Verify titles and transfers directly with government offices
@@ -887,113 +973,212 @@ export default function Home() {
             id="featured-lands"
           >
             <div className="container">
-              <Reveal className="section-heading">
-                <div>
-                  <div className="eyebrow">Published Sample Listings (Demo)</div>
+              <Reveal className="section-heading featured-section-heading">
+                <div className="featured-heading-copy">
+                  <div className="eyebrow">
+                    Published Sample Listings · Demo
+                  </div>
                   <h2>Land in Panabo City.</h2>
                   <p>
                     Open any listing to inspect lot details, barangay reference
                     map, and demo document review status.
                   </p>
                 </div>
-                <Link href="/marketplace/map" className="btn btn-ghost btn-sm">
-                  <Compass size={15} /> Open Map
-                </Link>
-              </Reveal>
-              <div className="featured-grid">
-                {publicProperties.slice(0, 6).map((property, index) => (
-                  <Reveal key={property.id} delay={(index % 3) * 60}>
-                    <div className="featured-land-card fade-up">
-                      <div
-                        className="featured-image"
-                        role="img"
-                        aria-label={`${property.title} (illustrative demo photo)`}
-                        style={{
-                          backgroundImage: `url(${property.image})`,
-                        }}
-                      >
-                        {property.promoted && (
-                          <span className="featured-badge">Featured (Demo)</span>
-                        )}
+                <div className="featured-toolbar">
+                  <div
+                    className="featured-filter-bar"
+                    role="group"
+                    aria-label="Filter sample listings by land category"
+                  >
+                    {FEATURED_CATEGORIES.map((category) => {
+                      const isActive = featuredCategory === category;
+                      return (
                         <button
+                          key={category}
                           type="button"
-                          className="featured-save"
-                          aria-label={
-                            saved.includes(property.id)
-                              ? "Remove saved property"
-                              : "Save property"
-                          }
-                          onClick={() => toggleSave(property.id)}
+                          className={`featured-filter-pill ${isActive ? "active" : ""}`}
+                          aria-pressed={isActive}
+                          onClick={() => setFeaturedCategory(category)}
                         >
-                          <Heart
-                            size={16}
-                            fill={saved.includes(property.id) ? "#8B4A20" : "none"}
-                          />
-                        </button>
-                      </div>
-                      <div className="featured-body">
-                        <span className="featured-type">
-                          {property.type || property.propertyType} lot · Demo doc reviewed
-                        </span>
-                        <h3 className="featured-title">{property.title}</h3>
-                        <p className="featured-location">
-                          <MapPin size={14} /> Barangay {property.barangay},{" "}
-                          {property.city}
-                        </p>
-                        <div className="featured-meta">
-                          <span className="featured-price">
-                            ₱{property.price.toLocaleString()}
+                          <span>{category}</span>
+                          <span className="featured-filter-count">
+                            {featuredCategoryCounts[category]}
                           </span>
-                          <span className="featured-area">
-                            {property.area.toLocaleString()} sqm
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <Link
+                    href="/marketplace/map"
+                    className="btn btn-ghost btn-sm featured-map-link"
+                  >
+                    <Compass size={15} aria-hidden="true" /> Open Map
+                  </Link>
+                </div>
+              </Reveal>
+
+              {featuredListings.length === 0 ? (
+                <div className="featured-empty-state">
+                  <p>
+                    No published sample {featuredCategory.toLowerCase()} lots
+                    are currently available in this preview.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setFeaturedCategory("All")}
+                  >
+                    Show All Sample Listings
+                  </button>
+                </div>
+              ) : (
+                <div className="featured-grid">
+                  {featuredListings.map((property) => {
+                    const isSaved = saved.includes(property.id);
+                    const propertyType =
+                      property.type || property.propertyType || "Land";
+                    const pricePerSqm =
+                      property.area > 0
+                        ? Math.round(property.price / property.area)
+                        : 0;
+                    return (
+                      <article
+                        key={property.id}
+                        className="featured-land-card"
+                      >
+                        <div className="featured-media">
+                          <div
+                            className="featured-image"
+                            role="img"
+                            aria-label={`${property.title} (illustrative demo photo)`}
+                          >
+                            <Image
+                              src={property.image}
+                              alt=""
+                              aria-hidden="true"
+                              fill
+                              unoptimized
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                              className="featured-photo"
+                              style={{
+                                objectPosition:
+                                  property.imagePosition || "center",
+                              }}
+                            />
+                          </div>
+                          <div
+                            className="featured-media-scrim"
+                            aria-hidden="true"
+                          />
+                          <div className="featured-badges-top">
+                            {property.promoted && (
+                              <span className="featured-badge">
+                                Panabo Highlight
+                              </span>
+                            )}
+                            <span className="featured-type">
+                              {propertyType}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="featured-save"
+                            aria-pressed={isSaved}
+                            aria-label={
+                              isSaved
+                                ? "Remove saved property"
+                                : "Save property"
+                            }
+                            onClick={() => toggleSave(property.id)}
+                          >
+                            <Heart
+                              size={17}
+                              fill={isSaved ? "currentColor" : "none"}
+                              aria-hidden="true"
+                            />
+                          </button>
+                          <span className="featured-doc-pill">
+                            <ShieldCheck size={13} aria-hidden="true" />
+                            <span>Demo doc reviewed</span>
                           </span>
                         </div>
-                        <button
-                          type="button"
-                          className="featured-btn"
-                          onClick={() => router.push(`/marketplace/${property.id}`)}
-                        >
-                          View Details <ArrowRight size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-              <div style={{ textAlign: "center", marginTop: "2.25rem" }}>
+                        <div className="featured-body">
+                          <p className="featured-location">
+                            <MapPin size={14} aria-hidden="true" />
+                            <span>
+                              Barangay {property.barangay}, {property.city}
+                            </span>
+                          </p>
+                          <h3 className="featured-title">{property.title}</h3>
+                          <div className="featured-meta">
+                            <div className="featured-meta-col">
+                              <span className="featured-price">
+                                ₱{property.price.toLocaleString("en-PH")}
+                              </span>
+                              <span className="featured-price-sqm">
+                                ₱{pricePerSqm.toLocaleString("en-PH")} / sqm
+                              </span>
+                            </div>
+                            <div className="featured-meta-col">
+                              <span className="featured-area">
+                                {property.area.toLocaleString("en-PH")} sqm
+                              </span>
+                              <span className="featured-road-access">
+                                {formatRoadAccessShort(property.roadAccess)}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="featured-btn"
+                            onClick={() =>
+                              router.push(`/marketplace/${property.id}`)
+                            }
+                          >
+                            <span>View Lot Details</span>
+                            <ArrowRight size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="featured-footer-cta">
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => go("marketplace")}
                 >
                   Browse All {publicProperties.length} Sample Listings{" "}
-                  <ArrowRight size={16} />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </div>
-              <div style={{ marginTop: "2rem" }}>
+              <div className="featured-disclaimer-wrap">
                 <DocumentDisclaimer compact />
               </div>
             </div>
           </section>
 
           <section className="cta-section fade-up">
-            <div className="cta-decoration" />
+            <div className="cta-decoration" aria-hidden="true" />
             <Reveal className="cta-content">
               <h2 className="cta-heading">Explore the Panabo sandbox.</h2>
               <p className="cta-text">
                 Compare sample listings, test the 4-step submission review gate,
-                or share pricing feedback.
+                or list your Panabo land for free.
               </p>
-              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <div className="cta-actions">
                 <button
                   type="button"
                   className="cta-btn"
                   onClick={() => go("marketplace")}
                 >
-                  Explore Properties
+                  Explore Properties <ArrowRight size={16} aria-hidden="true" />
                 </button>
-                <Link className="btn btn-outline hero-cta-secondary" href="/services#pricing-experiment">
-                  Proposed Pricing (₱0 / ₱299 / ₱999)
+                <Link className="btn btn-outline" href="/services">
+                  100% Free Listing Details
                 </Link>
               </div>
             </Reveal>

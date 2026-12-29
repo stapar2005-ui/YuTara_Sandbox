@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { MapPin, Megaphone, Sparkles } from "lucide-react";
+import { ArrowRight, Compass, MapPin } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { BuyerTransactions } from "@/components/BuyerTransactions";
 import { SellerTransactions } from "@/components/SellerTransactions";
@@ -13,7 +13,6 @@ import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { DemoUser, syncServerSession } from "@/lib/demo-auth";
 import { formatMoney, getWorkflowStatus, Property } from "@/lib/marketplace";
 import { readMyListings } from "@/lib/property-store";
-import { toggleDemoFeaturedListing } from "@/lib/promotions";
 import {
   apiGetInquiries,
   apiGetSiteVisits,
@@ -28,12 +27,6 @@ export default function DashboardPage() {
   const [inquiries, setInquiries] = useState<ApiInquiry[]>([]);
   const [visits, setVisits] = useState<ApiSiteVisit[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [toast, setToast] = useState("");
-
-  const notify = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(""), 3200);
-  };
 
   const loadData = useCallback(async () => {
     const user = await syncServerSession();
@@ -120,22 +113,22 @@ export default function DashboardPage() {
 
           <div className="section-heading" style={{ marginTop: 36 }}>
             <div>
-              <div className="eyebrow">Selling &amp; Proposed Featured Preview</div>
+              <div className="eyebrow">My Listings · 100% Free</div>
               <h2>My submitted listings</h2>
             </div>
-            <Link href="/services#pricing-experiment" className="btn btn-ghost">
-              <Sparkles size={15} /> Proposed Pricing (₱0 / ₱299 / ₱999)
+            <Link href="/marketplace/map" className="btn btn-ghost">
+              <Compass size={15} /> Explore Live Map
             </Link>
           </div>
 
           {myListings.length === 0 ? (
             <div className="table-wrap empty-dashboard">
               <p className="muted">
-                You have not submitted any land listings yet. Basic submission
-                is free (₱0).
+                You have not submitted any land listings yet. Listing on YuTara
+                is 100% free — zero fees and zero commissions.
               </p>
               <Link href="/?view=seller" className="btn btn-primary">
-                Submit a listing
+                Submit a Free Listing
               </Link>
             </div>
           ) : (
@@ -167,40 +160,16 @@ export default function DashboardPage() {
 
                       <div className="promo-box" style={{ marginTop: 12 }}>
                         {isPublished ? (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm"
-                              onClick={async () => {
-                                const res = await toggleDemoFeaturedListing(
-                                  listing.id,
-                                  !listing.promoted,
-                                );
-                                if (!res.ok) {
-                                  notify(res.error || "Could not update featured preview.");
-                                  return;
-                                }
-                                await loadData();
-                                notify(
-                                  listing.promoted
-                                    ? "Removed Demo Featured highlight."
-                                    : "Enabled Demo Featured preview (Proposed ₱299/mo · ₱0 charged in Demo).",
-                                );
-                              }}
-                            >
-                              <Megaphone size={14} />{" "}
-                              {listing.promoted
-                                ? "Remove Demo Featured Highlight"
-                                : "Preview Featured (Proposed ₱299/mo · ₱0 in Demo)"}
-                            </button>
-                            <small className="muted">
-                              Non-transactional Demo preview. Never charges money.
-                            </small>
-                          </>
+                          <Link
+                            href={`/marketplace/${listing.id}`}
+                            className="btn btn-ghost btn-sm"
+                          >
+                            View Public Listing <ArrowRight size={14} />
+                          </Link>
                         ) : (
                           <small className="muted">
-                            Featured placement is eligible only after document
-                            review approval and publication.
+                            Your listing stays private until all 4 checklist
+                            records pass review and publication — 100% free.
                           </small>
                         )}
                       </div>
@@ -235,7 +204,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </AppLayout>
-      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }

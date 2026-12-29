@@ -71,8 +71,7 @@ export default function PrivacyPage() {
               <li>
                 <strong>Interactions:</strong> inquiries, non-binding site-visit
                 requests, 5-stage reported progress entries, suspicious listing
-                reports, contact form messages, and optional willingness-to-pay
-                feedback.
+                reports, and contact form messages.
               </li>
             </ul>
           </article>

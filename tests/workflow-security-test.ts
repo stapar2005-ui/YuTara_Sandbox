@@ -519,7 +519,7 @@ describe("Master Prompt Section 12 — Security, Publication Gate & Compliance T
     assert.strictEqual(badReg.status, 400);
   });
 
-  it("Test 9 & 11: Inquiries and site-visit requests work without funds; pricing experiment matches ₱0 / ₱299 / ₱999", async () => {
+  it("Test 9 & 11: Inquiries and site-visit requests work without funds; platform enforces ₱0 free listing policy", async () => {
     const buyerCookie = await loginAs("buyer@yutara.com");
 
     const inqRes = await inquiriesPost(
@@ -550,7 +550,7 @@ describe("Master Prompt Section 12 — Security, Publication Gate & Compliance T
     const pricingData = await (await pricingGet(makeReq("/api/pricing-interest"))).json();
     assert.deepStrictEqual(
       pricingData.plans.map((p: { priceMonthlyPhp: number }) => p.priceMonthlyPhp),
-      [0, 299, 999],
+      [0],
     );
 
     const wtpRes = await pricingPost(
@@ -558,10 +558,10 @@ describe("Master Prompt Section 12 — Security, Publication Gate & Compliance T
         method: "POST",
         cookie: buyerCookie,
         body: {
-          planId: "featured",
+          planId: "basic",
           roleType: "SELLER",
-          willingnessToPay: "YES_AT_PROPOSED",
-          note: "Would consider ₱299/mo for verified visibility.",
+          willingnessToPay: "NO",
+          note: "Confirming free listing platform preference.",
         },
       }),
     );
@@ -585,6 +585,7 @@ describe("Master Prompt Section 12 — Security, Publication Gate & Compliance T
       { label: "Legacy 2.5% agency commission", regex: /0\.025|agencyFee/i },
       { label: "Legacy pay-when-sells claim", regex: /you only pay when your lot sells/i },
       { label: "Legacy Secure checkout badge", regex: /Secure checkout/i },
+      { label: "Removed paid listing tier (₱299 / ₱999)", regex: /₱299|₱999/ },
       { label: "Hardcoded client DEMO_ACCOUNTS", regex: /DEMO_ACCOUNTS/ },
     ];
 

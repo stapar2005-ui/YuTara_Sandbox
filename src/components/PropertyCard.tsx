@@ -36,7 +36,7 @@ export function PropertyCard({
             customLabel={wf === "PUBLISHED" ? "Demo · Doc Reviewed" : undefined}
           />
           {property.promoted && wf === "PUBLISHED" && (
-            <span className="badge badge-gray">Featured (Demo)</span>
+            <span className="badge badge-gray">Panabo Highlight</span>
           )}
         </div>
         <button

@@ -86,7 +86,42 @@ export const CORE_SERVICES: readonly CoreServiceItem[] = [
   },
 ] as const;
 
-export type ProposedPlanId = "basic" | "featured" | "broker_software";
+export type ProposedPlanId = "basic";
+
+export interface FreeListingPillar {
+  id: string;
+  badge: string;
+  title: string;
+  summary: string;
+}
+
+/**
+ * YuTara is a 100% free listing site — zero listing fees, zero paid tiers,
+ * and zero commissions.
+ */
+export const FREE_LISTING_PILLARS: readonly FreeListingPillar[] = [
+  {
+    id: "zero-listing-fee",
+    badge: "₱0 Listing Fee",
+    title: "Free to List Every Property",
+    summary:
+      "Submit residential, agricultural, or commercial land in Panabo City at no cost — no posting charges and no renewal bills.",
+  },
+  {
+    id: "zero-commission",
+    badge: "0% Commission",
+    title: "Direct Buyer–Seller Connection",
+    summary:
+      "Message sellers, compare lot details, and request non-binding site visits directly with zero brokerage cuts or platform fees.",
+  },
+  {
+    id: "equal-visibility",
+    badge: "No Paid Tiers",
+    title: "Fair, Review-First Discovery",
+    summary:
+      "Every listing that passes pre-publication document review is shown across search and the live Panabo map without pay-to-rank tiers.",
+  },
+] as const;
 
 export interface ProposedPricingPlan {
   id: ProposedPlanId;
@@ -99,55 +134,20 @@ export interface ProposedPricingPlan {
   notes: readonly string[];
 }
 
-/**
- * Non-transactional proposed pricing / willingness-to-pay experiment.
- * No payment is collected in Demo mode; zero percentage commissions apply.
- * Commercial activation requires legal counsel review under RA 9646.
- */
 export const PROPOSED_PRICING_PLANS: readonly ProposedPricingPlan[] = [
   {
     id: "basic",
-    name: "Basic listing",
+    name: "Free Listing",
     priceMonthlyPhp: 0,
     priceLabel: "Free (₱0)",
-    badge: "Standard",
-    audience: "Property owners and authorized representatives",
+    badge: "Always Free",
+    audience: "All Panabo City property owners, buyers, and representatives",
     summary:
-      "Submit Panabo City land details and required document checklist for publication review at no listing fee.",
+      "YuTara is a free listing site. Submit Panabo City land details and required document checklist for publication review at ₱0.",
     notes: [
       "Subject to pre-publication document completeness review.",
-      "Zero percentage commission or sale-dependent fees.",
-      "Direct buyer inquiry and site-visit requests.",
-    ],
-  },
-  {
-    id: "featured",
-    name: "Featured listing",
-    priceMonthlyPhp: 299,
-    priceLabel: "Proposed ₱299/month",
-    badge: "Proposed experiment",
-    audience: "Sellers seeking optional placement on published listings",
-    summary:
-      "Optional visibility placement for an already-published listing. Never overrides or bypasses document review.",
-    notes: [
-      "Eligible only after listing is Approved for Publication and Published.",
-      "Non-transactional in Demo — no payment is charged.",
-      "Fixed proposed software visibility fee only; no commission.",
-    ],
-  },
-  {
-    id: "broker_software",
-    name: "Broker software access",
-    priceMonthlyPhp: 999,
-    priceLabel: "Proposed ₱999/month",
-    badge: "Proposed experiment",
-    audience: "Appropriately licensed real estate professionals",
-    summary:
-      "Optional software workspace tools for document-review checklists, audit trails, and listing queues.",
-    notes: [
-      "Software access only — pending credential verification and written agreements.",
-      "Non-transactional in Demo — no billing or checkout active.",
-      "Subject to legal counsel review under RA 9646 prior to commercial activation.",
+      "Zero listing fees, zero paid tiers, and zero percentage commissions.",
+      "Direct buyer inquiry, live barangay map placement, and site-visit requests included.",
     ],
   },
 ] as const;

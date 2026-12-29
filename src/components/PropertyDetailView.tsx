@@ -89,7 +89,7 @@ export function PropertyDetailView({
                 }
               />
               {property.promoted && isPublished && (
-                <span className="badge badge-gray">Featured Sample (Demo)</span>
+                <span className="badge badge-gray">Panabo Highlight</span>
               )}
             </div>
             <h1 className="detail-title">{property.title}</h1>

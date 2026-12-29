@@ -4,7 +4,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Services & Document Review",
   description:
-    "Explore YuTara services for Panabo City buyers and sellers: property search, 4-document pre-publication review, site visits, progress tracking, and proposed software pricing.",
+    "Explore YuTara's 100% free Panabo City land listing services: property search, 4-document pre-publication review, live barangay map, site visits, and progress tracking.",
   path: "/services",
   keywords: [
     "YuTara services",

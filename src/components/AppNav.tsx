@@ -139,9 +139,11 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                     ) : (
                       <div className="notif-list">
                         {notifications.slice(0, 8).map((n) => (
-                          <div
+                          <button
                             key={n.id}
+                            type="button"
                             className={`notif-item ${!n.isRead ? "notif-item-unread" : ""}`}
+                            style={{ width: "100%", textAlign: "left" }}
                             onClick={() => {
                               if (!n.isRead && session?.email) {
                                 handleMarkRead(n.id);
@@ -150,29 +152,35 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                               if (n.actionUrl) router.push(n.actionUrl);
                             }}
                           >
-                            <div className="notif-item-content">
+                            <span className="notif-item-content">
                               <strong style={{ display: "block", fontSize: "0.85rem", color: "var(--foreground)" }}>
                                 {n.title}
                               </strong>
-                              <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--muted)" }}>
+                              <span style={{ display: "block", margin: "2px 0 0", fontSize: "0.78rem", color: "var(--muted)" }}>
                                 {n.description}
-                              </p>
-                            </div>
+                              </span>
+                            </span>
                             <span
                               className="notif-item-time"
                               style={{ fontSize: "0.7rem", color: "var(--muted)" }}
                             >
                               {new Date(n.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                             </span>
-                          </div>
+                          </button>
                         ))}
                         {notifications.length > 8 && (
-                          <div className="notif-view-all" onClick={() => {
-                            setNotifOpen(false);
-                            router.push(isAgency ? "/agency" : "/dashboard");
-                          }}>
-                            View all notifications <ChevronRight size={14} />
-                          </div>
+                          <button
+                            type="button"
+                            className="notif-view-all"
+                            style={{ display: "flex", alignItems: "center", gap: 4 }}
+                            onClick={() => {
+                              setNotifOpen(false);
+                              router.push(isAgency ? "/agency" : "/dashboard");
+                            }}
+                          >
+                            <span>View all notifications</span>
+                            <ChevronRight size={14} aria-hidden="true" />
+                          </button>
                         )}
                       </div>
                     )}
@@ -191,7 +199,7 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                     My Properties
                   </Link>
                 )}
-                <button className="button button-primary" onClick={logout}>
+                <button type="button" className="button button-primary" onClick={logout}>
                   Log out
                 </button>
               </span>
@@ -207,12 +215,13 @@ export function AppNav({ session }: { session: DemoUser | null }) {
             </span>
           )}
           <button
+            type="button"
             className="icon-button nav-toggle"
             aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileNavOpen}
             onClick={() => setMobileNavOpen((open) => !open)}
           >
-            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileNavOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -284,6 +293,7 @@ export function AppNav({ session }: { session: DemoUser | null }) {
                 Signed in as {session.name}
               </div>
               <button
+                type="button"
                 className="mobile-nav-logout"
                 onClick={() => {
                   logout();
@@ -298,9 +308,11 @@ export function AppNav({ session }: { session: DemoUser | null }) {
       )}
     </header>
     {mobileNavOpen && (
-      <div
+      <button
+        type="button"
         className="mobile-nav-backdrop"
-        aria-hidden="true"
+        aria-label="Close navigation menu"
+        style={{ width: "100%", height: "100%", border: 0, padding: 0 }}
         onClick={() => setMobileNavOpen(false)}
       />
     )}

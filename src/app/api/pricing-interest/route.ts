@@ -8,7 +8,7 @@ import {
 } from "@/lib/server/sandbox-db";
 import { PROPOSED_PRICING_PLANS, type ProposedPlanId } from "@/lib/site-config";
 
-const VALID_PLANS = new Set<ProposedPlanId>(["basic", "featured", "broker_software"]);
+const VALID_PLANS = new Set<ProposedPlanId>(["basic"]);
 const VALID_ROLES = new Set(["BUYER", "SELLER", "BROKER", "EVALUATOR"]);
 const VALID_WTP = new Set(["YES_AT_PROPOSED", "YES_IF_LOWER", "UNDECIDED", "NO"]);
 

@@ -308,8 +308,8 @@ export function AdminView() {
             <strong>{overview.counts.openReports}</strong>
           </div>
           <div className="stat">
-            <span>Pricing feedback</span>
-            <strong>{overview.counts.pricingFeedback}</strong>
+            <span>Buyer inquiries</span>
+            <strong>{overview.counts.inquiries}</strong>
           </div>
         </div>
 

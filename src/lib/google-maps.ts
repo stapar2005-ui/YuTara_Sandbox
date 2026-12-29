@@ -116,32 +116,54 @@ export function buildGoogleMapsEmbedUrl(
   return `https://maps.google.com/maps?q=${safeLat.toFixed(6)},${safeLng.toFixed(6)}&t=${tParam}&z=${safeZoom}&ie=UTF8&iwloc=&output=embed`;
 }
 
+// Verified native zoom ceilings across all 40 Panabo City barangays & Davao del Norte:
+// - Humanitarian OpenStreetMap (HOT) serves clean, Google-Maps-style light cartography
+//   (no noisy topo peak triangles, no API-key watermarks) natively through z19 citywide.
+// - Standard OSM serves natively through z19 as an automatic street fallback.
+// - Esri World_Imagery serves 60cm aerial tiles through z18 citywide (z19 returns
+//   "Map data not yet available" placeholders across 20+ barangays incl. Santo Niño).
+// - Esri World_Transportation and World_Boundaries_and_Places serve Panabo City
+//   natively through z17 (z18+ are outside regional tile coverage).
+// Keeping maxZoom: 19 with accurate maxNativeZoom lets Leaflet smoothly upscale
+// native tiles at street-level zoom without ever requesting missing Esri zoom levels.
 export const LIVE_TILE_LAYERS = {
   street: {
+    url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    attribution: "© OpenStreetMap contributors, HOT",
+    maxZoom: 19,
+    maxNativeZoom: 19,
+  },
+  streetFallback: {
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: "© OpenStreetMap contributors",
     maxZoom: 19,
-  },
-  streetFallback: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Map data © Esri, HERE, Garmin, OpenStreetMap contributors",
-    maxZoom: 19,
+    maxNativeZoom: 19,
   },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
     maxZoom: 19,
+    maxNativeZoom: 18,
   },
   hybridLabels: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
     attribution: "",
     maxZoom: 19,
+    maxNativeZoom: 17,
   },
   hybridRoads: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
     attribution: "",
     maxZoom: 19,
+    maxNativeZoom: 17,
   },
+} as const;
+
+// Real Panabo City z14 tiles used inside the Google Maps bottom-left Layers preview square
+export const LAYERS_THUMBNAIL_TILES = {
+  satellite:
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/14/7858/13911",
+  street: "https://a.tile.openstreetmap.fr/hot/14/13911/7858.png",
 } as const;
 
 export function computeCoordinateBounds(
@@ -293,6 +315,7 @@ export interface GoogleMapsLatLngBoundsInstance {
 
 export interface GoogleMapsPolygonInstance {
   setMap(map: GoogleMapsMapInstance | null): void;
+  setOptions?(options: Record<string, unknown>): void;
 }
 
 export interface GoogleMapsListener {
@@ -315,7 +338,19 @@ export interface GoogleMapsNamespace {
     options: {
       center: LatLngLiteral;
       zoom: number;
+      minZoom?: number;
+      maxZoom?: number;
+      restriction?: {
+        latLngBounds: {
+          north: number;
+          south: number;
+          east: number;
+          west: number;
+        };
+        strictBounds?: boolean;
+      };
       mapTypeId?: string;
+      disableDefaultUI?: boolean;
       mapTypeControl?: boolean;
       streetViewControl?: boolean;
       fullscreenControl?: boolean;
@@ -327,7 +362,7 @@ export interface GoogleMapsNamespace {
   LatLng: new (lat: number, lng: number) => GoogleMapsLatLng;
   LatLngBounds: new () => GoogleMapsLatLngBoundsInstance;
   Polygon: new (options: {
-    paths: LatLngLiteral[];
+    paths: LatLngLiteral[] | LatLngLiteral[][];
     strokeColor: string;
     strokeOpacity: number;
     strokeWeight: number;
@@ -335,6 +370,7 @@ export interface GoogleMapsNamespace {
     fillOpacity: number;
     map: GoogleMapsMapInstance;
     clickable?: boolean;
+    zIndex?: number;
   }) => GoogleMapsPolygonInstance;
   OverlayView: new () => GoogleMapsOverlayViewInstance;
 }

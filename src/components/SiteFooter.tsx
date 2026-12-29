@@ -20,7 +20,7 @@ export function SiteFooter() {
             <li><Link href="/marketplace">Marketplace</Link></li>
             <li><Link href="/marketplace/map">Map View</Link></li>
             <li><Link href="/about">About Us</Link></li>
-            <li><Link href="/services">Services &amp; Pricing</Link></li>
+            <li><Link href="/services">Services Offered</Link></li>
             <li><Link href="/contact">Contact Us</Link></li>
             <li><Link href="/privacy">Privacy Notice</Link></li>
             <li><Link href="/terms">Terms of Use</Link></li>

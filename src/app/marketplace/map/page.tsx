@@ -12,6 +12,7 @@ import {
   Grid2X2,
   MapPin,
   Search,
+  ShieldCheck,
   X,
   ZoomIn,
 } from "lucide-react";
@@ -20,14 +21,25 @@ import { GoogleLandMap } from "@/components/GoogleLandMap";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DocumentDisclaimer } from "@/components/DocumentDisclaimer";
 import { buildGoogleMapsPlaceUrl, buildGoogleMapsStreetViewUrl } from "@/lib/google-maps";
+import { PANABO_POLYGON_BOUNDS } from "@/lib/panabo-boundary";
 import {
+  activeProperties,
   formatMoney,
   isActiveListing,
   MarketplaceProperty,
-  roadAccessLabel,
+  type RoadAccess,
 } from "@/lib/marketplace";
 import { readProperties, PROPERTIES_EVENT } from "@/lib/property-store";
 import { DemoUser, syncServerSession } from "@/lib/demo-auth";
+
+const SHORT_ROAD_ACCESS: Record<RoadAccess, string> = {
+  BARANGAY_ROAD: "Barangay road",
+  NATIONAL_ROAD: "National road",
+  PRIVATE_ROAD: "Private road",
+  NONE_SPECIFIED: "Unlisted",
+};
+
+const MAP_CATEGORIES = ["All types", "Residential", "Agricultural", "Commercial"] as const;
 
 type MapMarkerGroup = {
   properties: MarketplaceProperty[];
@@ -38,10 +50,10 @@ type MapMarkerGroup = {
 type MapViewMode = "google" | "schematic";
 
 function getMapPosition(property: MarketplaceProperty) {
-  const minLat = 7.22;
-  const maxLat = 7.45;
-  const minLng = 125.54;
-  const maxLng = 125.72;
+  const minLat = PANABO_POLYGON_BOUNDS.south;
+  const maxLat = PANABO_POLYGON_BOUNDS.north;
+  const minLng = PANABO_POLYGON_BOUNDS.west;
+  const maxLng = PANABO_POLYGON_BOUNDS.east;
   return {
     leftPct: Math.max(8, Math.min(92, ((property.longitude - minLng) / (maxLng - minLng)) * 100)),
     topPct: Math.max(8, Math.min(88, (1 - (property.latitude - minLat) / (maxLat - minLat)) * 100)),
@@ -91,11 +103,15 @@ function PropertyParamWatcher({ onPropertyId }: { onPropertyId: (id: number) => 
 
 export default function PanaboMapPage() {
   const router = useRouter();
-  const [listings, setListings] = useState<MarketplaceProperty[]>([]);
-  const [typeFilter, setTypeFilter] = useState("All types");
+  const [listings, setListings] = useState<MarketplaceProperty[]>(() =>
+    activeProperties.filter(isActiveListing),
+  );
+  const [typeFilter, setTypeFilter] = useState<string>("All types");
   const [searchQuery, setSearchQuery] = useState("");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("google");
-  const [selectedId, setSelectedId] = useState<number | undefined>(undefined);
+  const [selectedId, setSelectedId] = useState<number | undefined>(
+    () => activeProperties.filter(isActiveListing)[0]?.id,
+  );
   const [streetFocusTrigger, setStreetFocusTrigger] = useState(0);
   const [session, setSession] = useState<DemoUser | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 900, height: 520 });
@@ -148,17 +164,35 @@ export default function PanaboMapPage() {
     };
   }, [router]);
 
-  const visibleListings = useMemo(() => {
+  const searchMatchedListings = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
+    if (!needle) return listings;
     return listings.filter((item) => {
-      const matchesType =
-        typeFilter === "All types" || (item.type || item.propertyType) === typeFilter;
-      if (!matchesType) return false;
-      if (!needle) return true;
       const hay = `${item.title} ${item.barangay} ${item.generalAddress} ${item.propertyType}`.toLowerCase();
       return hay.includes(needle);
     });
-  }, [listings, typeFilter, searchQuery]);
+  }, [listings, searchQuery]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      "All types": searchMatchedListings.length,
+      Residential: 0,
+      Agricultural: 0,
+      Commercial: 0,
+    };
+    for (const item of searchMatchedListings) {
+      const kind = item.type || item.propertyType;
+      if (kind in counts) counts[kind] += 1;
+    }
+    return counts;
+  }, [searchMatchedListings]);
+
+  const visibleListings = useMemo(() => {
+    if (typeFilter === "All types") return searchMatchedListings;
+    return searchMatchedListings.filter(
+      (item) => (item.type || item.propertyType) === typeFilter,
+    );
+  }, [searchMatchedListings, typeFilter]);
 
   const selected = useMemo(
     () => visibleListings.find((property) => property.id === selectedId) ?? visibleListings[0],
@@ -190,8 +224,8 @@ export default function PanaboMapPage() {
         <div className="container">
           <div className="map-header-compact">
             <div className="map-header-title-group">
-              <div className="eyebrow">Panabo City · Barangay Street Map (Demo)</div>
-              <h1 className="map-compact-title">Explore published sample lots by barangay</h1>
+              <div className="eyebrow">Panabo City · Municipal Boundary</div>
+              <h1 className="map-compact-title">Panabo City sample land map</h1>
             </div>
             <div className="map-header-right">
               <div className="map-search-box">
@@ -210,7 +244,7 @@ export default function PanaboMapPage() {
                     aria-label="Clear search"
                     onClick={() => setSearchQuery("")}
                   >
-                    <X size={14} />
+                    <X size={14} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -221,17 +255,27 @@ export default function PanaboMapPage() {
           </div>
 
           <div className="map-controls-bar" ref={mapSectionRef}>
-            <div className="quick-pills-row" style={{ marginBottom: 0 }}>
-              {["All types", "Residential", "Agricultural", "Commercial"].map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={`quick-pill ${typeFilter === option ? "active" : ""}`}
-                  onClick={() => setTypeFilter(option)}
-                >
-                  {option === "All types" ? `All (${visibleListings.length})` : option}
-                </button>
-              ))}
+            <div
+              className="quick-pills-row map-category-pills"
+              role="group"
+              aria-label="Filter lots by land category"
+            >
+              {MAP_CATEGORIES.map((option) => {
+                const isActive = typeFilter === option;
+                const count = categoryCounts[option] ?? 0;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={isActive}
+                    className={`quick-pill map-category-pill ${isActive ? "active" : ""}`}
+                    onClick={() => setTypeFilter(option)}
+                  >
+                    <span>{option === "All types" ? "All" : option}</span>
+                    <span className="map-pill-count">{count}</span>
+                  </button>
+                );
+              })}
             </div>
             <div className="map-mode-toggle" role="tablist" aria-label="Map display mode">
               <button
@@ -241,8 +285,8 @@ export default function PanaboMapPage() {
                 className={`map-mode-btn ${mapViewMode === "google" ? "active" : ""}`}
                 onClick={() => setMapViewMode("google")}
               >
-                <Globe2 size={15} />
-                <span>Live Street Map</span>
+                <Globe2 size={15} aria-hidden="true" />
+                <span>Street Map</span>
               </button>
               <button
                 type="button"
@@ -251,7 +295,7 @@ export default function PanaboMapPage() {
                 className={`map-mode-btn ${mapViewMode === "schematic" ? "active" : ""}`}
                 onClick={() => setMapViewMode("schematic")}
               >
-                <Grid2X2 size={15} />
+                <Grid2X2 size={15} aria-hidden="true" />
                 <span>Pin Grid</span>
               </button>
             </div>
@@ -307,8 +351,8 @@ export default function PanaboMapPage() {
                             : `Select ${markerProperty.title}`
                         }
                       >
-                        <MapPin size={17} />
-                        <span>
+                        <MapPin size={17} aria-hidden="true" />
+                        <span style={{ fontVariantNumeric: "tabular-nums" }}>
                           {isCluster
                             ? `${group.properties.length} nearby`
                             : formatMoney(markerProperty.price)}
@@ -318,7 +362,9 @@ export default function PanaboMapPage() {
                   })}
                   <div className="map-scale-bar" aria-hidden="true">
                     <span className="map-scale-graphic" />
-                    <span>Panabo City · {visibleListings.length} published sample lots</span>
+                    <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                      Panabo City · {visibleListings.length} published sample lots
+                    </span>
                   </div>
                 </section>
               )}
@@ -340,7 +386,11 @@ export default function PanaboMapPage() {
               <aside className="map-preview map-preview-empty">
                 <div className="eyebrow">No matching lots</div>
                 <h3>Try another barangay or category</h3>
-                <p className="muted">No published sample listings matched &ldquo;{searchQuery}&rdquo;.</p>
+                <p className="muted">
+                  {searchQuery.trim()
+                    ? `No published sample listings matched “${searchQuery.trim()}”${typeFilter !== "All types" ? ` in ${typeFilter}` : ""}.`
+                    : `No published sample ${typeFilter.toLowerCase()} listings are currently available.`}
+                </p>
                 <button
                   type="button"
                   className="button button-primary"
@@ -362,53 +412,92 @@ export default function PanaboMapPage() {
           <div className="map-list">
             <div className="section-heading">
               <div>
-                <div className="eyebrow">Published Sample Inventory · {visibleListings.length} lots</div>
+                <div className="eyebrow" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  Published Sample Inventory · {visibleListings.length}{" "}
+                  {visibleListings.length === 1 ? "lot" : "lots"}
+                </div>
                 <h2 className="display">All published Panabo lots</h2>
               </div>
             </div>
             <div className="property-grid">
-              {visibleListings.map((property) => (
-                <article
-                  className={`property-card ${
-                    selected?.id === property.id ? "property-card-selected" : ""
-                  }`}
-                  key={property.id}
-                >
-                  <div
-                    className="property-image"
-                    role="img"
-                    aria-label={`${property.title} (illustrative demo photo)`}
-                    style={{ backgroundImage: `url(${property.image})` }}
+              {visibleListings.map((property) => {
+                const isSelected = selected?.id === property.id;
+                const pricePerSqm =
+                  property.area > 0 ? Math.round(property.price / property.area) : 0;
+                return (
+                  <article
+                    className={`property-card ${
+                      isSelected ? "property-card-selected" : ""
+                    }`}
+                    key={property.id}
                   >
-                    <div className="property-card-badges">
-                      <StatusBadge status="PUBLISHED" customLabel="Demo · Doc Reviewed" />
+                    <div
+                      className="property-image"
+                      role="img"
+                      aria-label={`${property.title} (illustrative demo photo)`}
+                      style={{
+                        backgroundImage: `url(${property.image})`,
+                        backgroundPosition: property.imagePosition || "center",
+                      }}
+                    >
+                      <div className="property-card-badges">
+                        <StatusBadge status="PUBLISHED" customLabel="Demo · Doc Reviewed" />
+                      </div>
                     </div>
-                  </div>
-                  <div className="property-body">
-                    <div className="property-type">{property.propertyType} lot · Sample</div>
-                    <h3>{property.title}</h3>
-                    <div className="property-location">
-                      <MapPin size={14} /> {property.generalAddress}
-                    </div>
-                    <div className="property-meta">
-                      <span className="price">{formatMoney(property.price)}</span>
-                      <span className="area">{property.area.toLocaleString()} sqm</span>
-                    </div>
-                    <div className="map-card-actions">
-                      <button
-                        type="button"
-                        className="button button-ghost"
-                        onClick={() => focusPropertyOnMap(property.id, true)}
+                    <div className="property-body">
+                      <div className="property-type">
+                        {property.propertyType} · Brgy. {property.barangay}
+                      </div>
+                      <h3>{property.title}</h3>
+                      <div className="property-location">
+                        <MapPin size={14} aria-hidden="true" /> {property.generalAddress}
+                      </div>
+                      <div
+                        className="property-meta"
+                        style={{ fontVariantNumeric: "tabular-nums" }}
                       >
-                        <MapPin size={14} /> Focus map
-                      </button>
-                      <Link className="button button-primary" href={`/marketplace/${property.id}`}>
-                        Details <ArrowRight size={14} />
-                      </Link>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                          <span className="price">{formatMoney(property.price)}</span>
+                          {pricePerSqm > 0 && (
+                            <span style={{ fontSize: "0.73rem", color: "var(--muted-color)" }}>
+                              ₱{pricePerSqm.toLocaleString("en-PH")} / sqm
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "flex-end",
+                            gap: 2,
+                          }}
+                        >
+                          <span className="area">
+                            {property.area.toLocaleString("en-PH")} sqm
+                          </span>
+                          <span style={{ fontSize: "0.73rem", color: "var(--muted-color)" }}>
+                            {SHORT_ROAD_ACCESS[property.roadAccess]}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="map-card-actions">
+                        <button
+                          type="button"
+                          className="button button-ghost"
+                          aria-pressed={isSelected}
+                          onClick={() => focusPropertyOnMap(property.id, true)}
+                        >
+                          <MapPin size={14} aria-hidden="true" />{" "}
+                          {isSelected ? "Focused" : "Focus map"}
+                        </button>
+                        <Link className="button button-primary" href={`/marketplace/${property.id}`}>
+                          Details <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -430,6 +519,7 @@ function MapPropertyPreview({
 }) {
   const googleMapsUrl = buildGoogleMapsPlaceUrl(property.latitude, property.longitude);
   const streetViewUrl = buildGoogleMapsStreetViewUrl(property.latitude, property.longitude);
+  const pricePerSqm = property.area > 0 ? Math.round(property.price / property.area) : 0;
 
   return (
     <aside className="map-preview map-preview-live">
@@ -438,40 +528,82 @@ function MapPropertyPreview({
           className="map-preview-image"
           role="img"
           aria-label={`${property.title} (illustrative demo photo)`}
-          style={{ backgroundImage: `url(${property.image})` }}
+          style={{
+            backgroundImage: `url(${property.image})`,
+            backgroundPosition: property.imagePosition || "center",
+          }}
         >
+          <span className="map-preview-scrim" aria-hidden="true" />
           <span className="map-preview-type-badge">{property.propertyType}</span>
-          <span className="map-preview-verified-badge">Demo · Reviewed</span>
+          <span className="map-preview-verified-badge">
+            <ShieldCheck size={12} aria-hidden="true" /> Demo · Doc reviewed
+          </span>
         </div>
       </div>
       <div className="map-preview-body">
-        <div className="eyebrow">Selected sample · Barangay {property.barangay}</div>
-        <h3>{property.title}</h3>
-        <div className="property-location">
-          <MapPin size={14} /> {property.generalAddress}
+        <div className="map-dossier-kicker">Barangay {property.barangay} · Sample Lot</div>
+        <h3 className="map-dossier-title">{property.title}</h3>
+        <div className="property-location map-dossier-address">
+          <MapPin size={14} aria-hidden="true" />
+          <span>{property.generalAddress}</span>
         </div>
-        <div className="map-coord-row">
+        <div className="map-dossier-price-row">
+          <div className="detail-price map-dossier-price">
+            {formatMoney(property.price)}
+          </div>
           <span className="map-coord-tag">
-            <Compass size={12} /> Barangay reference pin
+            <Compass size={12} aria-hidden="true" /> Barangay pin
           </span>
-          <button type="button" className="map-zoom-street-chip" onClick={onZoomStreet}>
-            <ZoomIn size={12} /> Zoom street
+        </div>
+        <div className="detail-specs map-dossier-metrics">
+          <div className="spec map-dossier-metric">
+            <span>Area</span>
+            <strong>{property.area.toLocaleString("en-PH")} sqm</strong>
+          </div>
+          <div className="spec map-dossier-metric">
+            <span>Per sqm</span>
+            <strong>{pricePerSqm > 0 ? `₱${pricePerSqm.toLocaleString("en-PH")}` : "—"}</strong>
+          </div>
+          <div className="spec map-dossier-metric">
+            <span>Road</span>
+            <strong>{SHORT_ROAD_ACCESS[property.roadAccess]}</strong>
+          </div>
+        </div>
+        <p className="map-preview-desc">{property.description}</p>
+        <div className="map-preview-actions map-dossier-actions">
+          <Link
+            className="button button-primary map-dossier-primary-btn"
+            href={`/marketplace/${property.id}`}
+          >
+            <span>View Full Listing</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            className="button button-ghost map-dossier-street-btn"
+            onClick={onZoomStreet}
+          >
+            <ZoomIn size={14} aria-hidden="true" />
+            <span>Zoom to Street</span>
           </button>
         </div>
-        <div className="detail-price">{formatMoney(property.price)}</div>
-        <div className="detail-specs">
-          <div className="spec">
-            <span>Area</span>
-            <strong>{property.area.toLocaleString()} sqm</strong>
-          </div>
-          <div className="spec">
-            <span>Category</span>
-            <strong>{property.propertyType}</strong>
-          </div>
-          <div className="spec">
-            <span>Road</span>
-            <strong>{roadAccessLabel[property.roadAccess]}</strong>
-          </div>
+        <div className="map-preview-ext-row">
+          <a
+            className="map-external-link"
+            href={streetViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Eye size={13} aria-hidden="true" /> Area Street View
+          </a>
+          <a
+            className="map-external-link"
+            href={googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalLink size={13} aria-hidden="true" /> Google Maps
+          </a>
         </div>
         {nearbyListings.length > 1 && (
           <div className="map-nearby-listings" aria-label="Nearby listings">
@@ -488,30 +620,6 @@ function MapPropertyPreview({
             ))}
           </div>
         )}
-        <p className="map-preview-desc">{property.description}</p>
-        <div className="map-preview-actions">
-          <Link className="button button-primary" href={`/marketplace/${property.id}`}>
-            Open details &amp; contact
-          </Link>
-        </div>
-        <div className="map-preview-ext-row">
-          <a
-            className="map-external-link"
-            href={streetViewUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Eye size={13} /> Area Street View
-          </a>
-          <a
-            className="map-external-link"
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ExternalLink size={13} /> Google Maps
-          </a>
-        </div>
       </div>
     </aside>
   );

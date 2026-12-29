@@ -168,7 +168,7 @@ export interface SandboxDatabase {
   contactSubmissions: ContactSubmissionRecord[];
 }
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 function getDemoPassword(): string {
   return process.env.DEMO_ACCOUNT_PASSWORD?.trim() || "12345";

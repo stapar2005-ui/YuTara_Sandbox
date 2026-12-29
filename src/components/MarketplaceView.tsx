@@ -303,7 +303,7 @@ export function MarketplaceView({
                 <section className="market-promoted-section">
                   <div className="market-section-heading">
                     <div>
-                      <div className="eyebrow">Featured Sample Listings (Demo)</div>
+                      <div className="eyebrow">Panabo City Highlights (Demo)</div>
                       <h2>Published Panabo Highlights</h2>
                     </div>
                     <p className="muted">
@@ -343,14 +343,15 @@ export function MarketplaceView({
             <div className="market-sell-callout">
               <div>
                 <div className="eyebrow" style={{ marginBottom: "0.35rem" }}>
-                  Submit a Listing (Free Basic Option)
+                  100% Free Listing Site
                 </div>
                 <h3 style={{ margin: "0 0 0.25rem", fontSize: "1.15rem" }}>
                   Listing land in Panabo City?
                 </h3>
                 <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--muted-color)" }}>
-                  Basic listing submission is ₱0. New listings stay private
-                  until required documents pass review.
+                  YuTara is completely free to list — zero fees and zero
+                  commissions. New listings stay private until required
+                  documents pass review.
                 </p>
               </div>
               <button type="button" className="btn btn-primary" onClick={onSell}>

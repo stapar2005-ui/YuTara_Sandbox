@@ -2,7 +2,7 @@ import { apiUpdateListing } from "./api-client";
 import { emitPropertiesChange } from "./property-store";
 
 export type PromoOption = {
-  id: "basic" | "featured";
+  id: "basic";
   days: number;
   label: string;
   price: number;
@@ -11,26 +11,15 @@ export type PromoOption = {
 };
 
 /**
- * Proposed pricing experiment options (non-transactional in Demo mode).
- * Zero payment is charged. Featured placement applies ONLY to already-published
- * listings and never overrides document review.
+ * YuTara is a free listing site — all listings are ₱0 with zero paid boost tiers.
  */
 export const PROMO_OPTIONS: PromoOption[] = [
   {
     id: "basic",
     days: 0,
-    label: "Basic listing — Free (₱0)",
+    label: "Free Listing (₱0)",
     price: 0,
-    description: "Standard listing placement after document review approval.",
-    nonTransactional: true,
-  },
-  {
-    id: "featured",
-    days: 30,
-    label: "Featured listing — Proposed ₱299/month (Demo preview)",
-    price: 299,
-    description:
-      "Optional visibility highlight for eligible published listings. No charge in Demo.",
+    description: "Standard listing placement after document review approval — always free.",
     nonTransactional: true,
   },
 ];
